@@ -94,70 +94,86 @@ def main(argv: list[str] | None = None) -> int:
         repair_manifest=load_linguistic_source_repairs_v1(args.repairs),
         require_complete=not args.allow_incomplete,
     )
-    output_sha256: str | None = None
-    if args.output is not None:
-        payload = (projection.model_dump_json(indent=2) + "\n").encode("utf-8")
-        if args.output.name.endswith(".gz"):
-            payload = gzip.compress(payload, mtime=0)
-        _atomic_write(args.output, payload, force=args.force)
-        output_sha256 = hashlib.sha256(payload).hexdigest()
     examples = [
         (roleset, index, example)
         for roleset in projection.rolesets
         for index, example in enumerate(roleset.examples)
     ]
-    acquisition_candidates = [
-        (roleset, index, example)
-        for roleset, index, example in examples
-        if roleset.roleset_id == "buy.01"
-        and example.relation is not None
-        and {"ARG0", "ARG1", "ARG2"}
-        <= {argument.argument_type for argument in example.arguments}
-    ]
-    if not acquisition_candidates:
-        raise ValueError(
-            "exact projection lacks an annotated buy.01 acquisition example"
-        )
-    acquisition_roleset, acquisition_index, acquisition_example = (
-        acquisition_candidates[0]
-    )
-    reconciliation = {
-        "schema_version": "propbank-example-reconciliation-v1",
-        "source_key": projection.source_key,
-        "source_commit_sha": projection.source_commit_sha,
-        "source_tree_sha": projection.source_tree_sha,
-        "selected_payload_sha256": projection.selected_payload_sha256,
-        "completeness": projection.completeness,
-        "source_file_count": projection.source_file_count,
-        "parsed_file_count": projection.parsed_file_count,
-        "roleset_count": len(projection.rolesets),
-        "example_count": len(examples),
-        "example_relation_count": sum(
-            example.relation is not None for _, _, example in examples
-        ),
-        "example_argument_count": sum(
-            len(example.arguments) for _, _, example in examples
-        ),
-        "example_amr_count": sum(example.amr is not None for _, _, example in examples),
-        "example_note_count": sum(
-            example.note is not None for _, _, example in examples
-        ),
-        "projection_content_sha256": projection.projection_content_sha256,
-        "acquisition_example": {
-            "roleset_id": acquisition_roleset.roleset_id,
-            "source_relative_path": acquisition_roleset.source_relative_path,
-            "example_index": acquisition_index,
-            "record": acquisition_example.model_dump(mode="json"),
-        },
-    }
+    reconciliation: dict[str, object] | None = None
+    reconciliation_payload: bytes | None = None
     if args.reconciliation_output is not None:
-        _atomic_write(
-            args.reconciliation_output,
-            (json.dumps(reconciliation, indent=2, sort_keys=True) + "\n").encode(
-                "utf-8"
-            ),
-            force=args.force,
+        acquisition_candidates = [
+            (roleset, index, example)
+            for roleset, index, example in examples
+            if roleset.roleset_id == "buy.01"
+            and example.relation is not None
+            and {"ARG0", "ARG1", "ARG2"}
+            <= {argument.argument_type for argument in example.arguments}
+        ]
+        if not acquisition_candidates:
+            raise ValueError(
+                "exact projection lacks an annotated buy.01 acquisition example"
+            )
+        acquisition_roleset, acquisition_index, acquisition_example = (
+            acquisition_candidates[0]
         )
+        reconciliation = {
+            "schema_version": "propbank-example-reconciliation-v1",
+            "source_key": projection.source_key,
+            "source_commit_sha": projection.source_commit_sha,
+            "source_tree_sha": projection.source_tree_sha,
+            "selected_payload_sha256": projection.selected_payload_sha256,
+            "completeness": projection.completeness,
+            "source_file_count": projection.source_file_count,
+            "parsed_file_count": projection.parsed_file_count,
+            "roleset_count": len(projection.rolesets),
+            "example_count": len(examples),
+            "example_relation_count": sum(
+                example.relation is not None for _, _, example in examples
+            ),
+            "example_argument_count": sum(
+                len(example.arguments) for _, _, example in examples
+            ),
+            "example_amr_count": sum(example.amr is not None for _, _, example in examples),
+            "example_note_count": sum(
+                example.note is not None for _, _, example in examples
+            ),
+            "projection_content_sha256": projection.projection_content_sha256,
+            "acquisition_example": {
+                "roleset_id": acquisition_roleset.roleset_id,
+                "source_relative_path": acquisition_roleset.source_relative_path,
+                "example_index": acquisition_index,
+                "record": acquisition_example.model_dump(mode="json"),
+            },
+        }
+        reconciliation_payload = (
+            json.dumps(reconciliation, indent=2, sort_keys=True) + "\n"
+        ).encode("utf-8")
+
+    output_sha256: str | None = None
+    output_payload: bytes | None = None
+    if args.output is not None:
+        output_payload = (projection.model_dump_json(indent=2) + "\n").encode("utf-8")
+        if args.output.name.endswith(".gz"):
+            output_payload = gzip.compress(output_payload, mtime=0)
+        output_sha256 = hashlib.sha256(output_payload).hexdigest()
+
+    if args.output is not None and args.output.exists() and not args.force:
+        raise FileExistsError(f"output already exists; pass --force to replace: {args.output}")
+    if (
+        args.reconciliation_output is not None
+        and args.reconciliation_output.exists()
+        and not args.force
+    ):
+        raise FileExistsError(
+            f"output already exists; pass --force to replace: {args.reconciliation_output}"
+        )
+
+    if args.output is not None and output_payload is not None:
+        _atomic_write(args.output, output_payload, force=args.force)
+    if args.reconciliation_output is not None and reconciliation_payload is not None:
+        _atomic_write(args.reconciliation_output, reconciliation_payload, force=args.force)
+
     summary = {
         "schema_version": projection.schema_version,
         "completeness": projection.completeness,
@@ -165,8 +181,10 @@ def main(argv: list[str] | None = None) -> int:
         "parsed_file_count": projection.parsed_file_count,
         "roleset_count": len(projection.rolesets),
         "argument_count": sum(len(record.arguments) for record in projection.rolesets),
-        "example_count": reconciliation["example_count"],
-        "example_argument_count": reconciliation["example_argument_count"],
+        "example_count": len(examples),
+        "example_argument_count": sum(
+            len(example.arguments) for _, _, example in examples
+        ),
         "applied_repair_count": len(projection.applied_repairs),
         "identity_conflict_count": len(projection.identity_conflicts),
         "unrepaired_syntax_issue_count": len(projection.unrepaired_syntax_issues),

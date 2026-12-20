@@ -76,6 +76,7 @@ class LinguisticCrosswalkCoverageV1(BaseModel):
     candidate_count: int = Field(ge=0)
     rejected_count: int = Field(ge=0)
     unresolved_count: int = Field(ge=0)
+    tentatively_verified_count: int = Field(default=0, ge=0)
     verified_count: Literal[0] = 0
     coverage_content_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
 
@@ -93,11 +94,20 @@ class LinguisticCrosswalkCoverageV1(BaseModel):
         ):
             raise ValueError("crosswalk identity states do not reconcile")
         if self.crosswalk_record_count != sum(
-            (self.candidate_count, self.rejected_count, self.unresolved_count, self.verified_count)
+            (
+                self.candidate_count,
+                self.rejected_count,
+                self.unresolved_count,
+                self.tentatively_verified_count,
+                self.verified_count,
+            )
         ):
             raise ValueError("crosswalk semantic states do not reconcile")
         content = self.model_dump(mode="json", exclude={"coverage_content_sha256"})
-        if self.coverage_content_sha256 != _sha256(content):
+        legacy_ok = self.tentatively_verified_count == 0 and self.coverage_content_sha256 == _sha256(
+            {k: v for k, v in content.items() if k != "tentatively_verified_count"}
+        )
+        if self.coverage_content_sha256 != _sha256(content) and not legacy_ok:
             raise ValueError("crosswalk coverage digest does not reconcile")
         return self
 
@@ -145,7 +155,7 @@ def build_linguistic_crosswalk_coverage_v1(
     }
     state_counts = {
         f"{state}_count": sum(item.state == state for item in crosswalk.records)
-        for state in ("candidate", "rejected", "unresolved")
+        for state in ("candidate", "rejected", "unresolved", "tentatively_verified")
     }
     content = {
         "schema_version": "linguistic-crosswalk-coverage-v1",

@@ -1,3 +1,5 @@
+> **Archived historical evidence (2026-12-20):** Superseded by the executable construction contract in `evaluation/semantic_construction/`. Retained only as evidence for failure modes cited in `docs/design/SEMANTIC_PREDICATE_VOCABULARY.md`.
+
 # Canonicalization answer key
 
 `canonicalization_key.jsonl` — 66 sentence pairs labelled `same-object`,

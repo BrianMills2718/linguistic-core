@@ -7,14 +7,14 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
-MODULE_PATH = ROOT / "evaluation" / "uci_posture_grounding" / "evaluate.py"
+MODULE_PATH = ROOT / "experimental_grounding" / "uci_posture_grounding" / "evaluate.py"
 SPEC = importlib.util.spec_from_file_location("uci_posture_grounding_evaluate", MODULE_PATH)
 assert SPEC and SPEC.loader
 probe = importlib.util.module_from_spec(SPEC)
 sys.modules[SPEC.name] = probe
 SPEC.loader.exec_module(probe)
 
-ARCHIVE = ROOT / "evaluation" / "uci_posture_grounding" / ".cache" / "uci341.zip"
+ARCHIVE = ROOT / "experimental_grounding" / "uci_posture_grounding" / ".cache" / "uci341.zip"
 
 
 def test_official_subject_split_is_disjoint_and_complete():

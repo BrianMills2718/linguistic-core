@@ -85,6 +85,7 @@ def validate_relation_assertion_bundle(
 ) -> RelationAssertionProbeReportV1:
     schemas, assertions = _indexes(bundle)
     nested_count = 0
+    edges: dict[str, list[str]] = {assertion.assertion_id: [] for assertion in bundle.assertions}
 
     for assertion in bundle.assertions:
         schema = schemas.get(assertion.relation_schema_id)
@@ -107,6 +108,11 @@ def validate_relation_assertion_bundle(
             expected_relation = role.expected_filler_type if role.expected_filler_type in schemas else None
             if filler.filler_kind == "relation_assertion":
                 nested_count += 1
+                if expected_relation is None:
+                    raise ValueError(
+                        "RELATION_ASSERTION_FILLER_NOT_ALLOWED "
+                        f"role={role.role_definition_id} expected_type={role.expected_filler_type}"
+                    )
                 if filler.filler_id == assertion.assertion_id:
                     raise ValueError("RELATION_ASSERTION_SELF_REFERENCE")
                 target = assertions.get(filler.filler_id)
@@ -115,11 +121,12 @@ def validate_relation_assertion_bundle(
                         "RELATION_ASSERTION_FILLER_MISSING "
                         f"filler={filler.filler_id}"
                     )
-                if expected_relation is not None and target.relation_schema_id != expected_relation:
+                if target.relation_schema_id != expected_relation:
                     raise ValueError(
                         "RELATION_ASSERTION_FILLER_TYPE_MISMATCH "
                         f"expected={expected_relation} observed={target.relation_schema_id}"
                     )
+                edges[assertion.assertion_id].append(filler.filler_id)
             elif expected_relation is not None:
                 raise ValueError(
                     "RELATION_ASSERTION_FILLER_REQUIRED "
@@ -138,6 +145,22 @@ def validate_relation_assertion_bundle(
                     "RELATION_ASSERTION_ROLE_MAX_COUNT "
                     f"role={role_id} expected={role.max_count} observed={count}"
                 )
+
+    visit_state: dict[str, int] = {}
+
+    def _dfs(node: str) -> None:
+        visit_state[node] = 1
+        for nxt in edges[node]:
+            st = visit_state.get(nxt, 0)
+            if st == 1:
+                raise ValueError("RELATION_ASSERTION_CYCLE_DETECTED")
+            if st == 0:
+                _dfs(nxt)
+        visit_state[node] = 2
+
+    for assertion_id in edges:
+        if visit_state.get(assertion_id, 0) == 0:
+            _dfs(assertion_id)
     checks = (
         "relation_assertion_preserves_grouped_role_bindings",
         "relation_assertion_can_fill_another_relation_role",

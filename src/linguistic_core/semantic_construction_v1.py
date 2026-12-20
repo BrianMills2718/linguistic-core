@@ -204,10 +204,31 @@ def load_exact_pack_closure(packs_root: Path, target: PackRef) -> ExactPackClosu
         assets = tuple(
             sorted(value for value in content.values() if isinstance(value, str))
         )
+        build = manifest.get("build")
+        declared_hashes = (
+            build.get("artifact_sha256")
+            if isinstance(build, dict) and isinstance(build.get("artifact_sha256"), dict)
+            else {}
+        )
+        resolved_pack_dir = pack_dir.resolve()
         for asset in assets:
-            if not (pack_dir / asset).is_file():
+            if Path(asset).is_absolute():
+                raise SemanticConstructionError(
+                    f"INVALID_DECLARED_ASSET_PATH pack={current.pack_id}@{current.pack_version} asset={asset}"
+                )
+            asset_path = (pack_dir / asset).resolve()
+            if resolved_pack_dir not in asset_path.parents:
+                raise SemanticConstructionError(
+                    f"INVALID_DECLARED_ASSET_PATH pack={current.pack_id}@{current.pack_version} asset={asset}"
+                )
+            if not asset_path.is_file():
                 raise SemanticConstructionError(
                     f"DECLARED_ASSET_MISSING pack={current.pack_id}@{current.pack_version} asset={asset}"
+                )
+            expected_hash = declared_hashes.get(asset)
+            if isinstance(expected_hash, str) and _sha256(asset_path) != expected_hash:
+                raise SemanticConstructionError(
+                    f"DECLARED_ASSET_HASH_MISMATCH pack={current.pack_id}@{current.pack_version} asset={asset}"
                 )
         member = ClosureMemberV1(
             pack_ref=current,
@@ -340,8 +361,14 @@ def apply_mapping(
     if relation == "narrowerThan":
         if request.loss.classification != "lossy":
             _reject("NARROWER_PROJECTION_REQUIRES_LOSSY_CONTRACT")
-        if "commercial_transaction" not in request.conditions:
-            _reject("MAPPING_CONDITION_MISSING commercial_transaction")
+        if (
+            source.identity.predicate_id == "lc:buy_purchase"
+            and target.identity.predicate_id == "lc:acquire_get_obtain"
+        ):
+            if "commercial_transaction" not in request.conditions:
+                _reject("MAPPING_CONDITION_MISSING commercial_transaction")
+        elif not request.conditions:
+            _reject("MAPPING_CONDITION_MISSING")
     elif relation == "closeMatch":
         if "contextual_equivalence_reviewed" not in request.conditions:
             _reject("CLOSE_MATCH_REQUIRES_CONTEXTUAL_REVIEW")
@@ -377,11 +404,16 @@ def apply_mapping(
                 f"ROLE_FILLER_MISMATCH source_role={source_role} target_role={target_role}"
             )
 
-    if source.scope != target.scope and not (
-        request.identity_level == "proposition"
-        and "compare_embedded_proposition" in request.conditions
-    ):
-        _reject("SCOPE_MISMATCH")
+    if source.scope != target.scope:
+        embedded_allowed = (
+            request.identity_level == "proposition"
+            and "compare_embedded_proposition" in request.conditions
+            and source.scope.aspect == target.scope.aspect
+            and source.scope.temporal_scope == target.scope.temporal_scope
+            and source.scope.quantification == target.scope.quantification
+        )
+        if not embedded_allowed:
+            _reject("SCOPE_MISMATCH")
     identity_fields = {
         "proposition": ("proposition_id",),
         "occurrence": ("proposition_id", "occurrence_id"),
