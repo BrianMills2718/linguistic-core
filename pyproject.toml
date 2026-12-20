@@ -15,6 +15,9 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+glazing = [
+  "glazing>=0.1.0; python_version >= '3.13'",
+]
 review = [
   "llm-client @ git+https://github.com/BrianMills2718/llm_client.git",
 ]

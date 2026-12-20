@@ -1,0 +1,94 @@
+"""Deterministic unit tests for the v2 glazing + SUMO compiler and two-model reconciler."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+import pytest
+
+from linguistic_core.glazing_compiler_v1 import (
+    _rank_framenet_candidates,
+    load_sumo_wordnet_verb_map,
+)
+from linguistic_core.multi_model_verifier_v1 import (
+    GapFillJudgmentV1,
+    LinkAuditJudgmentV1,
+    reconcile_audit_judgments,
+    reconcile_gap_judgments,
+)
+
+
+def test_load_sumo_wordnet_verb_map_parses_exact_and_subsumed(tmp_path: Path) -> None:
+    wn_dir = tmp_path / "WordNetMappings"
+    wn_dir.mkdir()
+    (wn_dir / "index.sense").write_text(
+        "buy%2:40:00:: 02207206 1 102\nacquire%2:40:00:: 02210855 1 34\n",
+        encoding="utf-8",
+    )
+    (wn_dir / "WordNetMappings30-verb.txt").write_text(
+        "; comment line\n"
+        "02207206 40 v 01 buy 0 000 | obtain by purchase &%Buying=\n"
+        "02210855 40 v 01 acquire 0 000 | come into possession of &%Getting+\n",
+        encoding="utf-8",
+    )
+
+    sense_to_offset, offset_to_sumo = load_sumo_wordnet_verb_map(tmp_path)
+    assert sense_to_offset["buy%2:40:00::"] == "02207206"
+    assert offset_to_sumo["02207206"] == (("Buying", "exactMatch"),)
+    assert offset_to_sumo["02210855"] == (("Getting", "narrowerThan"),)
+
+
+def test_rank_framenet_candidates_prioritizes_lu_and_token_overlap() -> None:
+    fn_index = {
+        "Commerce_buy": (
+            "commercial purchase transaction by a buyer",
+            ("Buyer", "Goods"),
+            {"buy", "purchase"},
+            {"commercial", "purchase", "transaction", "buyer", "goods"},
+        ),
+        "Motion": (
+            "theme moves from source to goal",
+            ("Theme", "Goal"),
+            {"move", "go"},
+            {"theme", "moves", "source", "goal"},
+        ),
+    }
+    cands = _rank_framenet_candidates("buy", "purchase", ("buyer", "thing bought"), fn_index, top_k=2)
+    assert cands[0].frame_name == "Commerce_buy"
+    assert cands[0].score > 5.0
+
+
+def test_reconcile_audit_judgments_handles_agreement_rejection_and_disagreement() -> None:
+    exact = LinkAuditJudgmentV1(relation="exactMatch", rationale="same sense")
+    close = LinkAuditJudgmentV1(relation="closeMatch", rationale="near match")
+    narrower = LinkAuditJudgmentV1(relation="narrowerThan", rationale="subtype")
+    incomp = LinkAuditJudgmentV1(relation="incompatibleWith", rationale="wrong sense")
+
+    assert reconcile_audit_judgments(exact, exact) == ("exactMatch", "two_model_verified")
+    assert reconcile_audit_judgments(exact, close) == ("closeMatch", "two_model_verified")
+    assert reconcile_audit_judgments(close, narrower) == ("narrowerThan", "two_model_verified")
+    assert reconcile_audit_judgments(incomp, incomp) == ("incompatibleWith", "rejected_by_two_models")
+    assert reconcile_audit_judgments(close, incomp) == ("unverified_native", "two_model_disagreed")
+
+
+def test_reconcile_gap_judgments_requires_same_valid_frame() -> None:
+    a = GapFillJudgmentV1(selected_frame="Giving_birth", relation="closeMatch", rationale="baby")
+    b = GapFillJudgmentV1(selected_frame="Giving_birth", relation="exactMatch", rationale="birth")
+    c = GapFillJudgmentV1(selected_frame="Delivery", relation="closeMatch", rationale="package")
+    n = GapFillJudgmentV1(selected_frame="NONE", relation="incompatibleWith", rationale="none")
+
+    assert reconcile_gap_judgments(a, b, {"Giving_birth", "Delivery"}) == (
+        "Giving_birth",
+        "closeMatch",
+        "two_model_verified",
+    )
+    assert reconcile_gap_judgments(a, c, {"Giving_birth", "Delivery"}) == (
+        None,
+        "unverified_native",
+        "two_model_disagreed",
+    )
+    assert reconcile_gap_judgments(n, n, {"Giving_birth"}) == (
+        None,
+        "incompatibleWith",
+        "unresolved",
+    )
