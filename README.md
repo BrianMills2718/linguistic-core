@@ -58,9 +58,9 @@ The roadmap declares and justifies its machine-checkable `durable_solo`
 - `ontology_packs/linguistic_core/` — the versioned, compiled vocabulary
   pack (predicates, roles, entity types, hierarchy, constraints) as
   JSONL + a manifest per version.
-- `src/linguistic_core/` — the compiler, donor-mapping crosswalk,
-  semantic-construction contract, and two-independent-model-pass verification
-  pipeline.
+- `src/linguistic_core/` — the pack compiler, source projection loaders
+  (PropBank, FrameNet, SUMO), semantic-construction contract, and role/relation
+  contracts.
 - `evaluation/` — active construction, inventory, and M4 integration evidence
   (superseded probes live under `evaluation/_archive/`).
 - `experimental_grounding/` — separate, deferred grounded-word-meaning overview
@@ -94,9 +94,7 @@ This work derives from and is grateful to:
 
 `linguistic_core@0.3.3` is the current version: a relation-layer extension of
 `0.3.2`, adding predicate relations, role correspondences, and symmetric role
-pairs while inheriting its predicates, roles, and types. (`0.4.0-rc1` is a
-non-default, fail-closed sparse runtime view with `default_activation: false`,
-not an active release candidate.) These declarations do not yet implement the
-full semantic contract in the construction roadmap. See the pack's own
-`ontology_packs/linguistic_core/<version>/manifest.yaml` for exact provenance
-per version.
+pairs while inheriting its predicates, roles, and types. These declarations do
+not yet implement the full semantic contract in the construction roadmap. See
+the pack's own `ontology_packs/linguistic_core/<version>/manifest.yaml` for
+exact provenance per version.
