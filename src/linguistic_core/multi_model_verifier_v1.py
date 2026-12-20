@@ -49,7 +49,7 @@ class LinkAuditJudgmentV1(_Strict):
             "or incompatibleWith (wrong sense or unrelated event)."
         )
     )
-    rationale: str = Field(min_length=1, max_length=1200)
+    rationale: str = Field(min_length=1, max_length=4000)
 
 
 class GapFillJudgmentV1(_Strict):
@@ -59,7 +59,7 @@ class GapFillJudgmentV1(_Strict):
     relation: AuditRelation = Field(
         description="Relation from PropBank roleset to selected_frame (use incompatibleWith if NONE)."
     )
-    rationale: str = Field(min_length=1, max_length=1200)
+    rationale: str = Field(min_length=1, max_length=4000)
 
 
 class AuditedLinkResultV1(_Strict):
@@ -214,8 +214,9 @@ def verify_vertical_slice(
     *,
     model_a: str = "openrouter/openai/gpt-6-luna",
     model_b: str = "openrouter/deepseek/deepseek-v4-flash",
-    model_c: str | None = "openrouter/google/gemini-3.5-flash-lite",
+    model_c: str | None = "openrouter/anthropic/claude-haiku-5.5",
     reasoning_effort: str = "none",
+    reasoning_effort_c: str = "none",
     max_workers: int = 8,
     max_budget: float = 1.0,
     max_total_cost: float = 4.5,
@@ -314,7 +315,7 @@ def verify_vertical_slice(
                 messages,
                 LinkAuditJudgmentV1,
                 fallback_models=[],
-                reasoning_effort=reasoning_effort,
+                reasoning_effort=reasoning_effort_c,
                 task="linguistic_core_audit_tiebreak",
                 trace_id=f"{trace_prefix}-{run_id}:audit:{pred.propbank_id}:{link.target_id}:c",
                 max_budget=max_budget,
@@ -402,7 +403,7 @@ def verify_vertical_slice(
                 messages,
                 GapFillJudgmentV1,
                 fallback_models=[],
-                reasoning_effort=reasoning_effort,
+                reasoning_effort=reasoning_effort_c,
                 task="linguistic_core_gap_fill_tiebreak",
                 trace_id=f"{trace_prefix}-{run_id}:gap:{pred.propbank_id}:c",
                 max_budget=max_budget,
