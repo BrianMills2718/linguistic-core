@@ -1,13 +1,18 @@
-"""Deterministic unit tests for the v2 glazing + SUMO compiler and two-model reconciler."""
+"""Deterministic unit tests for the v2 glazing + SUMO compiler and 2+1 verifier."""
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
-import pytest
-
 from linguistic_core.glazing_compiler_v1 import (
+    CanonicalPredicateV2,
+    CanonicalRoleV2,
+    ExternalLinkV2,
+    HierarchyEdgeV2,
+    VerticalSlicePackV2,
     _rank_framenet_candidates,
+    export_v2_pack,
     load_sumo_wordnet_verb_map,
 )
 from linguistic_core.multi_model_verifier_v1 import (
@@ -15,6 +20,8 @@ from linguistic_core.multi_model_verifier_v1 import (
     LinkAuditJudgmentV1,
     reconcile_audit_judgments,
     reconcile_gap_judgments,
+    reconcile_three_audit_judgments,
+    reconcile_three_gap_judgments,
 )
 
 
@@ -58,7 +65,7 @@ def test_rank_framenet_candidates_prioritizes_lu_and_token_overlap() -> None:
     assert cands[0].score > 5.0
 
 
-def test_reconcile_audit_judgments_handles_agreement_rejection_and_disagreement() -> None:
+def test_reconcile_audit_judgments_two_and_three_models() -> None:
     exact = LinkAuditJudgmentV1(relation="exactMatch", rationale="same sense")
     close = LinkAuditJudgmentV1(relation="closeMatch", rationale="near match")
     narrower = LinkAuditJudgmentV1(relation="narrowerThan", rationale="subtype")
@@ -70,8 +77,18 @@ def test_reconcile_audit_judgments_handles_agreement_rejection_and_disagreement(
     assert reconcile_audit_judgments(incomp, incomp) == ("incompatibleWith", "rejected_by_two_models")
     assert reconcile_audit_judgments(close, incomp) == ("unverified_native", "two_model_disagreed")
 
+    # 3rd tie-breaker majority
+    assert reconcile_three_audit_judgments(close, incomp, exact) == (
+        "closeMatch",
+        "three_model_majority",
+    )
+    assert reconcile_three_audit_judgments(close, incomp, incomp) == (
+        "incompatibleWith",
+        "rejected_by_majority",
+    )
 
-def test_reconcile_gap_judgments_requires_same_valid_frame() -> None:
+
+def test_reconcile_gap_judgments_two_and_three_models() -> None:
     a = GapFillJudgmentV1(selected_frame="Giving_birth", relation="closeMatch", rationale="baby")
     b = GapFillJudgmentV1(selected_frame="Giving_birth", relation="exactMatch", rationale="birth")
     c = GapFillJudgmentV1(selected_frame="Delivery", relation="closeMatch", rationale="package")
@@ -92,3 +109,62 @@ def test_reconcile_gap_judgments_requires_same_valid_frame() -> None:
         "incompatibleWith",
         "unresolved",
     )
+    assert reconcile_three_gap_judgments(a, c, b, {"Giving_birth", "Delivery"}) == (
+        "Giving_birth",
+        "closeMatch",
+        "three_model_majority",
+    )
+    assert reconcile_three_gap_judgments(a, n, n, {"Giving_birth"}) == (
+        None,
+        "incompatibleWith",
+        "unresolved",
+    )
+
+
+def test_export_v2_pack_writes_jsonl_and_manifest_hashes(tmp_path: Path) -> None:
+    pack = VerticalSlicePackV2(
+        lemmas=("buy",),
+        predicates=(
+            CanonicalPredicateV2(
+                predicate_id="lc:buy.01",
+                propbank_id="buy.01",
+                lemma="buy",
+                name="purchase",
+                aliases=("buy:v", "buying:n"),
+                roles=(
+                    CanonicalRoleV2(
+                        role_definition_id="lc.roledef.buy.01.buyer",
+                        arg_position="ARG0",
+                        local_name="buyer",
+                        description="buyer",
+                    ),
+                ),
+                framenet_links=(
+                    ExternalLinkV2(
+                        resource="framenet",
+                        target_id="Commerce_buy",
+                        relation="exactMatch",
+                        provenance="two_model_verified",
+                    ),
+                ),
+            ),
+        ),
+        hierarchy_edges=(
+            HierarchyEdgeV2(
+                sub_frame="Commerce_buy",
+                super_frame="Getting",
+                relation_type="Inherits from",
+                role_transforms={"Buyer": "Recipient"},
+            ),
+        ),
+    )
+    hashes = export_v2_pack(pack, tmp_path / "0.4.0", version="0.4.0")
+    assert set(hashes) == {
+        "predicates.jsonl",
+        "roles.jsonl",
+        "external_links.jsonl",
+        "hierarchy_edges.jsonl",
+    }
+    assert (tmp_path / "0.4.0" / "manifest.yaml").is_file()
+    pred_row = json.loads((tmp_path / "0.4.0" / "predicates.jsonl").read_text().strip())
+    assert pred_row["aliases"] == ["buy:v", "buying:n"]
