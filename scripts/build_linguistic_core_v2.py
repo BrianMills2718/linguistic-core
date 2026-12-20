@@ -39,7 +39,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--no-llm", action="store_true")
     parser.add_argument("--model-a", default="openrouter/openai/gpt-6-luna")
     parser.add_argument("--model-b", default="openrouter/deepseek/deepseek-v4-flash")
-    parser.add_argument("--model-c", default="openrouter/google/gemini-3.5-flash-lite")
+    parser.add_argument("--model-c", default="openrouter/anthropic/claude-haiku-5.5")
     parser.add_argument("--max-workers", type=int, default=16)
     parser.add_argument("--max-total-cost", type=float, default=4.5)
     args = parser.parse_args(argv)
