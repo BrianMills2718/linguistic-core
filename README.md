@@ -92,9 +92,26 @@ This work derives from and is grateful to:
 
 ## Status
 
-`linguistic_core@0.3.3` is the current version: a relation-layer extension of
-`0.3.2`, adding predicate relations, role correspondences, and symmetric role
-pairs while inheriting its predicates, roles, and types. These declarations do
-not yet implement the full semantic contract in the construction roadmap. See
-the pack's own `ontology_packs/linguistic_core/<version>/manifest.yaml` for
-exact provenance per version.
+`linguistic_core@0.4.0` is the current v2 release, compiled from **PropBank 3.4**,
+**FrameNet 1.7**, **VerbNet 3.4**, **WordNet 3.1** (via `glazing`), and **SUMO**
+`WordNetMappings`:
+- **9,435 rolesets** (including nominalization/adjective aliases) with predicate-local role definitions
+- **6,024 multi-model-verified FrameNet links** (`3,768` audited native + `2,256` filled gaps; `1,349` noisy native links explicitly rejected)
+- **4,809 VerbNet 3.4** roleset links and **2,074 SUMO** WordNet-bridged links
+- **1,595 FrameNet specificity-hierarchy edges** with exact role-to-role transforms
+
+### Quickstart (`LinguisticCoreV2`)
+
+```python
+from pathlib import Path
+from linguistic_core.v2_query import LinguisticCoreV2
+
+lc = LinguisticCoreV2.load(Path("ontology_packs/linguistic_core/0.4.0"))
+lc.find_by_frame("Getting", include_subframes=True)   # 68 predicates (acquire.01, buy.01, ...)
+lc.find_by_alias("acquisition", pos="n")              # [acquire.01]
+lc.roll_up("lc:buy.01", max_depth=2)                  # Commerce_buy -> Getting -> Transfer + role maps
+```
+
+Earlier v1 packs (`0.1.0`–`0.3.3`) remain under `ontology_packs/linguistic_core/`
+for backward compatibility with pinned consumers. See each pack's `manifest.yaml`
+for exact provenance and SHA-256 hashes.
