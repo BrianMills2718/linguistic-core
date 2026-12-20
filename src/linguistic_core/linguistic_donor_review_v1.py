@@ -30,7 +30,7 @@ import sqlite3
 from pathlib import Path
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from linguistic_core.linguistic_crosswalk_v1 import (
     IndependentReviewOutcome,
@@ -90,6 +90,17 @@ class DonorMappingReviewCheckpointV1(BaseModel):
     outcome: IndependentReviewOutcome
     cost_usd_a: float | None = Field(default=None, ge=0)
     cost_usd_b: float | None = Field(default=None, ge=0)
+
+    @model_validator(mode="after")
+    def _reconciles(self) -> "DonorMappingReviewCheckpointV1":
+        if self.model_a == self.model_b:
+            raise ValueError("checkpoint review passes must use different models")
+        expected = reconcile_two_pass_review_v1(self.pass_a, self.pass_b)
+        if self.outcome != expected:
+            raise ValueError(
+                f"checkpoint outcome {self.outcome!r} does not reconcile with passes ({expected!r})"
+            )
+        return self
 
 
 def reconcile_two_pass_review_v1(
@@ -279,11 +290,18 @@ def load_checkpointed_review_results_v1(
     if not checkpoint_path.exists():
         return ()
     results = []
+    seen_ids: set[str] = set()
     with checkpoint_path.open(encoding="utf-8") as stream:
         for line in stream:
             line = line.strip()
             if line:
-                results.append(DonorMappingReviewCheckpointV1.model_validate_json(line))
+                item = DonorMappingReviewCheckpointV1.model_validate_json(line)
+                if item.record_id in seen_ids:
+                    raise LinguisticDonorReviewError(
+                        f"duplicate checkpoint record_id: {item.record_id}"
+                    )
+                seen_ids.add(item.record_id)
+                results.append(item)
     return tuple(results)
 
 

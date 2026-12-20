@@ -107,7 +107,16 @@ class RoleSlotsLookup:
             check_same_thread=False,
         )
         self._conn.row_factory = sqlite3.Row
+        self._closed = False
         self._validate_schema()
+
+    def _execute(self, sql: str, params: tuple[object, ...] = ()) -> sqlite3.Cursor:
+        if self._closed:
+            raise RoleSlotsError("RoleSlotsLookup connection is closed")
+        try:
+            return self._conn.execute(sql, params)
+        except sqlite3.ProgrammingError as exc:
+            raise RoleSlotsError("RoleSlotsLookup connection is closed") from exc
 
     def _validate_schema(self) -> None:
         """Verify the database has the required tables."""
@@ -136,7 +145,7 @@ class RoleSlotsLookup:
         str | None
             The FrameNet-derived named label, or ``None`` if not found.
         """
-        cursor = self._conn.execute(
+        cursor = self._execute(
             "SELECT named_label FROM role_slots WHERE event_sense_id = ? AND arg_position = ? LIMIT 1",
             (predicate_id, arg_position),
         )
@@ -149,7 +158,7 @@ class RoleSlotsLookup:
 
         Returns a tuple (hashable, safe for LRU cache) of RoleSlot objects.
         """
-        cursor = self._conn.execute(
+        cursor = self._execute(
             """
             SELECT event_sense_id, named_label, arg_position, abstract_role,
                    type_constraint, required, source
@@ -215,7 +224,10 @@ class RoleSlotsLookup:
         return int(row["cnt"]) if row else 0
 
     def close(self) -> None:
-        """Close the database connection."""
+        """Close the database connection and clear cached lookups."""
+        self._closed = True
+        self.named_label.cache_clear()
+        self.roles_for_predicate.cache_clear()
         self._conn.close()
 
     def __enter__(self) -> RoleSlotsLookup:

@@ -301,6 +301,7 @@ def build_report(
     m3_evidence: PropBankEvidenceV1 | None = None,
     m3_reconciliation_asset: str = "evaluation/propbank_examples/propbank_examples_reconciliation_v1.json",
     manifest_case_ids: tuple[str, ...] | None = None,
+    repo_root: Path | None = None,
 ) -> AcquisitionMappingReportV1:
     """Produce the M4 report from one exact closure and selected M1 cases."""
 
@@ -313,9 +314,13 @@ def build_report(
     required = {"purchase_to_acquisition_allowed", "acquisition_to_purchase_rejected", "buyer_seller_swap_rejected"}
     if set(manifest_case_ids) != required:
         raise ValueError("M4_REQUIRED_CASE_MISSING")
+    root = repo_root if repo_root is not None else Path(__file__).parents[2]
     if m3_evidence is None:
-        m3_evidence = load_m3_evidence(Path(__file__).parents[2] / "evaluation/propbank_examples/propbank_examples_reconciliation_v1.json")
-    if hashlib.sha256(Path(donor_mapping_asset).read_bytes()).hexdigest() != _DONOR_SHA256:
+        m3_evidence = load_m3_evidence(root / "evaluation/propbank_examples/propbank_examples_reconciliation_v1.json")
+    donor_path = Path(donor_mapping_asset)
+    if not donor_path.is_absolute():
+        donor_path = root / donor_path
+    if hashlib.sha256(donor_path.read_bytes()).hexdigest() != _DONOR_SHA256:
         raise ValueError("M4_DONOR_ASSET_DRIFT")
     mapping = _build_mapping(
         next(case for case in selected if case.case_id == "purchase_to_acquisition_allowed"),

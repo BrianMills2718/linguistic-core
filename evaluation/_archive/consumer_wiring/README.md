@@ -1,3 +1,5 @@
+> **Archived historical evidence (2026-12-20):** Superseded consumer wiring probe retained only as historical evidence cited by `docs/design/SEMANTIC_PREDICATE_VOCABULARY.md`.
+
 # Consumer wiring: does the vocabulary change what a running system extracts?
 
 Every prior measurement in this repo scored the vocabulary against itself — a

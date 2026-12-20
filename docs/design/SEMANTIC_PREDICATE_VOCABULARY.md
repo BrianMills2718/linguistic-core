@@ -36,11 +36,12 @@ without reopening the product thesis or inventing later-stage detail.
 M3 accepted after the last selected field, PropBank examples, was retained and
 reconciled against all 7,566 exact pinned source files. No published pack or
 consumer changed.
-**Last design review:** `linguistic-core-roadmap@13`, 2026-09-13; the
-consumer-profile projection principle is now executable. Binary/table views are
-derived from grouped assertions with deterministic loss receipts naming omitted
-roles and fillers, and lossy views are refused canonical round-trip equivalence.
-The analytic profile remains consumer-owned conformance evidence.
+**Last design review:** `linguistic-core-roadmap@13`, 2026-12-20; repo-sweep
+cleanup landed (experimental grounding separated into `experimental_grounding/`,
+superseded evaluation harnesses and historical derivation scripts archived,
+stale stubs removed, and surgical validator/loader bugs fixed without altering
+M1–M3 digests). M4 deliberate integration (reviewed directional mappings and
+predicate-local role-definition serialization) remains the active next slice.
 
 ## Contents
 

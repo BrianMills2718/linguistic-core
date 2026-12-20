@@ -1,3 +1,5 @@
+> **Retired (2026-12-20):** Moved out of `docs/design/`. The PostgreSQL/MongoDB/GraphQL schema-compiler sections do not apply to `linguistic-core`; the reusable fact-oriented semantic kernel (§§5, 8, 14) is already absorbed into `docs/design/SEMANTIC_PREDICATE_VOCABULARY.md`.
+
 # Context and Architecture Brief
 ## A fact-based / Object-Role Modeling semantic compiler with a role-aware hypergraph IR
 

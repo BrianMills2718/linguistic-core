@@ -8,8 +8,8 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
-MODULE_PATH = ROOT / "evaluation" / "load_bearing_contact" / "discover_yareta_v2.py"
-PLAN_PATH = ROOT / "evaluation" / "load_bearing_contact" / "experiment_plan_v2.json"
+MODULE_PATH = ROOT / "experimental_grounding" / "load_bearing_contact" / "discover_yareta_v2.py"
+PLAN_PATH = ROOT / "experimental_grounding" / "load_bearing_contact" / "experiment_plan_v2.json"
 
 SPEC = importlib.util.spec_from_file_location("discover_yareta_v2", MODULE_PATH)
 assert SPEC and SPEC.loader

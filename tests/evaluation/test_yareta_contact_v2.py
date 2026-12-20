@@ -11,10 +11,10 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 EVAL_PATH = (
-    ROOT / "evaluation" / "load_bearing_contact" / "evaluate_yareta_contact_v2.py"
+    ROOT / "experimental_grounding" / "load_bearing_contact" / "evaluate_yareta_contact_v2.py"
 )
 ACQUIRE_PATH = (
-    ROOT / "evaluation" / "load_bearing_contact" / "acquire_yareta_v2_ranges.py"
+    ROOT / "experimental_grounding" / "load_bearing_contact" / "acquire_yareta_v2_ranges.py"
 )
 
 
@@ -168,7 +168,7 @@ def test_yareta_v2_integration_when_data_root_is_supplied(monkeypatch):
     if not data_root.exists():
         pytest.skip("YARETA_V2_DATA_ROOT does not exist")
 
-    plan = ROOT / "evaluation" / "load_bearing_contact" / "experiment_plan_v2.json"
+    plan = ROOT / "experimental_grounding" / "load_bearing_contact" / "experiment_plan_v2.json"
     manifest = (
         ROOT
         / "evaluation"

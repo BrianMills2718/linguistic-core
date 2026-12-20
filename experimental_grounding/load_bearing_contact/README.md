@@ -1,3 +1,5 @@
+> **Closed negative result (2026-10-03; moved to `experimental_grounding/` 2026-12-20):** Both v1 (invalid reference) and v2 (negative result on Yareta held-out data) are closed. Per `RESULT_V2_NEGATIVE.md`, do not retune or reuse the consumed held-out set.
+
 # Load-bearing contact grounding probe
 
 This directory contains the second external-data grounding-family work.

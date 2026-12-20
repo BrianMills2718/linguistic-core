@@ -1,3 +1,5 @@
+> **Archived historical evidence (2026-12-20):** Retained measurement evidence for failure modes VF-01 and VF-10 cited in `docs/design/SEMANTIC_PREDICATE_VOCABULARY.md`.
+
 # Frame-layer accuracy
 
 Durable re-derivation of the measurement behind failure modes VF-01 and VF-10.

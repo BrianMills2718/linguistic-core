@@ -707,7 +707,11 @@ def _load_target_mappings(path: Path, canonical_id: str) -> tuple[SemanticMappin
             raise LinguisticBundleError(
                 f"LINGUISTIC_BUNDLE_INVALID_SEMANTIC_MAPPINGS line={line_number}"
             ) from exc
-        if not isinstance(untyped, dict) or untyped.get("canonical_id") != canonical_id:
+        if not isinstance(untyped, dict):
+            raise LinguisticBundleError(
+                f"LINGUISTIC_BUNDLE_INVALID_SEMANTIC_MAPPINGS line={line_number}"
+            )
+        if untyped.get("canonical_id") != canonical_id:
             continue
         try:
             selected.append(_validate_compatible(SemanticMappingRecord, untyped))

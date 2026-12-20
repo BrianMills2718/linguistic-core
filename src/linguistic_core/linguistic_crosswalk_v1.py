@@ -309,19 +309,43 @@ def append_independent_reviewed_donor_records_v1(
     ``verified_count`` on the returned population stays exactly ``0``.
     """
 
+    originals_by_id = {
+        item.record_id: item
+        for item in crosswalk.records
+        if item.source_key not in _REVIEW_SOURCE_KEYS
+    }
+    already_reviewed = {
+        item.source_id
+        for item in crosswalk.records
+        if item.source_key == "linguistic_donor_independent_review_v1"
+    }
     records = list(crosswalk.records)
     for original_record_id, canonical_id, canonical_kind, state in reviewed_donor_mappings:
+        original = originals_by_id.get(original_record_id)
+        if original is None:
+            raise ValueError(
+                f"reviewed donor mapping references unknown crosswalk record: {original_record_id}"
+            )
+        if original_record_id in already_reviewed:
+            raise ValueError(
+                f"duplicate independent review for crosswalk record: {original_record_id}"
+            )
+        if canonical_id != original.canonical_id or canonical_kind != original.canonical_kind:
+            raise ValueError(
+                f"reviewed donor mapping canonical identity does not match original record: {original_record_id}"
+            )
+        already_reviewed.add(original_record_id)
         records.append(
             LinguisticCrosswalkRecordV1(
                 record_id=_record_id(
-                    canonical_id,
+                    original.canonical_id,
                     "linguistic_donor_independent_review_v1",
                     original_record_id,
                     "donor_mapping_review",
                     f"donor-review:{original_record_id}",
                 ),
-                canonical_id=canonical_id,
-                canonical_kind=canonical_kind,
+                canonical_id=original.canonical_id,
+                canonical_kind=original.canonical_kind,
                 source_key="linguistic_donor_independent_review_v1",
                 source_id=original_record_id,
                 relation="donor_mapping_review",
