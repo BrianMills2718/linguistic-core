@@ -146,3 +146,14 @@ def test_load_rejects_tampered_jsonl_hash(tmp_path: Path) -> None:
     (pack_dir / "predicates.jsonl").write_text('{"tampered": true}\n', encoding="utf-8")
     with pytest.raises(ValueError, match="PACK_HASH_MISMATCH"):
         LinguisticCoreV2.load(pack_dir)
+
+
+def test_installed_040_pack_loads_verifies_hashes_and_rolls_up() -> None:
+    pack_dir = Path(__file__).resolve().parents[2] / "ontology_packs" / "linguistic_core" / "0.4.0"
+    lc = LinguisticCoreV2.load(pack_dir, verify_hashes=True)
+    assert lc.version == "0.4.0"
+    assert len(lc.predicates) == 9435
+    assert len(lc.hierarchy_edges) == 1595
+    assert any(p.propbank_id == "buy.01" for p in lc.find_by_frame("Getting", include_subframes=True))
+    steps = lc.roll_up("lc:buy.01", max_depth=2)
+    assert any(s.to_frame == "Getting" and s.mapped_roles.get("buyer") == "Recipient" for s in steps)
