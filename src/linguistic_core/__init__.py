@@ -1,0 +1,34 @@
+"""Public v2 Python API for `linguistic-core` (lazy-loaded via PEP 562)."""
+
+from __future__ import annotations
+
+from importlib import import_module
+from typing import Any
+
+_EXPORTS: dict[str, tuple[str, str]] = {
+    "ExtractedAssertionV1": ("linguistic_core.multi_event_extractor", "ExtractedAssertionV1"),
+    "ExtractedGraphV1": ("linguistic_core.multi_event_extractor", "ExtractedGraphV1"),
+    "JevSumoRouter": ("linguistic_core.jev_sumo_router", "JevSumoRouter"),
+    "LinguisticCoreV2": ("linguistic_core.v2_query", "LinguisticCoreV2"),
+    "MultiEventExtractor": ("linguistic_core.multi_event_extractor", "MultiEventExtractor"),
+    "OpenRouterJevClient": ("linguistic_core.jev_sumo_router", "OpenRouterJevClient"),
+    "OpenRouterMentionDecomposer": ("linguistic_core.multi_event_extractor", "OpenRouterMentionDecomposer"),
+    "PredicateRecordV2": ("linguistic_core.v2_query", "PredicateRecordV2"),
+    "RollUpStepV2": ("linguistic_core.v2_query", "RollUpStepV2"),
+    "ScopeJudgmentV1": ("linguistic_core.jev_sumo_router", "ScopeJudgmentV1"),
+    "StateRelationV1": ("linguistic_core.state_relations_v1", "StateRelationV1"),
+    "StructuralProjectionV1": ("linguistic_core.multi_event_extractor", "StructuralProjectionV1"),
+    "SumoRouteResultV1": ("linguistic_core.jev_sumo_router", "SumoRouteResultV1"),
+    "select_local_context": ("linguistic_core.multi_event_extractor", "select_local_context"),
+    "split_sentences": ("linguistic_core.multi_event_extractor", "split_sentences"),
+}
+
+__all__ = sorted(_EXPORTS)
+
+
+def __getattr__(name: str) -> Any:
+    target = _EXPORTS.get(name)
+    if target is None:
+        raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+    mod_name, attr_name = target
+    return getattr(import_module(mod_name), attr_name)

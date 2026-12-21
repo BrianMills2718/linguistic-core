@@ -2,92 +2,58 @@
   "pack_version": "0.5.0",
   "decomposer_model": "anthropic/claude-haiku-5.5",
   "passages": 6,
-  "wall_s": 18.38,
-  "total_cost_usd": 0.027556,
-  "total_assertions": 60,
-  "total_nested_links": 21,
-  "direct_state_assertions": 7,
+  "wall_s": 19.66,
+  "total_cost_usd": 0.032603,
+  "total_assertions": 58,
+  "total_nested_links": 16,
+  "direct_state_assertions": 5,
   "cross_linked_state_assertions": 0,
-  "zero_binding_assertions": 4,
+  "zero_binding_assertions": 5,
   "none_assertions": 0,
   "unlinked_framenet_predicates": [
+    [
+      "W01_slack_incident",
+      "started throwing",
+      "lc:malfunction.01"
+    ],
     [
       "W01_slack_incident",
       "rolled back",
       "lc:undo.01"
     ],
     [
+      "W01_slack_incident",
+      "missed",
+      "lc:overlook.01"
+    ],
+    [
       "W02_sec_ma_filing",
       "walk away from",
       "lc:bail_out.01"
-    ],
-    [
-      "W04_clinical_abstract",
-      "involving",
-      "lc:involve.01"
-    ],
-    [
-      "W04_clinical_abstract",
-      "tolerated",
-      "lc:painless.01"
     ]
   ],
-  "bare_pronouns": 6,
-  "total_entity_refs": 81,
+  "bare_pronouns": 7,
+  "total_entity_refs": 82,
   "total_unmapped_modifiers": 40,
   "cases": [
     {
       "id": "W01_slack_incident",
       "label": "Messy Slack Engineering Incident Thread",
-      "assertion_count": 13,
+      "assertion_count": 12,
       "nested_links": 5,
-      "cost_usd": 0.006937,
-      "latency_s": 12.6871,
+      "cost_usd": 0.01081,
+      "latency_s": 11.703,
       "omitted_projection_ids": [
-        "e10",
-        "e13"
+        "e12"
       ],
-      "degraded_refs": 2,
+      "degraded_refs": 1,
       "assertions": [
         {
           "id": "e1",
-          "span": "started",
-          "canonical_id": "lc:bud.01",
+          "span": "started throwing",
+          "canonical_id": "lc:malfunction.01",
           "kind": "predicate",
-          "fn_linked": "yes",
-          "scope": {
-            "polarity": "affirmed",
-            "modality": "actual",
-            "aspect": "ongoing",
-            "polarity_prob": 1.0,
-            "modality_prob": 1.0,
-            "aspect_prob": 0.56
-          },
-          "related_state_ids": [],
-          "bindings": [
-            {
-              "role_definition_id": "lc.roledef.bud.01.thing_starting",
-              "filler": {
-                "filler_kind": "reference",
-                "filler_id": "prod auth"
-              }
-            }
-          ],
-          "unmapped_modifiers": [
-            {
-              "role_hint": "controlled event",
-              "text": "throwing 502s",
-              "ref_mention_id": "e2",
-              "reason": "unmapped_modifier"
-            }
-          ]
-        },
-        {
-          "id": "e2",
-          "span": "throwing",
-          "canonical_id": "lc:radiate.01",
-          "kind": "predicate",
-          "fn_linked": "yes",
+          "fn_linked": "NO_FN",
           "scope": {
             "polarity": "affirmed",
             "modality": "actual",
@@ -99,14 +65,14 @@
           "related_state_ids": [],
           "bindings": [
             {
-              "role_definition_id": "lc.roledef.radiate.01.entity_emitting",
+              "role_definition_id": "lc.roledef.malfunction.01.worker_thing_malfunctioning",
               "filler": {
                 "filler_kind": "reference",
                 "filler_id": "prod auth"
               }
             },
             {
-              "role_definition_id": "lc.roledef.radiate.01.thing_emitted",
+              "role_definition_id": "lc.roledef.malfunction.01.project_malfunctioning_as_what",
               "filler": {
                 "filler_kind": "reference",
                 "filler_id": "502s"
@@ -123,15 +89,15 @@
             {
               "role_hint": "preceding event",
               "text": "the Redis config push",
-              "ref_mention_id": "e3",
+              "ref_mention_id": "e2",
               "reason": "unmapped_modifier"
             }
           ]
         },
         {
-          "id": "e3",
-          "span": "Redis config push",
-          "canonical_id": "lc:release.01",
+          "id": "e2",
+          "span": "config push",
+          "canonical_id": "lc:dispatch.01",
           "kind": "predicate",
           "fn_linked": "yes",
           "scope": {
@@ -145,7 +111,7 @@
           "related_state_ids": [],
           "bindings": [
             {
-              "role_definition_id": "lc.roledef.release.01.thing_released",
+              "role_definition_id": "lc.roledef.dispatch.01.entity_dispatched",
               "filler": {
                 "filler_kind": "reference",
                 "filler_id": "Redis config"
@@ -155,7 +121,7 @@
           "unmapped_modifiers": []
         },
         {
-          "id": "e4",
+          "id": "e3",
           "span": "rolled back",
           "canonical_id": "lc:undo.01",
           "kind": "predicate",
@@ -195,7 +161,7 @@
           ]
         },
         {
-          "id": "e5",
+          "id": "e4",
           "span": "recovered",
           "canonical_id": "lc:recover.01",
           "kind": "predicate",
@@ -218,12 +184,19 @@
               }
             }
           ],
-          "unmapped_modifiers": []
+          "unmapped_modifiers": [
+            {
+              "role_hint": "causing event",
+              "text": "rolled back the deploy at 2:22",
+              "ref_mention_id": "e3",
+              "reason": "unmapped_modifier"
+            }
+          ]
         },
         {
-          "id": "e6",
+          "id": "e5",
           "span": "figured out",
-          "canonical_id": "lc:discover.01",
+          "canonical_id": "lc:ascertain.01",
           "kind": "predicate",
           "fn_linked": "yes",
           "scope": {
@@ -231,53 +204,53 @@
             "modality": "attempted",
             "aspect": "prospective",
             "polarity_prob": 1.0,
-            "modality_prob": 0.88,
-            "aspect_prob": 0.57
+            "modality_prob": 0.93,
+            "aspect_prob": 0.6
           },
           "related_state_ids": [],
           "bindings": [
             {
-              "role_definition_id": "lc.roledef.discover.01.finder",
+              "role_definition_id": "lc.roledef.ascertain.01.ascertainer",
               "filler": {
                 "filler_kind": "reference",
                 "filler_id": "we"
               }
             },
             {
-              "role_definition_id": "lc.roledef.discover.01.thing_found_discovery",
+              "role_definition_id": "lc.roledef.ascertain.01.thing_figured_out",
               "filler": {
                 "filler_kind": "relation_assertion",
-                "filler_id": "e7"
+                "filler_id": "e6"
               }
             }
           ],
           "unmapped_modifiers": []
         },
         {
-          "id": "e7",
+          "id": "e6",
           "span": "missed",
-          "canonical_id": "lc:detect.01",
+          "canonical_id": "lc:overlook.01",
           "kind": "predicate",
-          "fn_linked": "yes",
+          "fn_linked": "NO_FN",
           "scope": {
             "polarity": "affirmed",
             "modality": "actual",
             "aspect": "completed",
-            "polarity_prob": 0.84,
-            "modality_prob": 0.98,
+            "polarity_prob": 0.92,
+            "modality_prob": 0.97,
             "aspect_prob": 1.0
           },
           "related_state_ids": [],
           "bindings": [
             {
-              "role_definition_id": "lc.roledef.detect.01.detector",
+              "role_definition_id": "lc.roledef.overlook.01.non_noticer_agent",
               "filler": {
                 "filler_kind": "reference",
                 "filler_id": "the healthcheck"
               }
             },
             {
-              "role_definition_id": "lc.roledef.detect.01.detected",
+              "role_definition_id": "lc.roledef.overlook.01.thing_overlooked",
               "filler": {
                 "filler_kind": "reference",
                 "filler_id": "it"
@@ -287,7 +260,7 @@
           "unmapped_modifiers": []
         },
         {
-          "id": "e8",
+          "id": "e7",
           "span": "said",
           "canonical_id": "lc:say.01",
           "kind": "predicate",
@@ -297,7 +270,7 @@
             "modality": "actual",
             "aspect": "completed",
             "polarity_prob": 1.0,
-            "modality_prob": 0.73,
+            "modality_prob": 0.83,
             "aspect_prob": 0.98
           },
           "related_state_ids": [],
@@ -313,14 +286,14 @@
               "role_definition_id": "lc.roledef.say.01.utterance",
               "filler": {
                 "filler_kind": "relation_assertion",
-                "filler_id": "e9"
+                "filler_id": "e8"
               }
             }
           ],
           "unmapped_modifiers": []
         },
         {
-          "id": "e9",
+          "id": "e8",
           "span": "hold off",
           "canonical_id": "lc:defer.01",
           "kind": "predicate",
@@ -329,7 +302,7 @@
             "polarity": "affirmed",
             "modality": "planned",
             "aspect": "prospective",
-            "polarity_prob": 0.95,
+            "polarity_prob": 0.93,
             "modality_prob": 0.98,
             "aspect_prob": 0.99
           },
@@ -346,14 +319,40 @@
               "role_definition_id": "lc.roledef.defer.01.event_delayed",
               "filler": {
                 "filler_kind": "relation_assertion",
-                "filler_id": "e10"
+                "filler_id": "e9"
               }
             },
             {
               "role_definition_id": "lc.roledef.defer.01.delay_itself_ext_or_new_time",
               "filler": {
                 "filler_kind": "relation_assertion",
-                "filler_id": "e11"
+                "filler_id": "e10"
+              }
+            }
+          ],
+          "unmapped_modifiers": []
+        },
+        {
+          "id": "e9",
+          "span": "v4 migration",
+          "canonical_id": "lc:transition.01",
+          "kind": "predicate",
+          "fn_linked": "yes",
+          "scope": {
+            "polarity": "negated",
+            "modality": "planned",
+            "aspect": "prospective",
+            "polarity_prob": 0.96,
+            "modality_prob": 0.98,
+            "aspect_prob": 1.0
+          },
+          "related_state_ids": [],
+          "bindings": [
+            {
+              "role_definition_id": "lc.roledef.transition.01.end_state",
+              "filler": {
+                "filler_kind": "reference",
+                "filler_id": "v4"
               }
             }
           ],
@@ -361,24 +360,6 @@
         },
         {
           "id": "e10",
-          "span": "v4 migration",
-          "canonical_id": "lc:overhaul.01",
-          "kind": "predicate",
-          "fn_linked": "yes",
-          "scope": {
-            "polarity": "negated",
-            "modality": "planned",
-            "aspect": "prospective",
-            "polarity_prob": 0.97,
-            "modality_prob": 0.99,
-            "aspect_prob": 1.0
-          },
-          "related_state_ids": [],
-          "bindings": [],
-          "unmapped_modifiers": []
-        },
-        {
-          "id": "e11",
           "span": "is done",
           "canonical_id": "lc:through.01",
           "kind": "predicate",
@@ -387,9 +368,9 @@
             "polarity": "affirmed",
             "modality": "actual",
             "aspect": "completed",
-            "polarity_prob": 0.72,
-            "modality_prob": 0.81,
-            "aspect_prob": 0.82
+            "polarity_prob": 0.77,
+            "modality_prob": 0.68,
+            "aspect_prob": 0.89
           },
           "related_state_ids": [],
           "bindings": [
@@ -404,7 +385,7 @@
           "unmapped_modifiers": []
         },
         {
-          "id": "e12",
+          "id": "e11",
           "span": "pushed back",
           "canonical_id": "lc:oppose.01",
           "kind": "predicate",
@@ -430,21 +411,14 @@
               "role_definition_id": "lc.roledef.oppose.01.thing_opposed_to",
               "filler": {
                 "filler_kind": "relation_assertion",
-                "filler_id": "e13"
+                "filler_id": "e12"
               }
             }
           ],
-          "unmapped_modifiers": [
-            {
-              "role_hint": "time",
-              "text": "already",
-              "ref_mention_id": null,
-              "reason": "unmapped_modifier"
-            }
-          ]
+          "unmapped_modifiers": []
         },
         {
-          "id": "e13",
+          "id": "e12",
           "span": "launching",
           "canonical_id": "lc:release.01",
           "kind": "predicate",
@@ -453,7 +427,7 @@
             "polarity": "negated",
             "modality": "planned",
             "aspect": "prospective",
-            "polarity_prob": 0.94,
+            "polarity_prob": 0.95,
             "modality_prob": 0.99,
             "aspect_prob": 1.0
           },
@@ -474,9 +448,9 @@
       "id": "W02_sec_ma_filing",
       "label": "Dense SEC / M&A Corporate Filing Paragraph",
       "assertion_count": 11,
-      "nested_links": 6,
-      "cost_usd": 0.003666,
-      "latency_s": 10.5726,
+      "nested_links": 3,
+      "cost_usd": 0.005591,
+      "latency_s": 9.6051,
       "omitted_projection_ids": [
         "e1"
       ],
@@ -490,11 +464,11 @@
           "fn_linked": "yes",
           "scope": {
             "polarity": "affirmed",
-            "modality": "actual",
+            "modality": "agreed",
             "aspect": "prospective",
-            "polarity_prob": 0.91,
-            "modality_prob": 0.56,
-            "aspect_prob": 0.84
+            "polarity_prob": 1.0,
+            "modality_prob": 0.51,
+            "aspect_prob": 0.87
           },
           "related_state_ids": [],
           "bindings": [],
@@ -517,7 +491,7 @@
             "polarity": "affirmed",
             "modality": "agreed",
             "aspect": "prospective",
-            "polarity_prob": 0.96,
+            "polarity_prob": 1.0,
             "modality_prob": 1.0,
             "aspect_prob": 0.97
           },
@@ -538,7 +512,14 @@
               }
             }
           ],
-          "unmapped_modifiers": []
+          "unmapped_modifiers": [
+            {
+              "role_hint": "governing agreement",
+              "text": "Amended Merger Agreement",
+              "ref_mention_id": "e1",
+              "reason": "unmapped_modifier"
+            }
+          ]
         },
         {
           "id": "e3",
@@ -547,10 +528,10 @@
           "kind": "predicate",
           "fn_linked": "yes",
           "scope": {
-            "polarity": "negated",
+            "polarity": "affirmed",
             "modality": "agreed",
             "aspect": "prospective",
-            "polarity_prob": 0.88,
+            "polarity_prob": 0.98,
             "modality_prob": 1.0,
             "aspect_prob": 1.0
           },
@@ -580,45 +561,38 @@
           ],
           "unmapped_modifiers": [
             {
-              "role_hint": "governing agreement",
-              "text": "Amended Merger Agreement",
-              "ref_mention_id": "e1",
+              "role_hint": "condition",
+              "text": "European Commission clearance",
+              "ref_mention_id": "e4",
               "reason": "unmapped_modifier"
             }
           ]
         },
         {
           "id": "e4",
-          "span": "subject to",
-          "canonical_id": "lc.state:holds_obligation",
-          "kind": "state_relation",
-          "fn_linked": "state",
+          "span": "clearance",
+          "canonical_id": "lc:ratify.01",
+          "kind": "predicate",
+          "fn_linked": "yes",
           "scope": {
-            "polarity": "affirmed",
+            "polarity": "negated",
             "modality": "required",
             "aspect": "prospective",
-            "polarity_prob": 0.74,
-            "modality_prob": 0.88,
-            "aspect_prob": 0.99
+            "polarity_prob": 0.55,
+            "modality_prob": 0.99,
+            "aspect_prob": 1.0
           },
           "related_state_ids": [],
           "bindings": [
             {
-              "role_definition_id": "lc.state.roledef.holds_obligation.subject",
+              "role_definition_id": "lc.roledef.ratify.01.approver_agent",
               "filler": {
-                "filler_kind": "relation_assertion",
-                "filler_id": "e3"
+                "filler_kind": "reference",
+                "filler_id": "European Commission"
               }
             }
           ],
-          "unmapped_modifiers": [
-            {
-              "role_hint": "condition",
-              "text": "European Commission clearance",
-              "ref_mention_id": null,
-              "reason": "duplicate_binary_state_slot"
-            }
-          ]
+          "unmapped_modifiers": []
         },
         {
           "id": "e5",
@@ -657,8 +631,8 @@
             "modality": "actual",
             "aspect": "completed",
             "polarity_prob": 0.99,
-            "modality_prob": 0.65,
-            "aspect_prob": 0.67
+            "modality_prob": 0.61,
+            "aspect_prob": 0.61
           },
           "related_state_ids": [],
           "bindings": [
@@ -696,8 +670,8 @@
             "polarity": "negated",
             "modality": "possible",
             "aspect": "prospective",
-            "polarity_prob": 0.75,
-            "modality_prob": 0.64,
+            "polarity_prob": 0.74,
+            "modality_prob": 0.54,
             "aspect_prob": 0.99
           },
           "related_state_ids": [],
@@ -712,8 +686,8 @@
             {
               "role_definition_id": "lc.roledef.block.01.theme_action_or_object_being_stopped",
               "filler": {
-                "filler_kind": "relation_assertion",
-                "filler_id": "e3"
+                "filler_kind": "reference",
+                "filler_id": "the transaction"
               }
             }
           ],
@@ -753,7 +727,7 @@
           "unmapped_modifiers": [
             {
               "role_hint": "date",
-              "text": "On January 9, 2026",
+              "text": "January 9, 2026",
               "ref_mention_id": null,
               "reason": "unmapped_modifier"
             }
@@ -770,8 +744,8 @@
             "modality": "actual",
             "aspect": "completed",
             "polarity_prob": 1.0,
-            "modality_prob": 0.88,
-            "aspect_prob": 0.9
+            "modality_prob": 0.67,
+            "aspect_prob": 0.75
           },
           "related_state_ids": [],
           "bindings": [
@@ -785,8 +759,8 @@
             {
               "role_definition_id": "lc.roledef.bail_out.01.project_or_enterprise",
               "filler": {
-                "filler_kind": "relation_assertion",
-                "filler_id": "e3"
+                "filler_kind": "reference",
+                "filler_id": "the deal"
               }
             }
           ],
@@ -795,7 +769,7 @@
         {
           "id": "e10",
           "span": "paid",
-          "canonical_id": "lc:disburse.01",
+          "canonical_id": "lc:pay.01",
           "kind": "predicate",
           "fn_linked": "yes",
           "scope": {
@@ -809,21 +783,21 @@
           "related_state_ids": [],
           "bindings": [
             {
-              "role_definition_id": "lc.roledef.disburse.01.bursar",
+              "role_definition_id": "lc.roledef.pay.01.payer_or_buyer",
               "filler": {
                 "filler_kind": "reference",
                 "filler_id": "Apex"
               }
             },
             {
-              "role_definition_id": "lc.roledef.disburse.01.money",
+              "role_definition_id": "lc.roledef.pay.01.money_or_attention",
               "filler": {
                 "filler_kind": "reference",
-                "filler_id": "an $18 million breakup fee"
+                "filler_id": "$18 million breakup fee"
               }
             },
             {
-              "role_definition_id": "lc.roledef.disburse.01.recipient",
+              "role_definition_id": "lc.roledef.pay.01.person_being_paid_destination_of_attenti",
               "filler": {
                 "filler_kind": "reference",
                 "filler_id": "Northstar"
@@ -832,9 +806,9 @@
           ],
           "unmapped_modifiers": [
             {
-              "role_hint": "reason",
-              "text": "walk away from the deal",
-              "ref_mention_id": "e9",
+              "role_hint": "date",
+              "text": "January 9, 2026",
+              "ref_mention_id": null,
               "reason": "unmapped_modifier"
             }
           ]
@@ -851,7 +825,7 @@
             "aspect": "ongoing",
             "polarity_prob": 1.0,
             "modality_prob": 1.0,
-            "aspect_prob": 0.95
+            "aspect_prob": 0.96
           },
           "related_state_ids": [],
           "bindings": [
@@ -877,10 +851,10 @@
     {
       "id": "W03_journalism_claims",
       "label": "Two-Paragraph Investigative News (Conflicting Claims & Attribution)",
-      "assertion_count": 12,
-      "nested_links": 4,
-      "cost_usd": 0.00577,
-      "latency_s": 11.1506,
+      "assertion_count": 10,
+      "nested_links": 3,
+      "cost_usd": 0.004715,
+      "latency_s": 7.4992,
       "omitted_projection_ids": [],
       "degraded_refs": 0,
       "assertions": [
@@ -894,8 +868,8 @@
             "polarity": "affirmed",
             "modality": "actual",
             "aspect": "completed",
-            "polarity_prob": 0.9,
-            "modality_prob": 0.71,
+            "polarity_prob": 0.95,
+            "modality_prob": 0.51,
             "aspect_prob": 1.0
           },
           "related_state_ids": [],
@@ -918,7 +892,7 @@
           "unmapped_modifiers": [
             {
               "role_hint": "medium",
-              "text": "in court filings",
+              "text": "court filings",
               "ref_mention_id": null,
               "reason": "unmapped_modifier"
             },
@@ -940,8 +914,8 @@
             "polarity": "affirmed",
             "modality": "actual",
             "aspect": "completed",
-            "polarity_prob": 0.91,
-            "modality_prob": 1.0,
+            "polarity_prob": 0.94,
+            "modality_prob": 0.99,
             "aspect_prob": 0.98
           },
           "related_state_ids": [],
@@ -986,7 +960,7 @@
         {
           "id": "e3",
           "span": "flagged",
-          "canonical_id": "lc:mark.01",
+          "canonical_id": "lc:alert.01",
           "kind": "predicate",
           "fn_linked": "yes",
           "scope": {
@@ -1000,14 +974,14 @@
           "related_state_ids": [],
           "bindings": [
             {
-              "role_definition_id": "lc.roledef.mark.01.signifier",
+              "role_definition_id": "lc.roledef.alert.01.entity_giving_warning",
               "filler": {
                 "filler_kind": "reference",
                 "filler_id": "internal safety tests"
               }
             },
             {
-              "role_definition_id": "lc.roledef.mark.01.signified",
+              "role_definition_id": "lc.roledef.alert.01.warning",
               "filler": {
                 "filler_kind": "reference",
                 "filler_id": "overheating risks"
@@ -1033,8 +1007,8 @@
             "polarity": "affirmed",
             "modality": "actual",
             "aspect": "completed",
-            "polarity_prob": 0.94,
-            "modality_prob": 0.98,
+            "polarity_prob": 1.0,
+            "modality_prob": 1.0,
             "aspect_prob": 1.0
           },
           "related_state_ids": [],
@@ -1074,8 +1048,8 @@
             "modality": "actual",
             "aspect": "completed",
             "polarity_prob": 0.99,
-            "modality_prob": 0.68,
-            "aspect_prob": 0.61
+            "modality_prob": 0.57,
+            "aspect_prob": 0.56
           },
           "related_state_ids": [],
           "bindings": [
@@ -1098,39 +1072,6 @@
         },
         {
           "id": "e6",
-          "span": "issued",
-          "canonical_id": "lc:announce.01",
-          "kind": "predicate",
-          "fn_linked": "yes",
-          "scope": {
-            "polarity": "affirmed",
-            "modality": "actual",
-            "aspect": "completed",
-            "polarity_prob": 1.0,
-            "modality_prob": 1.0,
-            "aspect_prob": 1.0
-          },
-          "related_state_ids": [],
-          "bindings": [
-            {
-              "role_definition_id": "lc.roledef.announce.01.utterance",
-              "filler": {
-                "filler_kind": "reference",
-                "filler_id": "a statement"
-              }
-            }
-          ],
-          "unmapped_modifiers": [
-            {
-              "role_hint": "time",
-              "text": "Tuesday morning",
-              "ref_mention_id": null,
-              "reason": "unmapped_modifier"
-            }
-          ]
-        },
-        {
-          "id": "e7",
           "span": "denied",
           "canonical_id": "lc:refute.01",
           "kind": "predicate",
@@ -1155,8 +1096,8 @@
             {
               "role_definition_id": "lc.roledef.refute.01.entity_refuted",
               "filler": {
-                "filler_kind": "relation_assertion",
-                "filler_id": "e1"
+                "filler_kind": "reference",
+                "filler_id": "the allegations"
               }
             }
           ],
@@ -1166,11 +1107,17 @@
               "text": "strongly",
               "ref_mention_id": null,
               "reason": "unmapped_modifier"
+            },
+            {
+              "role_hint": "medium",
+              "text": "In a statement issued Tuesday morning",
+              "ref_mention_id": null,
+              "reason": "unmapped_modifier"
             }
           ]
         },
         {
-          "id": "e8",
+          "id": "e7",
           "span": "insisted",
           "canonical_id": "lc:assert.02",
           "kind": "predicate",
@@ -1196,14 +1143,21 @@
               "role_definition_id": "lc.roledef.assert.02.utterance_claim",
               "filler": {
                 "filler_kind": "relation_assertion",
-                "filler_id": "e9"
+                "filler_id": "e8"
               }
             }
           ],
-          "unmapped_modifiers": []
+          "unmapped_modifiers": [
+            {
+              "role_hint": "medium",
+              "text": "In a statement issued Tuesday morning",
+              "ref_mention_id": null,
+              "reason": "unmapped_modifier"
+            }
+          ]
         },
         {
-          "id": "e9",
+          "id": "e8",
           "span": "met",
           "canonical_id": "lc:fulfill.01",
           "kind": "predicate",
@@ -1212,7 +1166,7 @@
             "polarity": "affirmed",
             "modality": "actual",
             "aspect": "completed",
-            "polarity_prob": 0.61,
+            "polarity_prob": 0.83,
             "modality_prob": 1.0,
             "aspect_prob": 1.0
           },
@@ -1236,7 +1190,7 @@
           "unmapped_modifiers": []
         },
         {
-          "id": "e10",
+          "id": "e9",
           "span": "claimed",
           "canonical_id": "lc:claim.01",
           "kind": "predicate",
@@ -1245,8 +1199,8 @@
             "polarity": "affirmed",
             "modality": "actual",
             "aspect": "completed",
-            "polarity_prob": 0.97,
-            "modality_prob": 0.93,
+            "polarity_prob": 0.99,
+            "modality_prob": 0.98,
             "aspect_prob": 1.0
           },
           "related_state_ids": [],
@@ -1262,21 +1216,14 @@
               "role_definition_id": "lc.roledef.claim.01.thing_claimed_asserted",
               "filler": {
                 "filler_kind": "relation_assertion",
-                "filler_id": "e11"
+                "filler_id": "e10"
               }
             }
           ],
-          "unmapped_modifiers": [
-            {
-              "role_hint": "manner",
-              "text": "also",
-              "ref_mention_id": null,
-              "reason": "unmapped_modifier"
-            }
-          ]
+          "unmapped_modifiers": []
         },
         {
-          "id": "e11",
+          "id": "e10",
           "span": "terminated",
           "canonical_id": "lc:terminate.02",
           "kind": "predicate",
@@ -1302,43 +1249,17 @@
           "unmapped_modifiers": [
             {
               "role_hint": "reason",
-              "text": "poor performance",
+              "text": "for poor performance",
               "ref_mention_id": null,
               "reason": "unmapped_modifier"
             },
             {
               "role_hint": "contrast",
-              "text": "whistleblowing",
-              "ref_mention_id": "e12",
+              "text": "rather than whistleblowing",
+              "ref_mention_id": null,
               "reason": "unmapped_modifier"
             }
           ]
-        },
-        {
-          "id": "e12",
-          "span": "whistleblowing",
-          "canonical_id": "lc:whistleblow.01",
-          "kind": "predicate",
-          "fn_linked": "yes",
-          "scope": {
-            "polarity": "negated",
-            "modality": "actual",
-            "aspect": "completed",
-            "polarity_prob": 0.98,
-            "modality_prob": 0.64,
-            "aspect_prob": 0.88
-          },
-          "related_state_ids": [],
-          "bindings": [
-            {
-              "role_definition_id": "lc.roledef.whistleblow.01.whistleblower",
-              "filler": {
-                "filler_kind": "reference",
-                "filler_id": "the plaintiffs"
-              }
-            }
-          ],
-          "unmapped_modifiers": []
         }
       ]
     },
@@ -1347,36 +1268,36 @@
       "label": "Clinical Trial Abstract (Passive Voice, Quantities, Negative Finding)",
       "assertion_count": 7,
       "nested_links": 2,
-      "cost_usd": 0.005952,
-      "latency_s": 4.845,
+      "cost_usd": 0.004215,
+      "latency_s": 4.7344,
       "omitted_projection_ids": [],
       "degraded_refs": 0,
       "assertions": [
         {
           "id": "e1",
-          "span": "involving",
-          "canonical_id": "lc:involve.01",
+          "span": "trial",
+          "canonical_id": "lc:experiment.01",
           "kind": "predicate",
-          "fn_linked": "NO_FN",
+          "fn_linked": "yes",
           "scope": {
             "polarity": "affirmed",
             "modality": "actual",
             "aspect": "completed",
             "polarity_prob": 1.0,
             "modality_prob": 1.0,
-            "aspect_prob": 0.64
+            "aspect_prob": 1.0
           },
           "related_state_ids": [],
           "bindings": [
             {
-              "role_definition_id": "lc.roledef.involve.01.causer_of_inclusion",
+              "role_definition_id": "lc.roledef.experiment.01.experimental_method",
               "filler": {
                 "filler_kind": "reference",
-                "filler_id": "a double-blind trial"
+                "filler_id": "double-blind"
               }
             },
             {
-              "role_definition_id": "lc.roledef.involve.01.theme_thing_being_included_into_a_group",
+              "role_definition_id": "lc.roledef.experiment.01.experimental_subject",
               "filler": {
                 "filler_kind": "reference",
                 "filler_id": "1,240 patients"
@@ -1404,7 +1325,7 @@
             "aspect": "completed",
             "polarity_prob": 1.0,
             "modality_prob": 1.0,
-            "aspect_prob": 0.79
+            "aspect_prob": 0.78
           },
           "related_state_ids": [],
           "bindings": [
@@ -1471,8 +1392,8 @@
               "reason": "unmapped_modifier"
             },
             {
-              "role_hint": "comparison",
-              "text": "compared with placebo",
+              "role_hint": "comparator",
+              "text": "placebo",
               "ref_mention_id": null,
               "reason": "unmapped_modifier"
             }
@@ -1481,28 +1402,28 @@
         {
           "id": "e4",
           "span": "tolerated",
-          "canonical_id": "lc:painless.01",
+          "canonical_id": "lc:compatible.01",
           "kind": "predicate",
-          "fn_linked": "NO_FN",
+          "fn_linked": "yes",
           "scope": {
             "polarity": "affirmed",
             "modality": "actual",
             "aspect": "completed",
             "polarity_prob": 1.0,
             "modality_prob": 1.0,
-            "aspect_prob": 0.98
+            "aspect_prob": 0.99
           },
           "related_state_ids": [],
           "bindings": [
             {
-              "role_definition_id": "lc.roledef.painless.01.thing_not_causing_pain",
+              "role_definition_id": "lc.roledef.compatible.01.first_compatible_thing",
               "filler": {
                 "filler_kind": "reference",
                 "filler_id": "the drug"
               }
             },
             {
-              "role_definition_id": "lc.roledef.painless.01.experiencer",
+              "role_definition_id": "lc.roledef.compatible.01.other_compatible_thing_compatible_with_w",
               "filler": {
                 "filler_kind": "reference",
                 "filler_id": "older adults"
@@ -1522,8 +1443,8 @@
             "modality": "actual",
             "aspect": "completed",
             "polarity_prob": 1.0,
-            "modality_prob": 0.58,
-            "aspect_prob": 0.96
+            "modality_prob": 0.51,
+            "aspect_prob": 0.97
           },
           "related_state_ids": [],
           "bindings": [
@@ -1531,7 +1452,7 @@
               "role_definition_id": "lc.roledef.reduce.01.agent",
               "filler": {
                 "filler_kind": "reference",
-                "filler_id": "the drug"
+                "filler_id": "it"
               }
             },
             {
@@ -1542,12 +1463,19 @@
               }
             }
           ],
-          "unmapped_modifiers": []
+          "unmapped_modifiers": [
+            {
+              "role_hint": "manner",
+              "text": "significantly",
+              "ref_mention_id": null,
+              "reason": "unmapped_modifier"
+            }
+          ]
         },
         {
           "id": "e6",
           "span": "cautioned",
-          "canonical_id": "lc:alert.01",
+          "canonical_id": "lc:warn.01",
           "kind": "predicate",
           "fn_linked": "yes",
           "scope": {
@@ -1561,14 +1489,14 @@
           "related_state_ids": [],
           "bindings": [
             {
-              "role_definition_id": "lc.roledef.alert.01.entity_giving_warning",
+              "role_definition_id": "lc.roledef.warn.01.entity_giving_warning",
               "filler": {
                 "filler_kind": "reference",
                 "filler_id": "researchers"
               }
             },
             {
-              "role_definition_id": "lc.roledef.alert.01.warning",
+              "role_definition_id": "lc.roledef.warn.01.warning_impelled_action",
               "filler": {
                 "filler_kind": "relation_assertion",
                 "filler_id": "e7"
@@ -1587,9 +1515,9 @@
             "polarity": "affirmed",
             "modality": "actual",
             "aspect": "ongoing",
-            "polarity_prob": 0.88,
-            "modality_prob": 0.93,
-            "aspect_prob": 0.84
+            "polarity_prob": 0.92,
+            "modality_prob": 0.9,
+            "aspect_prob": 0.85
           },
           "related_state_ids": [],
           "bindings": [
@@ -1608,14 +1536,16 @@
     {
       "id": "W05_regulatory_clause",
       "label": "Regulatory Compliance Clause (Deontic Obligations & Exceptions)",
-      "assertion_count": 8,
-      "nested_links": 4,
-      "cost_usd": 0.002412,
-      "latency_s": 5.2143,
+      "assertion_count": 9,
+      "nested_links": 3,
+      "cost_usd": 0.002687,
+      "latency_s": 7.8848,
       "omitted_projection_ids": [
-        "e8"
+        "e3",
+        "e7",
+        "e9"
       ],
-      "degraded_refs": 1,
+      "degraded_refs": 2,
       "assertions": [
         {
           "id": "e1",
@@ -1627,7 +1557,7 @@
             "polarity": "affirmed",
             "modality": "required",
             "aspect": "prospective",
-            "polarity_prob": 0.99,
+            "polarity_prob": 1.0,
             "modality_prob": 1.0,
             "aspect_prob": 1.0
           },
@@ -1652,35 +1582,29 @@
             {
               "role_hint": "deadline",
               "text": "within 72 hours of discovery",
-              "ref_mention_id": null,
-              "reason": "unmapped_modifier"
-            },
-            {
-              "role_hint": "legal basis",
-              "text": "Under Section 12(b)",
-              "ref_mention_id": null,
+              "ref_mention_id": "e3",
               "reason": "unmapped_modifier"
             }
           ]
         },
         {
           "id": "e2",
-          "span": "data breach affecting more than 500 customers",
-          "canonical_id": "lc:occur.01",
+          "span": "data breach",
+          "canonical_id": "lc:crisis.01",
           "kind": "predicate",
           "fn_linked": "yes",
           "scope": {
             "polarity": "affirmed",
             "modality": "possible",
             "aspect": "prospective",
-            "polarity_prob": 0.8,
-            "modality_prob": 0.73,
-            "aspect_prob": 0.83
+            "polarity_prob": 0.93,
+            "modality_prob": 0.75,
+            "aspect_prob": 0.6
           },
           "related_state_ids": [],
           "bindings": [
             {
-              "role_definition_id": "lc.roledef.occur.01.benefactive",
+              "role_definition_id": "lc.roledef.crisis.01.experiencer_of_crisis",
               "filler": {
                 "filler_kind": "reference",
                 "filler_id": "more than 500 customers"
@@ -1699,20 +1623,12 @@
             "polarity": "affirmed",
             "modality": "actual",
             "aspect": "completed",
-            "polarity_prob": 0.97,
-            "modality_prob": 0.66,
-            "aspect_prob": 0.68
+            "polarity_prob": 0.99,
+            "modality_prob": 0.75,
+            "aspect_prob": 0.65
           },
           "related_state_ids": [],
-          "bindings": [
-            {
-              "role_definition_id": "lc.roledef.discover.01.thing_found_discovery",
-              "filler": {
-                "filler_kind": "relation_assertion",
-                "filler_id": "e2"
-              }
-            }
-          ],
+          "bindings": [],
           "unmapped_modifiers": []
         },
         {
@@ -1726,7 +1642,7 @@
             "modality": "required",
             "aspect": "prospective",
             "polarity_prob": 0.99,
-            "modality_prob": 0.86,
+            "modality_prob": 0.9,
             "aspect_prob": 0.94
           },
           "related_state_ids": [],
@@ -1748,14 +1664,14 @@
           ],
           "unmapped_modifiers": [
             {
-              "role_hint": "temporal condition",
+              "role_hint": "temporal anchor",
               "text": "after termination of the service agreement",
               "ref_mention_id": "e5",
               "reason": "unmapped_modifier"
             },
             {
-              "role_hint": "exception condition",
-              "text": "except where retention is required by federal tax law",
+              "role_hint": "exception",
+              "text": "where retention is required by federal tax law",
               "ref_mention_id": "e6",
               "reason": "unmapped_modifier"
             }
@@ -1771,9 +1687,9 @@
             "polarity": "affirmed",
             "modality": "possible",
             "aspect": "prospective",
-            "polarity_prob": 0.78,
-            "modality_prob": 0.8,
-            "aspect_prob": 0.82
+            "polarity_prob": 0.77,
+            "modality_prob": 0.85,
+            "aspect_prob": 0.92
           },
           "related_state_ids": [],
           "bindings": [
@@ -1781,7 +1697,7 @@
               "role_definition_id": "lc.roledef.terminate.01.thing_ending",
               "filler": {
                 "filler_kind": "reference",
-                "filler_id": "service agreement"
+                "filler_id": "the service agreement"
               }
             }
           ],
@@ -1797,9 +1713,9 @@
             "polarity": "affirmed",
             "modality": "required",
             "aspect": "prospective",
-            "polarity_prob": 0.98,
+            "polarity_prob": 0.97,
             "modality_prob": 1.0,
-            "aspect_prob": 0.73
+            "aspect_prob": 0.77
           },
           "related_state_ids": [],
           "bindings": [
@@ -1807,7 +1723,7 @@
               "role_definition_id": "lc.roledef.compulsory.01.thing_that_is_required",
               "filler": {
                 "filler_kind": "relation_assertion",
-                "filler_id": "e4"
+                "filler_id": "e7"
               }
             }
           ],
@@ -1822,39 +1738,57 @@
         },
         {
           "id": "e7",
-          "span": "are exempt from",
-          "canonical_id": "lc.state:holds_right",
-          "kind": "state_relation",
-          "fn_linked": "state",
+          "span": "retention",
+          "canonical_id": "lc:recordkeeping.01",
+          "kind": "predicate",
+          "fn_linked": "yes",
+          "scope": {
+            "polarity": "negated",
+            "modality": "required",
+            "aspect": "prospective",
+            "polarity_prob": 0.95,
+            "modality_prob": 0.97,
+            "aspect_prob": 0.9
+          },
+          "related_state_ids": [],
+          "bindings": [],
+          "unmapped_modifiers": []
+        },
+        {
+          "id": "e8",
+          "span": "exempt",
+          "canonical_id": "lc:optional.01",
+          "kind": "predicate",
+          "fn_linked": "yes",
           "scope": {
             "polarity": "affirmed",
             "modality": "actual",
             "aspect": "ongoing",
-            "polarity_prob": 0.98,
+            "polarity_prob": 0.99,
             "modality_prob": 0.98,
-            "aspect_prob": 0.91
+            "aspect_prob": 0.64
           },
           "related_state_ids": [],
           "bindings": [
             {
-              "role_definition_id": "lc.state.roledef.holds_right.subject",
-              "filler": {
-                "filler_kind": "relation_assertion",
-                "filler_id": "e8"
-              }
-            },
-            {
-              "role_definition_id": "lc.state.roledef.holds_right.object",
+              "role_definition_id": "lc.roledef.optional.01.who_what_arg1_is_not_necessarily_require",
               "filler": {
                 "filler_kind": "reference",
                 "filler_id": "Small regional operators with fewer than twenty employees"
+              }
+            },
+            {
+              "role_definition_id": "lc.roledef.optional.01.thing_that_is_not_required",
+              "filler": {
+                "filler_kind": "relation_assertion",
+                "filler_id": "e9"
               }
             }
           ],
           "unmapped_modifiers": []
         },
         {
-          "id": "e8",
+          "id": "e9",
           "span": "audit requirement",
           "canonical_id": "lc:audit.01",
           "kind": "predicate",
@@ -1862,16 +1796,16 @@
           "scope": {
             "polarity": "negated",
             "modality": "required",
-            "aspect": "ongoing",
-            "polarity_prob": 0.5,
+            "aspect": "prospective",
+            "polarity_prob": 0.55,
             "modality_prob": 0.99,
-            "aspect_prob": 0.57
+            "aspect_prob": 0.63
           },
           "related_state_ids": [],
           "bindings": [],
           "unmapped_modifiers": [
             {
-              "role_hint": "audit frequency",
+              "role_hint": "frequency",
               "text": "quarterly",
               "ref_mention_id": null,
               "reason": "unmapped_modifier"
@@ -1885,8 +1819,8 @@
       "label": "Biographical Wikipedia-Style Passage (Mixed States & Life Events)",
       "assertion_count": 9,
       "nested_links": 0,
-      "cost_usd": 0.002819,
-      "latency_s": 5.6937,
+      "cost_usd": 0.004585,
+      "latency_s": 7.9549,
       "omitted_projection_ids": [],
       "degraded_refs": 0,
       "assertions": [
@@ -1933,7 +1867,7 @@
         {
           "id": "e2",
           "span": "studied",
-          "canonical_id": "lc:major.01",
+          "canonical_id": "lc:study.01",
           "kind": "predicate",
           "fn_linked": "yes",
           "scope": {
@@ -1942,19 +1876,19 @@
             "aspect": "completed",
             "polarity_prob": 1.0,
             "modality_prob": 1.0,
-            "aspect_prob": 1.0
+            "aspect_prob": 0.99
           },
           "related_state_ids": [],
           "bindings": [
             {
-              "role_definition_id": "lc.roledef.major.01.student",
+              "role_definition_id": "lc.roledef.study.01.student",
               "filler": {
                 "filler_kind": "reference",
                 "filler_id": "Kenji Sato"
               }
             },
             {
-              "role_definition_id": "lc.roledef.major.01.major",
+              "role_definition_id": "lc.roledef.study.01.subject",
               "filler": {
                 "filler_kind": "reference",
                 "filler_id": "aerospace engineering"
@@ -1972,7 +1906,7 @@
         },
         {
           "id": "e3",
-          "span": "moving",
+          "span": "moving to",
           "canonical_id": "lc:migrate.01",
           "kind": "predicate",
           "fn_linked": "yes",
@@ -1982,7 +1916,7 @@
             "aspect": "completed",
             "polarity_prob": 1.0,
             "modality_prob": 1.0,
-            "aspect_prob": 0.97
+            "aspect_prob": 0.98
           },
           "related_state_ids": [],
           "bindings": [
@@ -2081,7 +2015,14 @@
               }
             }
           ],
-          "unmapped_modifiers": []
+          "unmapped_modifiers": [
+            {
+              "role_hint": "end of service",
+              "text": "until stepping down in 2022",
+              "ref_mention_id": "e6",
+              "reason": "unmapped_modifier"
+            }
+          ]
         },
         {
           "id": "e6",
@@ -2095,7 +2036,7 @@
             "aspect": "completed",
             "polarity_prob": 1.0,
             "modality_prob": 1.0,
-            "aspect_prob": 0.99
+            "aspect_prob": 0.98
           },
           "related_state_ids": [],
           "bindings": [
@@ -2104,13 +2045,6 @@
               "filler": {
                 "filler_kind": "reference",
                 "filler_id": "He"
-              }
-            },
-            {
-              "role_definition_id": "lc.roledef.resign.01.position_resigned",
-              "filler": {
-                "filler_kind": "reference",
-                "filler_id": "chief executive officer"
               }
             }
           ],
@@ -2132,10 +2066,10 @@
           "scope": {
             "polarity": "affirmed",
             "modality": "actual",
-            "aspect": "completed",
+            "aspect": "ongoing",
             "polarity_prob": 1.0,
             "modality_prob": 1.0,
-            "aspect_prob": 0.58
+            "aspect_prob": 0.51
           },
           "related_state_ids": [],
           "bindings": [
@@ -2143,7 +2077,7 @@
               "role_definition_id": "lc.state.roledef.spouse.subject",
               "filler": {
                 "filler_kind": "reference",
-                "filler_id": "Kenji Sato"
+                "filler_id": "Sato"
               }
             },
             {
@@ -2168,7 +2102,7 @@
             "aspect": "ongoing",
             "polarity_prob": 1.0,
             "modality_prob": 1.0,
-            "aspect_prob": 0.74
+            "aspect_prob": 0.81
           },
           "related_state_ids": [],
           "bindings": [

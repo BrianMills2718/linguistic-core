@@ -120,8 +120,7 @@ compiled from **PropBank 3.4**, **FrameNet 1.7**, **VerbNet 3.4**, **WordNet 3.1
 
 ```python
 from pathlib import Path
-from linguistic_core.v2_query import LinguisticCoreV2
-from linguistic_core.jev_sumo_router import JevSumoRouter
+from linguistic_core import LinguisticCoreV2, JevSumoRouter, MultiEventExtractor
 
 lc = LinguisticCoreV2.load(Path("ontology_packs/linguistic_core/0.5.0"))
 lc.find_by_frame("Getting", include_subframes=True)   # 68 predicates (acquire.01, buy.01, ...)
@@ -136,6 +135,16 @@ res = router.route(
     "After Q3 budget cuts, Acme gave Jane the ax on Friday.",
     target="gave Jane the ax",
 )  # -> fire.02 | scope=(affirmed, actual, completed)
+
+# End-to-end multi-event extraction from raw sentences or multi-paragraph passages
+extractor = MultiEventExtractor(lc, router)
+graph = extractor.extract("Under antitrust pressure, Acme called off the merger with Beta.")
+```
+
+Or run from the command line:
+
+```bash
+uv run python -m linguistic_core "Under antitrust pressure, Acme called off the merger with Beta."
 ```
 
 ### Jev-Only SUMO `Merge.kif` Top-Down Router (`jev_sumo_router.py`) & Multi-Event Extractor (`multi_event_extractor.py`)
