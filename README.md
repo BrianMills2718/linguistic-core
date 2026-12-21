@@ -120,7 +120,7 @@ compiled from **PropBank 3.4**, **FrameNet 1.7**, **VerbNet 3.4**, **WordNet 3.1
 
 ```python
 from pathlib import Path
-from linguistic_core import LinguisticCoreV2, JevSumoRouter, MultiEventExtractor
+from linguistic_core import LinguisticCoreV2, JevSumoRouter, MultiEventExtractor, compare_graphs
 
 lc = LinguisticCoreV2.load(Path("ontology_packs/linguistic_core/0.5.0"))
 lc.find_by_frame("Getting", include_subframes=True)   # 68 predicates (acquire.01, buy.01, ...)
@@ -136,9 +136,11 @@ res = router.route(
     target="gave Jane the ax",
 )  # -> fire.02 | scope=(affirmed, actual, completed)
 
-# End-to-end multi-event extraction from raw sentences or multi-paragraph passages
+# End-to-end multi-event extraction and deterministic cross-passage comparison
 extractor = MultiEventExtractor(lc, router)
-graph = extractor.extract("Under antitrust pressure, Acme called off the merger with Beta.")
+g1 = extractor.extract("Last quarter, Acme bought Beta.")
+g2 = extractor.extract("Acme's acquisition of Beta closed in March.")
+cmp = compare_graphs(lc, g1, g2)  # matches via rollup_frame:Getting with aligned roles & scope
 ```
 
 Or run from the command line:

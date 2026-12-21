@@ -1,0 +1,352 @@
+"""Deterministic cross-passage assertion & graph comparison over `LinguisticCoreV2`.
+
+Combines all four layers of `linguistic_core@0.5.0` with zero external model calls:
+1. Exact canonical IDs and `StateRelationV1.related_predicate_ids` cross-links
+2. Verified FrameNet direct frames and specificity-bounded `roll_up(max_target_fanout=100)`
+3. Role-to-role alignment using the pack's `98.5%` verified FrameNet `role_map`s and transforms
+4. Bundled `ScopeJudgmentV1` (`polarity`, `modality`, `aspect`) to distinguish
+   `match`, `polarity_contradiction`, `modality_divergence`, and `distinct`.
+"""
+
+from __future__ import annotations
+
+import re
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict
+
+from linguistic_core.multi_event_extractor import ExtractedAssertionV1, ExtractedGraphV1
+from linguistic_core.v2_query import LinguisticCoreV2, PredicateRecordV2
+
+ComparisonRelation = Literal[
+    "match",
+    "polarity_contradiction",
+    "modality_divergence",
+    "distinct",
+]
+
+
+class _Strict(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+
+class AlignedRolePairV1(_Strict):
+    shared_role: str
+    filler_a: str
+    filler_b: str
+    filler_match: bool
+
+
+class AssertionComparisonV1(_Strict):
+    assertion_a_id: str
+    assertion_b_id: str
+    canonical_a: str
+    canonical_b: str
+    relation: ComparisonRelation
+    vocabulary_match_via: str
+    shared_frame: str | None = None
+    aligned_roles: tuple[AlignedRolePairV1, ...] = ()
+    participant_overlap: float = 0.0
+    reason: str
+
+
+class GraphComparisonV1(_Strict):
+    matches: tuple[AssertionComparisonV1, ...] = ()
+    polarity_contradictions: tuple[AssertionComparisonV1, ...] = ()
+    modality_divergences: tuple[AssertionComparisonV1, ...] = ()
+
+
+def _norm_filler(text: str) -> str:
+    return " ".join(re.findall(r"[a-z0-9]+", text.lower()))
+
+
+def _fillers_match(a: str, b: str) -> bool:
+    na, nb = _norm_filler(a), _norm_filler(b)
+    if not na or not nb:
+        return False
+    return na == nb or na in nb or nb in na
+
+
+def _local_role_fillers(a: ExtractedAssertionV1) -> dict[str, list[str]]:
+    """Map local role name (last dot segment of role_definition_id) -> surface/event fillers."""
+    out: dict[str, list[str]] = {}
+    for b in a.bindings:
+        local = b.role_definition_id.rsplit(".", 1)[-1]
+        val = f"event:{b.filler.filler_id}" if b.filler.filler_kind == "relation_assertion" else b.filler.filler_id
+        out.setdefault(local, []).append(val)
+    return out
+
+
+def _reference_fillers(a: ExtractedAssertionV1) -> list[str]:
+    return [b.filler.filler_id for b in a.bindings if b.filler.filler_kind == "reference"]
+
+
+def _reference_overlap(a: ExtractedAssertionV1, b: ExtractedAssertionV1) -> float:
+    ra = _reference_fillers(a)
+    rb = _reference_fillers(b)
+    if not ra or not rb:
+        return 0.0
+    hits = sum(1 for fa in ra if any(_fillers_match(fa, fb) for fb in rb))
+    denom = max(len(ra), len(rb))
+    return round(hits / denom, 4) if denom else 0.0
+
+
+def _frame_role_maps_for_predicate(
+    lc: LinguisticCoreV2,
+    pred: PredicateRecordV2,
+    *,
+    max_depth: int,
+    max_target_fanout: int | None,
+    include_perspectives: bool,
+) -> dict[str, tuple[int, dict[str, str]]]:
+    """Return `frame_name -> (depth, {local_role_name: frame_element})` for direct & rolled-up frames."""
+    frames: dict[str, tuple[int, dict[str, str]]] = {}
+    # Depth 0: direct verified FrameNet links
+    for link in pred.verified_framenet_links():
+        # link.role_map stores {FE -> local_name}; invert to {local_name -> FE}
+        inv: dict[str, str] = {}
+        for fe, local_name in link.role_map.items():
+            inv.setdefault(local_name, fe)
+        frames.setdefault(link.target_id, (0, inv))
+
+    # Depth 1..max_depth: bounded roll_up steps
+    for step in lc.roll_up(
+        pred.predicate_id,
+        max_depth=max_depth,
+        max_target_fanout=max_target_fanout,
+        include_perspectives=include_perspectives,
+    ):
+        prev = frames.get(step.to_frame)
+        if prev is None or step.depth < prev[0]:
+            frames[step.to_frame] = (step.depth, dict(step.mapped_roles))
+    return frames
+
+
+def _align_roles_by_fe(
+    a: ExtractedAssertionV1,
+    b: ExtractedAssertionV1,
+    map_a: dict[str, str],
+    map_b: dict[str, str],
+) -> tuple[AlignedRolePairV1, ...]:
+    """Align bound fillers from `a` and `b` whenever both map to the same Frame Element."""
+    fillers_a = _local_role_fillers(a)
+    fillers_b = _local_role_fillers(b)
+    fe_a: dict[str, list[str]] = {}
+    for local, vals in fillers_a.items():
+        fe = map_a.get(local)
+        if fe:
+            fe_a.setdefault(fe.lower(), []).extend(vals)
+    fe_b: dict[str, list[str]] = {}
+    for local, vals in fillers_b.items():
+        fe = map_b.get(local)
+        if fe:
+            fe_b.setdefault(fe.lower(), []).extend(vals)
+
+    aligned: list[AlignedRolePairV1] = []
+    for fe_key in sorted(set(fe_a) & set(fe_b)):
+        va = fe_a[fe_key][0]
+        vb = fe_b[fe_key][0]
+        aligned.append(
+            AlignedRolePairV1(
+                shared_role=fe_key,
+                filler_a=va,
+                filler_b=vb,
+                filler_match=_fillers_match(va, vb),
+            )
+        )
+    return tuple(aligned)
+
+
+def _align_roles_exact(a: ExtractedAssertionV1, b: ExtractedAssertionV1) -> tuple[AlignedRolePairV1, ...]:
+    fa = _local_role_fillers(a)
+    fb = _local_role_fillers(b)
+    aligned: list[AlignedRolePairV1] = []
+    for role_name in sorted(set(fa) & set(fb)):
+        va = fa[role_name][0]
+        vb = fb[role_name][0]
+        aligned.append(
+            AlignedRolePairV1(
+                shared_role=role_name,
+                filler_a=va,
+                filler_b=vb,
+                filler_match=_fillers_match(va, vb),
+            )
+        )
+    return tuple(aligned)
+
+
+def compare_assertions(
+    lc: LinguisticCoreV2,
+    a: ExtractedAssertionV1,
+    b: ExtractedAssertionV1,
+    *,
+    max_depth: int = 2,
+    max_target_fanout: int | None = 100,
+    include_perspectives: bool = False,
+) -> AssertionComparisonV1:
+    """Compare two extracted assertions across vocabulary, roles, and scope."""
+    if a.canonical_kind == "none" or b.canonical_kind == "none":
+        return AssertionComparisonV1(
+            assertion_a_id=a.assertion_id,
+            assertion_b_id=b.assertion_id,
+            canonical_a=a.canonical_id,
+            canonical_b=b.canonical_id,
+            relation="distinct",
+            vocabulary_match_via="none",
+            reason="unrouted_assertion",
+        )
+
+    vocab_via = "none"
+    shared_frame: str | None = None
+    aligned_roles: tuple[AlignedRolePairV1, ...] = ()
+
+    # 1. Exact canonical ID match
+    if a.canonical_id == b.canonical_id:
+        vocab_via = f"exact_id:{a.canonical_id}"
+        aligned_roles = _align_roles_exact(a, b)
+    else:
+        # 2. Cross-linked persistent state relation match (e.g. lc.state:employer <-> lc:employ.01)
+        states_a = ({a.canonical_id} if a.canonical_kind == "state_relation" else set()) | set(a.related_state_ids)
+        states_b = ({b.canonical_id} if b.canonical_kind == "state_relation" else set()) | set(b.related_state_ids)
+        shared_states = sorted(states_a & states_b)
+        if shared_states:
+            vocab_via = f"cross_linked_state:{shared_states[0]}"
+        else:
+            # 3. Direct verified FrameNet or bounded roll_up(max_target_fanout)
+            pred_a = lc.get_predicate(a.canonical_id)
+            pred_b = lc.get_predicate(b.canonical_id)
+            if pred_a is not None and pred_b is not None:
+                fa = _frame_role_maps_for_predicate(
+                    lc,
+                    pred_a,
+                    max_depth=max_depth,
+                    max_target_fanout=max_target_fanout,
+                    include_perspectives=include_perspectives,
+                )
+                fb = _frame_role_maps_for_predicate(
+                    lc,
+                    pred_b,
+                    max_depth=max_depth,
+                    max_target_fanout=max_target_fanout,
+                    include_perspectives=include_perspectives,
+                )
+                common = sorted(set(fa) & set(fb))
+                if common:
+                    # Pick most specific shared frame (smallest fanout, then smallest combined depth)
+                    best = min(
+                        common,
+                        key=lambda fn: (
+                            lc.frame_predicate_count(fn, include_subframes=True, include_perspectives=include_perspectives),
+                            fa[fn][0] + fb[fn][0],
+                            fn,
+                        ),
+                    )
+                    shared_frame = best
+                    is_direct = fa[best][0] == 0 and fb[best][0] == 0
+                    vocab_via = f"shared_framenet:{best}" if is_direct else f"rollup_frame:{best}"
+                    aligned_roles = _align_roles_by_fe(a, b, fa[best][1], fb[best][1])
+
+    if vocab_via == "none":
+        return AssertionComparisonV1(
+            assertion_a_id=a.assertion_id,
+            assertion_b_id=b.assertion_id,
+            canonical_a=a.canonical_id,
+            canonical_b=b.canonical_id,
+            relation="distinct",
+            vocabulary_match_via="none",
+            reason="no_semantic_overlap",
+        )
+
+    overlap = (
+        round(sum(1 for r in aligned_roles if r.filler_match) / len(aligned_roles), 4)
+        if aligned_roles
+        else _reference_overlap(a, b)
+    )
+
+    # Scope comparison: polarity contradiction vs. modality/aspect commitment divergence vs. match
+    if a.scope.polarity != b.scope.polarity:
+        return AssertionComparisonV1(
+            assertion_a_id=a.assertion_id,
+            assertion_b_id=b.assertion_id,
+            canonical_a=a.canonical_id,
+            canonical_b=b.canonical_id,
+            relation="polarity_contradiction",
+            vocabulary_match_via=vocab_via,
+            shared_frame=shared_frame,
+            aligned_roles=aligned_roles,
+            participant_overlap=overlap,
+            reason=f"polarity_mismatch({a.scope.polarity}!={b.scope.polarity})",
+        )
+
+    a_actual = a.scope.modality == "actual" and a.scope.aspect != "prospective"
+    b_actual = b.scope.modality == "actual" and b.scope.aspect != "prospective"
+    if a_actual != b_actual:
+        return AssertionComparisonV1(
+            assertion_a_id=a.assertion_id,
+            assertion_b_id=b.assertion_id,
+            canonical_a=a.canonical_id,
+            canonical_b=b.canonical_id,
+            relation="modality_divergence",
+            vocabulary_match_via=vocab_via,
+            shared_frame=shared_frame,
+            aligned_roles=aligned_roles,
+            participant_overlap=overlap,
+            reason=f"modality_aspect_mismatch({a.scope.modality}/{a.scope.aspect}!={b.scope.modality}/{b.scope.aspect})",
+        )
+
+    return AssertionComparisonV1(
+        assertion_a_id=a.assertion_id,
+        assertion_b_id=b.assertion_id,
+        canonical_a=a.canonical_id,
+        canonical_b=b.canonical_id,
+        relation="match",
+        vocabulary_match_via=vocab_via,
+        shared_frame=shared_frame,
+        aligned_roles=aligned_roles,
+        participant_overlap=overlap,
+        reason=vocab_via,
+    )
+
+
+def compare_graphs(
+    lc: LinguisticCoreV2,
+    graph_a: ExtractedGraphV1,
+    graph_b: ExtractedGraphV1,
+    *,
+    require_participant_overlap: bool = False,
+    min_participant_overlap: float = 0.5,
+    max_depth: int = 2,
+    max_target_fanout: int | None = 100,
+    include_perspectives: bool = False,
+) -> GraphComparisonV1:
+    """Compare two independently extracted multi-event graphs into matches, contradictions, and divergences."""
+    matches: list[AssertionComparisonV1] = []
+    contradictions: list[AssertionComparisonV1] = []
+    divergences: list[AssertionComparisonV1] = []
+
+    for a in graph_a.assertions:
+        for b in graph_b.assertions:
+            cmp = compare_assertions(
+                lc,
+                a,
+                b,
+                max_depth=max_depth,
+                max_target_fanout=max_target_fanout,
+                include_perspectives=include_perspectives,
+            )
+            if cmp.relation == "distinct":
+                continue
+            if require_participant_overlap and cmp.participant_overlap < min_participant_overlap:
+                continue
+            if cmp.relation == "match":
+                matches.append(cmp)
+            elif cmp.relation == "polarity_contradiction":
+                contradictions.append(cmp)
+            elif cmp.relation == "modality_divergence":
+                divergences.append(cmp)
+
+    return GraphComparisonV1(
+        matches=tuple(matches),
+        polarity_contradictions=tuple(contradictions),
+        modality_divergences=tuple(divergences),
+    )
