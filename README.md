@@ -59,10 +59,12 @@ The roadmap declares and justifies its machine-checkable `durable_solo`
   pack (predicates, roles, entity types, hierarchy, constraints) as
   JSONL + a manifest per version.
 - `src/linguistic_core/` — the pack compiler, source projection loaders
-  (PropBank, FrameNet, SUMO), semantic-construction contract, and role/relation
-  contracts.
-- `evaluation/` — active construction, inventory, and M4 integration evidence
-  (superseded probes live under `evaluation/_archive/`).
+  (PropBank, FrameNet, SUMO), semantic-construction contract, role/relation
+  contracts, `LinguisticCoreV2` query API, and the Jev-only SUMO `Merge.kif`
+  top-down router (`jev_sumo_router.py`).
+- `evaluation/` — active construction, M4 integration, and full-scale Jev SUMO
+  routing evidence (`evaluation/jev_sumo_full_v1/`; superseded probes live
+  under `evaluation/_archive/`).
 - `experimental_grounding/` — separate, deferred grounded-word-meaning overview
   and probes (zero imports from `src/linguistic_core/`).
 - `scripts/` — CLI entry points for compiling, auditing, and verifying
@@ -122,6 +124,16 @@ lc.find_by_alias("acquisition", pos="n")              # [acquire.01]
 lc.roll_up("lc:buy.01", max_depth=2)                  # Commerce_buy -> Getting -> Transfer + role maps
 lc.get_state_relation("P108")                         # lc.state:employer (SUMO: employs)
 ```
+
+### Jev-Only SUMO `Merge.kif` Top-Down Router (`jev_sumo_router.py`)
+
+`src/linguistic_core/jev_sumo_router.py` routes unseen sentences (including idioms,
+nominalizations, and persistent states) from SUMO `Entity` (`Process` / `Relation`
+/ `Attribute`) down unmodified SUMO `Merge.kif` subclasses using OpenRouter's
+Jev decision endpoint (`POST /api/v1/decisions`, `~typesafe/jev-latest`), with
+zero keyword lookup and zero embeddings:
+- Full `9,435`-predicate multi-label `Merge.kif` index built via `scripts/build_jev_sumo_index.py` (`8,151` `Process`, `1,284` `Attribute`, `231` SUMO classes, `0` errors, `$0.59` total).
+- Full-scale benchmark (`evaluation/jev_sumo_full_v1/REPORT.md`): **`0.851 F1`** (`0.909` precision, `2` FPs) on the clean 62-pair canonicalization subset (`0.784 F1` on all 66 pairs) using **pure Jev top-1** predicate selection (`0.76s` avg latency, `$0.00019`–`$0.00041`/sentence), plus **`6/6` (`100%`)** on persistent state relations.
 
 Earlier v1 packs (`0.1.0`–`0.3.3`) remain under `ontology_packs/linguistic_core/`
 for backward compatibility with pinned consumers. See each pack's `manifest.yaml`

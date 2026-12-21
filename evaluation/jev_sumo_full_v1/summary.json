@@ -1,0 +1,1225 @@
+{
+  "mapped_predicates": 9435,
+  "benchmark_24": {
+    "wall_s": 2.62,
+    "avg_calls": 6.67,
+    "avg_latency_s": 0.76,
+    "total_cost_usd": 0.004632,
+    "by_group": {
+      "idiom": {
+        "n": 12,
+        "top1": 5,
+        "top3": 7,
+        "top5": 7,
+        "cand": 7
+      },
+      "state": {
+        "n": 6,
+        "top1": 6,
+        "top3": 6,
+        "top5": 6,
+        "cand": 6
+      },
+      "core": {
+        "n": 6,
+        "top1": 5,
+        "top3": 5,
+        "top5": 5,
+        "cand": 5
+      }
+    },
+    "cases": [
+      {
+        "id": "I01",
+        "group": "idiom",
+        "sentence": "Acme let Jane go.",
+        "expected": [
+          "fire.02",
+          "dismiss.01",
+          "terminate.01"
+        ],
+        "top_kind": "Process",
+        "selected_id": "discharge.101",
+        "top5": [
+          [
+            "discharge.101",
+            0.53
+          ],
+          [
+            "dismiss.01",
+            0.16
+          ],
+          [
+            "terminate.02",
+            0.13
+          ],
+          [
+            "fire.02",
+            0.11
+          ],
+          [
+            "parole.01",
+            0.05
+          ]
+        ],
+        "top1_hit": false,
+        "top3_hit": true,
+        "top5_hit": true,
+        "in_candidates": true,
+        "candidate_count": 69,
+        "jev_calls": 5,
+        "latency_s": 0.712,
+        "cost_usd": 0.00014,
+        "sumo_paths": [
+          "Process -> IntentionalProcess(0.88) -> OrganizationalProcess(0.86) -> Firing(1.00)"
+        ]
+      },
+      {
+        "id": "I02",
+        "group": "idiom",
+        "sentence": "The CEO stepped down from Acme.",
+        "expected": [
+          "resign.01",
+          "quit.01"
+        ],
+        "top_kind": "Process",
+        "selected_id": "resign.01",
+        "top5": [
+          [
+            "resign.01",
+            0.92
+          ],
+          [
+            "abdicate.01",
+            0.04
+          ],
+          [
+            "quit.01",
+            0.03
+          ],
+          [
+            "leave.15",
+            0.01
+          ],
+          [
+            "abandon.01",
+            0.0
+          ]
+        ],
+        "top1_hit": true,
+        "top3_hit": true,
+        "top5_hit": true,
+        "in_candidates": true,
+        "candidate_count": 18,
+        "jev_calls": 6,
+        "latency_s": 0.6876,
+        "cost_usd": 9.6e-05,
+        "sumo_paths": [
+          "Process -> IntentionalProcess(0.96) -> OrganizationalProcess(0.96) -> LeavingAnOrganization(1.00) -> Quitting(0.77)"
+        ]
+      },
+      {
+        "id": "I03",
+        "group": "idiom",
+        "sentence": "Acme took over Beta.",
+        "expected": [
+          "acquire.01",
+          "buy.01",
+          "purchase.01",
+          "manage.01",
+          "take_over.12",
+          "take.12"
+        ],
+        "top_kind": "Process",
+        "selected_id": "dominate.01",
+        "top5": [
+          [
+            "dominate.01",
+            1.0
+          ]
+        ],
+        "top1_hit": false,
+        "top3_hit": false,
+        "top5_hit": false,
+        "in_candidates": false,
+        "candidate_count": 1,
+        "jev_calls": 6,
+        "latency_s": 0.9155,
+        "cost_usd": 0.00019,
+        "sumo_paths": [
+          "Process -> IntentionalProcess(0.80) -> OrganizationalProcess(0.96) -> Managing(0.78)"
+        ]
+      },
+      {
+        "id": "I04",
+        "group": "idiom",
+        "sentence": "Acme filed a lawsuit against Beta.",
+        "expected": [
+          "litigate.01",
+          "lawsuit.04"
+        ],
+        "top_kind": "Process",
+        "selected_id": "file.01",
+        "top5": [
+          [
+            "file.01",
+            0.52
+          ],
+          [
+            "lodge.03",
+            0.36
+          ],
+          [
+            "lawsuit.04",
+            0.09
+          ],
+          [
+            "litigate.01",
+            0.03
+          ],
+          [
+            "accurse.01",
+            0.0
+          ]
+        ],
+        "top1_hit": false,
+        "top3_hit": true,
+        "top5_hit": true,
+        "in_candidates": true,
+        "candidate_count": 147,
+        "jev_calls": 18,
+        "latency_s": 1.2665,
+        "cost_usd": 0.001442,
+        "sumo_paths": [
+          "Process -> ContentBearingProcess(0.50) -> Communication(1.00) -> LinguisticCommunication(0.99) -> Declaring(0.69)",
+          "Process -> IntentionalProcess(0.43) -> SocialInteraction(0.54) -> Contest(0.93) -> LegalAction(1.00)"
+        ]
+      },
+      {
+        "id": "I05",
+        "group": "idiom",
+        "sentence": "Acme brought Jane on board.",
+        "expected": [
+          "hire.01",
+          "employ.01",
+          "recruit.01",
+          "onboard.01"
+        ],
+        "top_kind": "Process",
+        "selected_id": "hire.01",
+        "top5": [
+          [
+            "hire.01",
+            0.97
+          ],
+          [
+            "appoint.01",
+            0.01
+          ],
+          [
+            "employ.01",
+            0.01
+          ],
+          [
+            "recruit.01",
+            0.01
+          ],
+          [
+            "accession.01",
+            0.0
+          ]
+        ],
+        "top1_hit": true,
+        "top3_hit": true,
+        "top5_hit": true,
+        "in_candidates": true,
+        "candidate_count": 108,
+        "jev_calls": 5,
+        "latency_s": 0.6731,
+        "cost_usd": 0.000189,
+        "sumo_paths": [
+          "Process -> IntentionalProcess(0.91) -> OrganizationalProcess(0.95) -> Hiring(0.98)"
+        ]
+      },
+      {
+        "id": "I06",
+        "group": "idiom",
+        "sentence": "Acme called off the merger.",
+        "expected": [
+          "cancel.01",
+          "abort.01",
+          "terminate.01",
+          "end.01",
+          "stop.01",
+          "call_off.06"
+        ],
+        "top_kind": "Process",
+        "selected_id": "close.03",
+        "top5": [
+          [
+            "close.03",
+            0.53
+          ],
+          [
+            "contract.01",
+            0.25
+          ],
+          [
+            "unite.01",
+            0.16
+          ],
+          [
+            "unify.01",
+            0.04
+          ],
+          [
+            "ally.01",
+            0.01
+          ]
+        ],
+        "top1_hit": false,
+        "top3_hit": false,
+        "top5_hit": false,
+        "in_candidates": false,
+        "candidate_count": 108,
+        "jev_calls": 6,
+        "latency_s": 0.8204,
+        "cost_usd": 0.000198,
+        "sumo_paths": [
+          "Process -> IntentionalProcess(0.82) -> OrganizationalProcess(0.96) -> JoiningAnOrganization(0.62) -> Hiring(0.98)"
+        ]
+      },
+      {
+        "id": "I07",
+        "group": "idiom",
+        "sentence": "Acme pulled the plug on Project X.",
+        "expected": [
+          "cancel.01",
+          "terminate.01",
+          "end.01",
+          "stop.01",
+          "discontinue.01",
+          "abort.01"
+        ],
+        "top_kind": "Process",
+        "selected_id": "abort.01",
+        "top5": [
+          [
+            "abort.01",
+            0.7
+          ],
+          [
+            "end.01",
+            0.13
+          ],
+          [
+            "discontinue.01",
+            0.12
+          ],
+          [
+            "halt.01",
+            0.04
+          ],
+          [
+            "cease.01",
+            0.01
+          ]
+        ],
+        "top1_hit": true,
+        "top3_hit": true,
+        "top5_hit": true,
+        "in_candidates": true,
+        "candidate_count": 8,
+        "jev_calls": 6,
+        "latency_s": 0.8744,
+        "cost_usd": 0.000199,
+        "sumo_paths": [
+          "Process -> IntentionalProcess(0.96) -> OrganizationalProcess(0.99) -> Managing(0.83)"
+        ]
+      },
+      {
+        "id": "I08",
+        "group": "idiom",
+        "sentence": "Acme put off the shareholder vote.",
+        "expected": [
+          "postpone.01",
+          "delay.01",
+          "defer.01"
+        ],
+        "top_kind": "Process",
+        "selected_id": "table.02",
+        "top5": [
+          [
+            "table.02",
+            1.0
+          ],
+          [
+            "adjourn.01",
+            0.0
+          ],
+          [
+            "adjudicate.01",
+            0.0
+          ],
+          [
+            "alternate.01",
+            0.0
+          ],
+          [
+            "ballot.01",
+            0.0
+          ]
+        ],
+        "top1_hit": false,
+        "top3_hit": false,
+        "top5_hit": false,
+        "in_candidates": false,
+        "candidate_count": 33,
+        "jev_calls": 5,
+        "latency_s": 0.6042,
+        "cost_usd": 0.000103,
+        "sumo_paths": [
+          "Process -> IntentionalProcess(0.90) -> OrganizationalProcess(0.98) -> Election(0.96)"
+        ]
+      },
+      {
+        "id": "I09",
+        "group": "idiom",
+        "sentence": "Acme cut ties with Beta.",
+        "expected": [
+          "sever.01",
+          "terminate.01",
+          "end.01",
+          "disconnect.01"
+        ],
+        "top_kind": "Process",
+        "selected_id": "sever.01",
+        "top5": [
+          [
+            "sever.01",
+            0.84
+          ],
+          [
+            "separate.02",
+            0.1
+          ],
+          [
+            "break.16",
+            0.05
+          ],
+          [
+            "segregate.01",
+            0.01
+          ],
+          [
+            "preseparate.01",
+            0.0
+          ]
+        ],
+        "top1_hit": true,
+        "top3_hit": true,
+        "top5_hit": true,
+        "in_candidates": true,
+        "candidate_count": 5,
+        "jev_calls": 8,
+        "latency_s": 0.7941,
+        "cost_usd": 0.000138,
+        "sumo_paths": [
+          "Process -> IntentionalProcess(0.63) -> OrganizationalProcess(0.81) -> Firing(0.78)",
+          "Process -> DualObjectProcess(0.36) -> Detaching(0.96) -> Ungrasping(1.00)"
+        ]
+      },
+      {
+        "id": "I10",
+        "group": "idiom",
+        "sentence": "Acme shelled out $5M for Beta.",
+        "expected": [
+          "buy.01",
+          "pay.01",
+          "purchase.01",
+          "spend.01"
+        ],
+        "top_kind": "Process",
+        "selected_id": "buy.01",
+        "top5": [
+          [
+            "buy.01",
+            0.34
+          ],
+          [
+            "purchase.01",
+            0.23
+          ],
+          [
+            "pay.01",
+            0.2
+          ],
+          [
+            "splash.03",
+            0.16
+          ],
+          [
+            "overpay.01",
+            0.04
+          ]
+        ],
+        "top1_hit": true,
+        "top3_hit": true,
+        "top5_hit": true,
+        "in_candidates": true,
+        "candidate_count": 10,
+        "jev_calls": 10,
+        "latency_s": 0.9711,
+        "cost_usd": 0.000174,
+        "sumo_paths": [
+          "Process -> DualObjectProcess(0.38) -> Transaction(0.99) -> FinancialTransaction(1.00) -> Buying(0.89)",
+          "Process -> IntentionalProcess(0.55) -> OrganizationalProcess(0.76) -> JoiningAnOrganization(0.57) -> Hiring(0.99)"
+        ]
+      },
+      {
+        "id": "I11",
+        "group": "idiom",
+        "sentence": "Beta went belly up in 2024.",
+        "expected": [
+          "bankrupt.01",
+          "fail.01",
+          "collapse.01",
+          "fold.06"
+        ],
+        "top_kind": "Process",
+        "selected_id": "collapse.02",
+        "top5": [
+          [
+            "collapse.02",
+            0.87
+          ],
+          [
+            "lapse.01",
+            0.09
+          ],
+          [
+            "rockbottom.01",
+            0.04
+          ],
+          [
+            "downgrade.02",
+            0.0
+          ],
+          [
+            "firm.01",
+            0.0
+          ]
+        ],
+        "top1_hit": false,
+        "top3_hit": false,
+        "top5_hit": false,
+        "in_candidates": false,
+        "candidate_count": 8,
+        "jev_calls": 8,
+        "latency_s": 0.794,
+        "cost_usd": 0.000182,
+        "sumo_paths": [
+          "Process -> InternalChange(0.77) -> Damaging(0.38) -> Destruction(0.99) -> Killing(1.00)",
+          "Process -> InternalChange(0.77) -> StateChange(0.50) -> Freezing(0.44)"
+        ]
+      },
+      {
+        "id": "I12",
+        "group": "idiom",
+        "sentence": "Acme gave Jane the ax.",
+        "expected": [
+          "fire.02",
+          "dismiss.01",
+          "terminate.01",
+          "oust.01",
+          "axe.01"
+        ],
+        "top_kind": "Process",
+        "selected_id": "give.01",
+        "top5": [
+          [
+            "give.01",
+            0.96
+          ],
+          [
+            "hand.01",
+            0.03
+          ],
+          [
+            "grant.01",
+            0.01
+          ],
+          [
+            "advance.03",
+            0.0
+          ],
+          [
+            "allocate.01",
+            0.0
+          ]
+        ],
+        "top1_hit": false,
+        "top3_hit": false,
+        "top5_hit": false,
+        "in_candidates": false,
+        "candidate_count": 17,
+        "jev_calls": 12,
+        "latency_s": 0.984,
+        "cost_usd": 0.000269,
+        "sumo_paths": [
+          "Process -> DualObjectProcess(0.53) -> Transaction(0.56) -> FinancialTransaction(1.00) -> CommercialService(0.84)",
+          "Process -> IntentionalProcess(0.30) -> OrganizationalProcess(0.64) -> Firing(1.00)"
+        ]
+      },
+      {
+        "id": "S01",
+        "group": "state",
+        "sentence": "Alice works for Acme.",
+        "expected": [
+          "lc.state:employer"
+        ],
+        "top_kind": "Relation",
+        "selected_id": "lc.state:employer",
+        "top5": [
+          [
+            "lc.state:employer",
+            1.0
+          ],
+          [
+            "lc.state:capital",
+            0.0
+          ],
+          [
+            "lc.state:chief_executive_officer",
+            0.0
+          ],
+          [
+            "lc.state:country",
+            0.0
+          ],
+          [
+            "lc.state:country_of_citizenship",
+            0.0
+          ]
+        ],
+        "top1_hit": true,
+        "top3_hit": true,
+        "top5_hit": true,
+        "in_candidates": true,
+        "candidate_count": 35,
+        "jev_calls": 2,
+        "latency_s": 0.3062,
+        "cost_usd": 5e-05,
+        "sumo_paths": [
+          "Entity -> Relation"
+        ]
+      },
+      {
+        "id": "S02",
+        "group": "state",
+        "sentence": "Acme is headquartered in Austin.",
+        "expected": [
+          "lc.state:headquarters_location"
+        ],
+        "top_kind": "Relation",
+        "selected_id": "lc.state:headquarters_location",
+        "top5": [
+          [
+            "lc.state:headquarters_location",
+            1.0
+          ],
+          [
+            "lc.state:capital",
+            0.0
+          ],
+          [
+            "lc.state:chief_executive_officer",
+            0.0
+          ],
+          [
+            "lc.state:country",
+            0.0
+          ],
+          [
+            "lc.state:country_of_citizenship",
+            0.0
+          ]
+        ],
+        "top1_hit": true,
+        "top3_hit": true,
+        "top5_hit": true,
+        "in_candidates": true,
+        "candidate_count": 35,
+        "jev_calls": 2,
+        "latency_s": 0.209,
+        "cost_usd": 5e-05,
+        "sumo_paths": [
+          "Entity -> Relation"
+        ]
+      },
+      {
+        "id": "S03",
+        "group": "state",
+        "sentence": "Beta is owned by Acme.",
+        "expected": [
+          "lc.state:owned_by"
+        ],
+        "top_kind": "Relation",
+        "selected_id": "lc.state:owned_by",
+        "top5": [
+          [
+            "lc.state:owned_by",
+            0.97
+          ],
+          [
+            "lc.state:parent_organization",
+            0.03
+          ],
+          [
+            "lc.state:capital",
+            0.0
+          ],
+          [
+            "lc.state:chief_executive_officer",
+            0.0
+          ],
+          [
+            "lc.state:country",
+            0.0
+          ]
+        ],
+        "top1_hit": true,
+        "top3_hit": true,
+        "top5_hit": true,
+        "in_candidates": true,
+        "candidate_count": 35,
+        "jev_calls": 2,
+        "latency_s": 1.9296,
+        "cost_usd": 5e-05,
+        "sumo_paths": [
+          "Entity -> Relation"
+        ]
+      },
+      {
+        "id": "S04",
+        "group": "state",
+        "sentence": "Alice is a citizen of Canada.",
+        "expected": [
+          "lc.state:country_of_citizenship"
+        ],
+        "top_kind": "Relation",
+        "selected_id": "lc.state:country_of_citizenship",
+        "top5": [
+          [
+            "lc.state:country_of_citizenship",
+            1.0
+          ],
+          [
+            "lc.state:capital",
+            0.0
+          ],
+          [
+            "lc.state:chief_executive_officer",
+            0.0
+          ],
+          [
+            "lc.state:country",
+            0.0
+          ],
+          [
+            "lc.state:creator",
+            0.0
+          ]
+        ],
+        "top1_hit": true,
+        "top3_hit": true,
+        "top5_hit": true,
+        "in_candidates": true,
+        "candidate_count": 35,
+        "jev_calls": 2,
+        "latency_s": 0.3057,
+        "cost_usd": 5e-05,
+        "sumo_paths": [
+          "Entity -> Relation"
+        ]
+      },
+      {
+        "id": "S05",
+        "group": "state",
+        "sentence": "Bob is the CEO of Acme.",
+        "expected": [
+          "lc.state:chief_executive_officer"
+        ],
+        "top_kind": "Relation",
+        "selected_id": "lc.state:chief_executive_officer",
+        "top5": [
+          [
+            "lc.state:chief_executive_officer",
+            0.99
+          ],
+          [
+            "lc.state:position_held",
+            0.01
+          ],
+          [
+            "lc.state:capital",
+            0.0
+          ],
+          [
+            "lc.state:country",
+            0.0
+          ],
+          [
+            "lc.state:country_of_citizenship",
+            0.0
+          ]
+        ],
+        "top1_hit": true,
+        "top3_hit": true,
+        "top5_hit": true,
+        "in_candidates": true,
+        "candidate_count": 35,
+        "jev_calls": 2,
+        "latency_s": 0.221,
+        "cost_usd": 5e-05,
+        "sumo_paths": [
+          "Entity -> Relation"
+        ]
+      },
+      {
+        "id": "S06",
+        "group": "state",
+        "sentence": "Alice was born in Chicago.",
+        "expected": [
+          "lc.state:place_of_birth"
+        ],
+        "top_kind": "Relation",
+        "selected_id": "lc.state:place_of_birth",
+        "top5": [
+          [
+            "lc.state:place_of_birth",
+            1.0
+          ],
+          [
+            "lc.state:capital",
+            0.0
+          ],
+          [
+            "lc.state:chief_executive_officer",
+            0.0
+          ],
+          [
+            "lc.state:country",
+            0.0
+          ],
+          [
+            "lc.state:country_of_citizenship",
+            0.0
+          ]
+        ],
+        "top1_hit": true,
+        "top3_hit": true,
+        "top5_hit": true,
+        "in_candidates": true,
+        "candidate_count": 35,
+        "jev_calls": 2,
+        "latency_s": 0.2304,
+        "cost_usd": 5e-05,
+        "sumo_paths": [
+          "Entity -> Relation"
+        ]
+      },
+      {
+        "id": "V01",
+        "group": "core",
+        "sentence": "Acme acquired Beta.",
+        "expected": [
+          "acquire.01",
+          "obtain.01"
+        ],
+        "top_kind": "Process",
+        "selected_id": "acquire.01",
+        "top5": [
+          [
+            "acquire.01",
+            1.0
+          ],
+          [
+            "borrow.01",
+            0.0
+          ],
+          [
+            "bum.01",
+            0.0
+          ],
+          [
+            "gain.02",
+            0.0
+          ],
+          [
+            "get.01",
+            0.0
+          ]
+        ],
+        "top1_hit": true,
+        "top3_hit": true,
+        "top5_hit": true,
+        "in_candidates": true,
+        "candidate_count": 8,
+        "jev_calls": 11,
+        "latency_s": 0.8885,
+        "cost_usd": 0.00021,
+        "sumo_paths": [
+          "Process -> IntentionalProcess(0.66) -> OrganizationalProcess(0.96) -> JoiningAnOrganization(0.88) -> Hiring(1.00)",
+          "Process -> DualObjectProcess(0.33) -> Transaction(0.72) -> FinancialTransaction(1.00) -> Buying(0.88)"
+        ]
+      },
+      {
+        "id": "V02",
+        "group": "core",
+        "sentence": "Acme's acquisition of Beta.",
+        "expected": [
+          "acquire.01",
+          "obtain.01"
+        ],
+        "top_kind": "Process",
+        "selected_id": "acquire.01",
+        "top5": [
+          [
+            "acquire.01",
+            0.95
+          ],
+          [
+            "buy.01",
+            0.03
+          ],
+          [
+            "purchase.01",
+            0.02
+          ],
+          [
+            "borrow.01",
+            0.0
+          ],
+          [
+            "bum.01",
+            0.0
+          ]
+        ],
+        "top1_hit": true,
+        "top3_hit": true,
+        "top5_hit": true,
+        "in_candidates": true,
+        "candidate_count": 12,
+        "jev_calls": 11,
+        "latency_s": 0.8655,
+        "cost_usd": 0.000215,
+        "sumo_paths": [
+          "Process -> IntentionalProcess(0.67) -> OrganizationalProcess(0.97) -> JoiningAnOrganization(0.91) -> Hiring(0.99)",
+          "Process -> DualObjectProcess(0.32) -> Transaction(0.65) -> FinancialTransaction(1.00) -> Buying(0.86)"
+        ]
+      },
+      {
+        "id": "V03",
+        "group": "core",
+        "sentence": "Beta was bought by Acme.",
+        "expected": [
+          "buy.01",
+          "purchase.01"
+        ],
+        "top_kind": "Process",
+        "selected_id": "buy.01",
+        "top5": [
+          [
+            "buy.01",
+            0.86
+          ],
+          [
+            "purchase.01",
+            0.14
+          ],
+          [
+            "overbuy.01",
+            0.0
+          ],
+          [
+            "refinance.02",
+            0.0
+          ]
+        ],
+        "top1_hit": true,
+        "top3_hit": true,
+        "top5_hit": true,
+        "in_candidates": true,
+        "candidate_count": 4,
+        "jev_calls": 10,
+        "latency_s": 0.8581,
+        "cost_usd": 0.000164,
+        "sumo_paths": [
+          "Process -> DualObjectProcess(0.45) -> Transaction(0.99) -> FinancialTransaction(1.00) -> Buying(0.93)",
+          "Process -> IntentionalProcess(0.53) -> OrganizationalProcess(0.76) -> JoiningAnOrganization(0.81) -> Hiring(0.99)"
+        ]
+      },
+      {
+        "id": "V04",
+        "group": "core",
+        "sentence": "Gunmen murdered the diplomat.",
+        "expected": [
+          "murder.01",
+          "kill.01"
+        ],
+        "top_kind": "Process",
+        "selected_id": "murder.01",
+        "top5": [
+          [
+            "murder.01",
+            0.87
+          ],
+          [
+            "assassinate.01",
+            0.12
+          ],
+          [
+            "kill.01",
+            0.01
+          ],
+          [
+            "annihilate.01",
+            0.0
+          ],
+          [
+            "behead.01",
+            0.0
+          ]
+        ],
+        "top1_hit": true,
+        "top3_hit": true,
+        "top5_hit": true,
+        "in_candidates": true,
+        "candidate_count": 23,
+        "jev_calls": 7,
+        "latency_s": 0.8352,
+        "cost_usd": 0.000149,
+        "sumo_paths": [
+          "Process -> IntentionalProcess(0.90) -> SocialInteraction(0.74) -> Contest(0.99) -> ViolentContest(1.00)"
+        ]
+      },
+      {
+        "id": "V05",
+        "group": "core",
+        "sentence": "Revenue rose 8%.",
+        "expected": [
+          "rise.01",
+          "increase.01"
+        ],
+        "top_kind": "Process",
+        "selected_id": "rise.01",
+        "top5": [
+          [
+            "rise.01",
+            0.99
+          ],
+          [
+            "increase.01",
+            0.01
+          ],
+          [
+            "accelerate.01",
+            0.0
+          ],
+          [
+            "appreciate.01",
+            0.0
+          ],
+          [
+            "balloon.02",
+            0.0
+          ]
+        ],
+        "top1_hit": true,
+        "top3_hit": true,
+        "top5_hit": true,
+        "in_candidates": true,
+        "candidate_count": 29,
+        "jev_calls": 8,
+        "latency_s": 0.8888,
+        "cost_usd": 0.000159,
+        "sumo_paths": [
+          "Process -> InternalChange(0.56) -> QuantityChange(1.00) -> Increasing(1.00) -> Heating(1.00)",
+          "Process -> Motion(0.24) -> MotionUpward(0.99)"
+        ]
+      },
+      {
+        "id": "V06",
+        "group": "core",
+        "sentence": "Acme agreed to acquire Beta.",
+        "expected": [
+          "agree.01",
+          "undertake.01"
+        ],
+        "top_kind": "Process",
+        "selected_id": "consent.01",
+        "top5": [
+          [
+            "consent.01",
+            0.7
+          ],
+          [
+            "accord.03",
+            0.15
+          ],
+          [
+            "assent.01",
+            0.08
+          ],
+          [
+            "sign.02",
+            0.03
+          ],
+          [
+            "accede.01",
+            0.01
+          ]
+        ],
+        "top1_hit": false,
+        "top3_hit": false,
+        "top5_hit": false,
+        "in_candidates": false,
+        "candidate_count": 48,
+        "jev_calls": 6,
+        "latency_s": 0.6322,
+        "cost_usd": 0.000115,
+        "sumo_paths": [
+          "Process -> ContentBearingProcess(0.67) -> Communication(1.00) -> LinguisticCommunication(0.88) -> Committing(0.99)"
+        ]
+      }
+    ]
+  },
+  "benchmark_66": {
+    "unique_sentences": 84,
+    "jev_route_wall_s": 6.51,
+    "jev_route_avg_calls": 10.54,
+    "jev_route_cost_usd": 0.034278,
+    "extract_cost_usd": 0.029905,
+    "scores_jev_top1": {
+      "full_66": {
+        "exact_propbank": {
+          "tp": 9,
+          "fp_over_collapse": 1,
+          "fn_under_collapse": 20,
+          "tn": 36,
+          "precision": 0.9,
+          "recall": 0.31,
+          "f1": 0.462
+        },
+        "shared_framenet": {
+          "tp": 19,
+          "fp_over_collapse": 2,
+          "fn_under_collapse": 10,
+          "tn": 35,
+          "precision": 0.905,
+          "recall": 0.655,
+          "f1": 0.76
+        },
+        "hierarchy_rollup": {
+          "tp": 20,
+          "fp_over_collapse": 2,
+          "fn_under_collapse": 9,
+          "tn": 35,
+          "precision": 0.909,
+          "recall": 0.69,
+          "f1": 0.784
+        }
+      },
+      "in_scope_62": {
+        "exact_propbank": {
+          "tp": 9,
+          "fp_over_collapse": 1,
+          "fn_under_collapse": 16,
+          "tn": 36,
+          "precision": 0.9,
+          "recall": 0.36,
+          "f1": 0.514
+        },
+        "shared_framenet": {
+          "tp": 19,
+          "fp_over_collapse": 2,
+          "fn_under_collapse": 6,
+          "tn": 35,
+          "precision": 0.905,
+          "recall": 0.76,
+          "f1": 0.826
+        },
+        "hierarchy_rollup": {
+          "tp": 20,
+          "fp_over_collapse": 2,
+          "fn_under_collapse": 5,
+          "tn": 35,
+          "precision": 0.909,
+          "recall": 0.8,
+          "f1": 0.851
+        }
+      }
+    },
+    "scores_jev_shortlist": {
+      "full_66": {
+        "exact_propbank": {
+          "tp": 9,
+          "fp_over_collapse": 1,
+          "fn_under_collapse": 20,
+          "tn": 36,
+          "precision": 0.9,
+          "recall": 0.31,
+          "f1": 0.462
+        },
+        "shared_framenet": {
+          "tp": 19,
+          "fp_over_collapse": 2,
+          "fn_under_collapse": 10,
+          "tn": 35,
+          "precision": 0.905,
+          "recall": 0.655,
+          "f1": 0.76
+        },
+        "hierarchy_rollup": {
+          "tp": 20,
+          "fp_over_collapse": 2,
+          "fn_under_collapse": 9,
+          "tn": 35,
+          "precision": 0.909,
+          "recall": 0.69,
+          "f1": 0.784
+        }
+      },
+      "in_scope_62": {
+        "exact_propbank": {
+          "tp": 9,
+          "fp_over_collapse": 1,
+          "fn_under_collapse": 16,
+          "tn": 36,
+          "precision": 0.9,
+          "recall": 0.36,
+          "f1": 0.514
+        },
+        "shared_framenet": {
+          "tp": 19,
+          "fp_over_collapse": 2,
+          "fn_under_collapse": 6,
+          "tn": 35,
+          "precision": 0.905,
+          "recall": 0.76,
+          "f1": 0.826
+        },
+        "hierarchy_rollup": {
+          "tp": 20,
+          "fp_over_collapse": 2,
+          "fn_under_collapse": 5,
+          "tn": 35,
+          "precision": 0.909,
+          "recall": 0.8,
+          "f1": 0.851
+        }
+      }
+    }
+  }
+}
