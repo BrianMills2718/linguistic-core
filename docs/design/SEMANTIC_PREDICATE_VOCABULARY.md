@@ -7,8 +7,6 @@ status: active
 owner: Brian Mills
 dependencies: []
 planning_path: durable_solo
-planning_path_ref: ../planning/PLANNING_PATH.json
-planning_path_sha256: sha256:4ca96561133f0e17e3e35784f9c871ac2e723955da919ae4f43c40963d461dcf
 ---
 
 # The Semantic Predicate Vocabulary — design
@@ -26,8 +24,9 @@ here.
 
 **Actor:** Brian and future authorized coding agents continuing the build.
 **Continuity consumer:** a fresh session resuming without this conversation.
-**Maturity boundary:** prototype construction toward a versioned release; the
-active slice does not publish a new pack or change a consumer contract.
+**Maturity boundary:** `linguistic-core` `v0.5.0` is published as a standalone
+v2 release ([ARCHITECTURE_V2.md](../ARCHITECTURE_V2.md)); pinned v1 packs
+(`0.1.0`–`0.3.3`) remain bundled unchanged for backward compatibility.
 **Selected controls:** durable continuity, one writer, reversible repository
 changes, no consequential external action, and explicit human gates for spend
 or publication.
@@ -309,47 +308,15 @@ the acquisition family and one existing World Substrate semantic binding before
 any published-pack or consumer-contract change. Release mechanics and consumer
 profiles remain conditional.
 
-## Active Slice
+## Completed v1 Slices (`M1`–`M3`) and Active v2 Track
 
-M3 is complete. Its final narrow slice retains PropBank examples in the existing
-source-native projection and reconciles them against the exact M2-selected
-component. Together with the already retained fields, the inventory now reports
-zero selected fields awaiting retention.
-
-Before M1, the reachability/scoring scripts used a `COLLAPSING` set containing
-`exactMatch`, `closeMatch`, `broaderThan`, and `narrowerThan`, and use
-unordered predicate pairs. They also glob across pack directories, including
-candidates. M1 repaired the reachability loader to use the exact 0.3.3 closure
-and removed specialization from the equality set. “Reachable” still does not
-validate that a declared relationship is true, so it remains separate from the
-executable construction assertions.
-
-This slice used the exact external-cache PropBank checkout but did not retain raw
-donor files in Git, alter a published pack, select a restricted source,
-authorize release, rewrite a consumer runtime, or run an application benchmark.
-
-**Focused check:** the exact 7,566-file source selection must compile with all
-declared repairs, retain every example field, load the acquisition example, and
-produce a deterministic content digest. Unknown example structures fail visibly.
-
-**Visible result:** a loadable projection in which `buy.01` exposes the sentence
-“The company bought a wheel - loader from Dresser .” with buyer, item, and seller
-annotations, plus a compact retained exact-source reconciliation receipt.
-
-**Input / output and affected boundaries:** input is the pinned PropBank commit,
-tree, selected-payload digest, and declared repair manifest. Output is the typed
-example record path and reconciliation receipt. Only Linguistic Core's donor
-projection, CLI, inventory evidence, and focused fixtures change.
-
-**Implementation constraints:** preserve source order and decoded field content,
-including deliberately empty annotation text; reject unknown structure rather
-than silently dropping it; keep raw donor bytes external and publication
-explicitly unauthorized.
-
-**Failure, containment, and rollback:** pin or payload drift, unknown example
-structure, unrepaired XML, a missing acquisition record, or content-hash drift
-fails visibly. The branch and compact report remain recoverable Git state; no
-consumer, publication, or release is mutated.
+The v1 construction slices (`M1` semantic-construction contract in
+`evaluation/semantic_construction/`, `M2` finite release denominator, and `M3`
+exact PropBank example retention across `7,566` files in
+`evaluation/propbank_examples/`) are complete against pinned `0.3.3`. Active v2
+work (`linguistic_core@0.5.0`, Jev SUMO `Merge.kif` routing, `MultiEventExtractor`,
+and `compare_graphs()`) is tracked in [ARCHITECTURE_V2.md](../ARCHITECTURE_V2.md)
+and [EVALUATION_SUMMARY.md](../EVALUATION_SUMMARY.md).
 
 ### A finite first-release boundary
 
@@ -965,17 +932,21 @@ numbers or making present-tense claims about another repository.
 
 ## Prior design work on the same representation question
 
-[Fact-oriented hypergraph compiler brief](../retired/FACT_ORIENTED_HYPERGRAPH_COMPILER_BRIEF.md)
-supports typed n-ary roles, objectification, stable identities independent of
-display labels, human-readable readings, and separation of domain constraints
-from schema lint and target enforcement. Set-like proposition content can
-coexist with distinct assertion/occurrence identities.
-
-Its PostgreSQL, MongoDB, GraphQL, and DSL implementation plans do not transfer
-into this vocabulary roadmap. Its fact-type/role/objectification semantics do:
-they are now explicitly reconciled with the canonical role model above.
+An earlier fact-oriented hypergraph compiler brief (removed from `docs/retired/`
+and recoverable in Git history) established typed n-ary roles, objectification,
+stable identities independent of display labels, human-readable readings, and
+separation of domain constraints from schema lint and target enforcement. Its
+PostgreSQL, MongoDB, GraphQL, and DSL plans did not transfer into this
+vocabulary roadmap; its fact-type/role/objectification semantics are absorbed
+into the canonical role model above.
 
 ## Local construction and integration evidence
+
+- [v2 Evaluation Summary](../EVALUATION_SUMMARY.md): consolidated scoreboard
+  across all six retained v2 evaluations (full-scale Jev SUMO routing, `0.5.0`
+  pack verification, Milestone B multi-event extraction, Milestone C 32-passage
+  PoC benchmark, Milestone D messy multi-paragraph stress test, and live
+  Wikipedia cross-document comparison).
 
 - [`linguistic_core@0.5.0` verification report](../../evaluation/pack_050_verification/REPORT.md):
   end-to-end live check of `JevSumoRouter.from_pack()` over `0.5.0` (`6/6`

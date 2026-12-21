@@ -33,4 +33,3 @@ Entry point for all technical guides, architecture decisions, diagrams, evaluati
 | --- | --- |
 | [design/SEMANTIC_PREDICATE_VOCABULARY.md](design/SEMANTIC_PREDICATE_VOCABULARY.md) | Declared repository wiki equivalent: formal semantic contract, settled user rulings, v1 (`0.3.3`) construction lineage (`M1`–`M4`), and cross-project boundaries. |
 | [design/DESIGN_LOG.md](design/DESIGN_LOG.md) | Reverse-chronological log of overturned claims, empirical discoveries, and milestone updates. |
-| [retired/FACT_ORIENTED_HYPERGRAPH_COMPILER_BRIEF.md](retired/FACT_ORIENTED_HYPERGRAPH_COMPILER_BRIEF.md) | Retired historical brief whose settled commitments were incorporated into the living design. |
