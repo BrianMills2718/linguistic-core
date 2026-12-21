@@ -33,12 +33,14 @@ The earlier dated baseline is historical.
 
 ## Start here
 
-**`docs/design/SEMANTIC_PREDICATE_VOCABULARY.md`** is the living design: what this
-vocabulary is, what it is becoming, what is settled, what is still open, and —
-in its closing compendium — where every piece of cited evidence lives, including
-the parts that live in other repositories. Read it before proposing any change
-to the pack's shape. `docs/design/DESIGN_LOG.md` records what changed in it and
-why.
+- **`docs/ARCHITECTURE_V2.md`** — concise plain-English guide to the current
+  `linguistic_core@0.5.0` pack layout, `LinguisticCoreV2` roll-up rules, the
+  Jev-only SUMO `Merge.kif` top-down router, `(target, context)` multi-event
+  reification, and why key design choices were made.
+- **`docs/design/SEMANTIC_PREDICATE_VOCABULARY.md`** — the living design and
+  formal semantic contract: what this vocabulary is, what is settled, what is
+  open, and where every piece of cited evidence lives. Read before proposing
+  contract changes. `docs/design/DESIGN_LOG.md` records chronological updates.
 
 The [construction roadmap](docs/design/SEMANTIC_PREDICATE_VOCABULARY.md#critical-path)
 builds the semantic contract, preserves donor meaning, integrates explicit
