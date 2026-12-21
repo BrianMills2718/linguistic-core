@@ -165,3 +165,19 @@ def test_polarity_contradiction_modality_divergence_and_participant_filter(lc_05
     assert res.polarity_contradictions[0].assertion_b_id == "e1"
     assert len(res.modality_divergences) == 1
     assert res.modality_divergences[0].assertion_b_id == "e2"
+
+
+def test_filler_match_rejects_pronoun_substring_false_positives(lc_050: LinguisticCoreV2) -> None:
+    # Regression caught on live Wikipedia (Satya Nadella vs Microsoft):
+    # "He" must NEVER match "The company" via character substring ("he" in "the")!
+    a = _mk_assertion("e1", "became", "lc:become.01", bindings=(("lc.roledef.become.01.entity_changing", "He"),))
+    b = _mk_assertion("e1", "became", "lc:become.01", bindings=(("lc.roledef.become.01.entity_changing", "The company"),))
+    cmp = compare_assertions(lc_050, a, b)
+    assert cmp.participant_overlap == 0.0
+    assert cmp.aligned_roles[0].filler_match is False
+
+    # Whole-token containment still matches "Meta" <-> "Meta Platforms, Inc."
+    c = _mk_assertion("e1", "owns", "lc.state:owned_by", kind="state_relation", bindings=(("lc.state.roledef.owned_by.owner", "Meta"),))
+    d = _mk_assertion("e1", "Owned by", "lc.state:owned_by", kind="state_relation", bindings=(("lc.state.roledef.owned_by.owner", "Meta Platforms, Inc."),))
+    cmp2 = compare_assertions(lc_050, c, d)
+    assert cmp2.participant_overlap == 1.0

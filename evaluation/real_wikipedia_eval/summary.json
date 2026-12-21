@@ -1,0 +1,1899 @@
+{
+  "pack_version": "0.5.0",
+  "decomposer_model": "anthropic/claude-haiku-5.5",
+  "docs_run": 6,
+  "wall_s": 18.42,
+  "total_cost_usd": 0.033466,
+  "total_assertions": 52,
+  "total_nested_links": 4,
+  "total_states": 20,
+  "total_none": 0,
+  "docs": [
+    {
+      "slug": "Acquisition_of_Activision_Blizzard_by_Microsoft",
+      "title": "Acquisition of Activision Blizzard by Microsoft",
+      "char_count": 664,
+      "assertion_count": 10,
+      "cost_usd": 0.003803,
+      "latency_s": 11.4328,
+      "assertions": [
+        {
+          "id": "e1",
+          "span": "announced",
+          "canonical_id": "lc:announce.01",
+          "kind": "predicate",
+          "scope": {
+            "polarity": "affirmed",
+            "modality": "actual",
+            "aspect": "completed",
+            "polarity_prob": 1.0,
+            "modality_prob": 0.96,
+            "aspect_prob": 0.97
+          },
+          "related_state_ids": [],
+          "bindings": [
+            {
+              "role_definition_id": "lc.roledef.announce.01.announcer",
+              "filler": {
+                "filler_kind": "reference",
+                "filler_id": "Microsoft"
+              }
+            },
+            {
+              "role_definition_id": "lc.roledef.announce.01.utterance",
+              "filler": {
+                "filler_kind": "relation_assertion",
+                "filler_id": "e2"
+              }
+            }
+          ],
+          "unmapped": [
+            {
+              "role_hint": "date",
+              "text": "On January 18, 2022",
+              "ref_mention_id": null,
+              "reason": "unmapped_modifier"
+            }
+          ]
+        },
+        {
+          "id": "e2",
+          "span": "intent to acquire",
+          "canonical_id": "lc:intend.01",
+          "kind": "predicate",
+          "scope": {
+            "polarity": "affirmed",
+            "modality": "planned",
+            "aspect": "prospective",
+            "polarity_prob": 0.98,
+            "modality_prob": 1.0,
+            "aspect_prob": 1.0
+          },
+          "related_state_ids": [],
+          "bindings": [
+            {
+              "role_definition_id": "lc.roledef.intend.01.planner",
+              "filler": {
+                "filler_kind": "reference",
+                "filler_id": "Microsoft"
+              }
+            },
+            {
+              "role_definition_id": "lc.roledef.intend.01.intent_thing_planned",
+              "filler": {
+                "filler_kind": "reference",
+                "filler_id": "Activision Blizzard"
+              }
+            }
+          ],
+          "unmapped": [
+            {
+              "role_hint": "price",
+              "text": "$68.7 billion",
+              "ref_mention_id": null,
+              "reason": "unmapped_modifier"
+            }
+          ]
+        },
+        {
+          "id": "e3",
+          "span": "acquisition",
+          "canonical_id": "lc:acquire.01",
+          "kind": "predicate",
+          "scope": {
+            "polarity": "affirmed",
+            "modality": "actual",
+            "aspect": "completed",
+            "polarity_prob": 1.0,
+            "modality_prob": 1.0,
+            "aspect_prob": 1.0
+          },
+          "related_state_ids": [],
+          "bindings": [
+            {
+              "role_definition_id": "lc.roledef.acquire.01.agent_entity_acquiring_something",
+              "filler": {
+                "filler_kind": "reference",
+                "filler_id": "Microsoft"
+              }
+            },
+            {
+              "role_definition_id": "lc.roledef.acquire.01.thing_acquired",
+              "filler": {
+                "filler_kind": "reference",
+                "filler_id": "Activision Blizzard"
+              }
+            }
+          ],
+          "unmapped": []
+        },
+        {
+          "id": "e4",
+          "span": "was completed",
+          "canonical_id": "lc:close.03",
+          "kind": "predicate",
+          "scope": {
+            "polarity": "affirmed",
+            "modality": "actual",
+            "aspect": "completed",
+            "polarity_prob": 1.0,
+            "modality_prob": 1.0,
+            "aspect_prob": 1.0
+          },
+          "related_state_ids": [],
+          "bindings": [
+            {
+              "role_definition_id": "lc.roledef.close.03.the_deal",
+              "filler": {
+                "filler_kind": "relation_assertion",
+                "filler_id": "e3"
+              }
+            }
+          ],
+          "unmapped": [
+            {
+              "role_hint": "completion date",
+              "text": "October 13, 2023",
+              "ref_mention_id": null,
+              "reason": "unmapped_modifier"
+            }
+          ]
+        },
+        {
+          "id": "e5",
+          "span": "amounting to",
+          "canonical_id": "lc:have-quant.91",
+          "kind": "predicate",
+          "scope": {
+            "polarity": "affirmed",
+            "modality": "actual",
+            "aspect": "completed",
+            "polarity_prob": 1.0,
+            "modality_prob": 1.0,
+            "aspect_prob": 1.0
+          },
+          "related_state_ids": [],
+          "bindings": [
+            {
+              "role_definition_id": "lc.roledef.have-quant.91.entity_thing_being_quantified",
+              "filler": {
+                "filler_kind": "reference",
+                "filler_id": "its total cost"
+              }
+            },
+            {
+              "role_definition_id": "lc.roledef.have-quant.91.numerical_quantity_or_quantifier_how_muc",
+              "filler": {
+                "filler_kind": "reference",
+                "filler_id": "$75.4 billion"
+              }
+            }
+          ],
+          "unmapped": []
+        },
+        {
+          "id": "e6",
+          "span": "agreement",
+          "canonical_id": "lc:sign.02",
+          "kind": "predicate",
+          "scope": {
+            "polarity": "affirmed",
+            "modality": "actual",
+            "aspect": "completed",
+            "polarity_prob": 1.0,
+            "modality_prob": 0.68,
+            "aspect_prob": 0.88
+          },
+          "related_state_ids": [],
+          "bindings": [],
+          "unmapped": [
+            {
+              "role_hint": "terms",
+              "text": "the terms of the agreement",
+              "ref_mention_id": null,
+              "reason": "unmapped_modifier"
+            }
+          ]
+        },
+        {
+          "id": "e7",
+          "span": "brought under",
+          "canonical_id": "lc:group.01",
+          "kind": "predicate",
+          "scope": {
+            "polarity": "affirmed",
+            "modality": "actual",
+            "aspect": "completed",
+            "polarity_prob": 1.0,
+            "modality_prob": 0.98,
+            "aspect_prob": 1.0
+          },
+          "related_state_ids": [],
+          "bindings": [
+            {
+              "role_definition_id": "lc.roledef.group.01.agent_entity_causing_some_grouping",
+              "filler": {
+                "filler_kind": "reference",
+                "filler_id": "Microsoft"
+              }
+            },
+            {
+              "role_definition_id": "lc.roledef.group.01.theme_thing_being_included_in_some_group",
+              "filler": {
+                "filler_kind": "reference",
+                "filler_id": "Activision Blizzard"
+              }
+            },
+            {
+              "role_definition_id": "lc.roledef.group.01.group",
+              "filler": {
+                "filler_kind": "reference",
+                "filler_id": "Microsoft Gaming business unit"
+              }
+            }
+          ],
+          "unmapped": [
+            {
+              "role_hint": "basis",
+              "text": "Under the terms of the agreement",
+              "ref_mention_id": "e6",
+              "reason": "unmapped_modifier"
+            }
+          ]
+        },
+        {
+          "id": "e8",
+          "span": "as a sibling division to",
+          "canonical_id": "lc.state:parent_organization",
+          "kind": "state_relation",
+          "scope": {
+            "polarity": "affirmed",
+            "modality": "actual",
+            "aspect": "completed",
+            "polarity_prob": 1.0,
+            "modality_prob": 0.96,
+            "aspect_prob": 1.0
+          },
+          "related_state_ids": [],
+          "bindings": [
+            {
+              "role_definition_id": "lc.state.roledef.parent_organization.subsidiary",
+              "filler": {
+                "filler_kind": "reference",
+                "filler_id": "Activision Blizzard"
+              }
+            }
+          ],
+          "unmapped": [
+            {
+              "role_hint": "sibling division",
+              "text": "Xbox Game Studios",
+              "ref_mention_id": null,
+              "reason": "unmapped_modifier"
+            },
+            {
+              "role_hint": "sibling division",
+              "text": "ZeniMax Media",
+              "ref_mention_id": null,
+              "reason": "unmapped_modifier"
+            }
+          ]
+        },
+        {
+          "id": "e9",
+          "span": "gained ownership of",
+          "canonical_id": "lc:acquire.01",
+          "kind": "predicate",
+          "scope": {
+            "polarity": "affirmed",
+            "modality": "actual",
+            "aspect": "completed",
+            "polarity_prob": 1.0,
+            "modality_prob": 1.0,
+            "aspect_prob": 1.0
+          },
+          "related_state_ids": [],
+          "bindings": [
+            {
+              "role_definition_id": "lc.roledef.acquire.01.agent_entity_acquiring_something",
+              "filler": {
+                "filler_kind": "reference",
+                "filler_id": "Microsoft"
+              }
+            },
+            {
+              "role_definition_id": "lc.roledef.acquire.01.thing_acquired",
+              "filler": {
+                "filler_kind": "reference",
+                "filler_id": "several franchises under Activision, Blizzard Entertainment, and King, including Call of Duty, Crash Bandicoot, Spyro, Warcraft, StarCraft, Diablo, Overwatch, and Candy Crush"
+              }
+            }
+          ],
+          "unmapped": [
+            {
+              "role_hint": "circumstance",
+              "text": "With it",
+              "ref_mention_id": "e3",
+              "reason": "unmapped_modifier"
+            }
+          ]
+        },
+        {
+          "id": "e10",
+          "span": "is the largest",
+          "canonical_id": "lc:have-degree.92",
+          "kind": "predicate",
+          "scope": {
+            "polarity": "affirmed",
+            "modality": "actual",
+            "aspect": "completed",
+            "polarity_prob": 1.0,
+            "modality_prob": 1.0,
+            "aspect_prob": 1.0
+          },
+          "related_state_ids": [],
+          "bindings": [],
+          "unmapped": [
+            {
+              "role_hint": "subject",
+              "text": "It",
+              "ref_mention_id": "e3",
+              "reason": "unmapped_modifier"
+            },
+            {
+              "role_hint": "category",
+              "text": "video game acquisition",
+              "ref_mention_id": null,
+              "reason": "unmapped_modifier"
+            },
+            {
+              "role_hint": "measure",
+              "text": "by transaction value",
+              "ref_mention_id": null,
+              "reason": "unmapped_modifier"
+            },
+            {
+              "role_hint": "time scope",
+              "text": "in history",
+              "ref_mention_id": null,
+              "reason": "unmapped_modifier"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "Activision_Blizzard",
+      "title": "Activision Blizzard",
+      "char_count": 201,
+      "assertion_count": 3,
+      "cost_usd": 0.000952,
+      "latency_s": 2.4503,
+      "assertions": [
+        {
+          "id": "e1",
+          "span": "is",
+          "canonical_id": "lc.state:occupation",
+          "kind": "state_relation",
+          "scope": {
+            "polarity": "affirmed",
+            "modality": "actual",
+            "aspect": "ongoing",
+            "polarity_prob": 1.0,
+            "modality_prob": 1.0,
+            "aspect_prob": 0.86
+          },
+          "related_state_ids": [],
+          "bindings": [
+            {
+              "role_definition_id": "lc.state.roledef.occupation.person",
+              "filler": {
+                "filler_kind": "reference",
+                "filler_id": "Activision Blizzard, Inc."
+              }
+            },
+            {
+              "role_definition_id": "lc.state.roledef.occupation.occupation",
+              "filler": {
+                "filler_kind": "reference",
+                "filler_id": "an American video game holding company"
+              }
+            }
+          ],
+          "unmapped": []
+        },
+        {
+          "id": "e2",
+          "span": "based in",
+          "canonical_id": "lc.state:headquarters_location",
+          "kind": "state_relation",
+          "scope": {
+            "polarity": "affirmed",
+            "modality": "actual",
+            "aspect": "ongoing",
+            "polarity_prob": 1.0,
+            "modality_prob": 1.0,
+            "aspect_prob": 0.73
+          },
+          "related_state_ids": [],
+          "bindings": [
+            {
+              "role_definition_id": "lc.state.roledef.headquarters_location.organization",
+              "filler": {
+                "filler_kind": "reference",
+                "filler_id": "Activision Blizzard, Inc."
+              }
+            },
+            {
+              "role_definition_id": "lc.state.roledef.headquarters_location.location",
+              "filler": {
+                "filler_kind": "reference",
+                "filler_id": "Santa Monica, California"
+              }
+            }
+          ],
+          "unmapped": []
+        },
+        {
+          "id": "e3",
+          "span": "includes",
+          "canonical_id": "lc.state:subsidiary",
+          "kind": "state_relation",
+          "scope": {
+            "polarity": "affirmed",
+            "modality": "actual",
+            "aspect": "ongoing",
+            "polarity_prob": 1.0,
+            "modality_prob": 1.0,
+            "aspect_prob": 0.67
+          },
+          "related_state_ids": [],
+          "bindings": [
+            {
+              "role_definition_id": "lc.state.roledef.subsidiary.parent_organization",
+              "filler": {
+                "filler_kind": "reference",
+                "filler_id": "Activision Blizzard"
+              }
+            },
+            {
+              "role_definition_id": "lc.state.roledef.subsidiary.subsidiary",
+              "filler": {
+                "filler_kind": "reference",
+                "filler_id": "two operating units: Activision and Blizzard Entertainment"
+              }
+            }
+          ],
+          "unmapped": []
+        }
+      ]
+    },
+    {
+      "slug": "Microsoft",
+      "title": "Microsoft",
+      "char_count": 505,
+      "assertion_count": 10,
+      "cost_usd": 0.00493,
+      "latency_s": 5.721,
+      "assertions": [
+        {
+          "id": "e1",
+          "span": "is",
+          "canonical_id": "lc.state:occupation",
+          "kind": "state_relation",
+          "scope": {
+            "polarity": "affirmed",
+            "modality": "actual",
+            "aspect": "ongoing",
+            "polarity_prob": 1.0,
+            "modality_prob": 1.0,
+            "aspect_prob": 0.87
+          },
+          "related_state_ids": [],
+          "bindings": [
+            {
+              "role_definition_id": "lc.state.roledef.occupation.person",
+              "filler": {
+                "filler_kind": "reference",
+                "filler_id": "Microsoft Corporation"
+              }
+            },
+            {
+              "role_definition_id": "lc.state.roledef.occupation.occupation",
+              "filler": {
+                "filler_kind": "reference",
+                "filler_id": "American multinational technology conglomerate"
+              }
+            }
+          ],
+          "unmapped": []
+        },
+        {
+          "id": "e2",
+          "span": "headquartered in",
+          "canonical_id": "lc.state:headquarters_location",
+          "kind": "state_relation",
+          "scope": {
+            "polarity": "affirmed",
+            "modality": "actual",
+            "aspect": "completed",
+            "polarity_prob": 1.0,
+            "modality_prob": 1.0,
+            "aspect_prob": 0.56
+          },
+          "related_state_ids": [],
+          "bindings": [
+            {
+              "role_definition_id": "lc.state.roledef.headquarters_location.organization",
+              "filler": {
+                "filler_kind": "reference",
+                "filler_id": "Microsoft Corporation"
+              }
+            },
+            {
+              "role_definition_id": "lc.state.roledef.headquarters_location.location",
+              "filler": {
+                "filler_kind": "reference",
+                "filler_id": "Redmond, Washington"
+              }
+            }
+          ],
+          "unmapped": []
+        },
+        {
+          "id": "e3",
+          "span": "became influential",
+          "canonical_id": "lc:become.01",
+          "kind": "predicate",
+          "scope": {
+            "polarity": "affirmed",
+            "modality": "actual",
+            "aspect": "completed",
+            "polarity_prob": 1.0,
+            "modality_prob": 1.0,
+            "aspect_prob": 1.0
+          },
+          "related_state_ids": [],
+          "bindings": [
+            {
+              "role_definition_id": "lc.roledef.become.01.entity_changing",
+              "filler": {
+                "filler_kind": "reference",
+                "filler_id": "The company"
+              }
+            }
+          ],
+          "unmapped": [
+            {
+              "role_hint": "domain",
+              "text": "the rise of personal computers",
+              "ref_mention_id": null,
+              "reason": "unmapped_modifier"
+            }
+          ]
+        },
+        {
+          "id": "e4",
+          "span": "rise",
+          "canonical_id": "lc:rise.01",
+          "kind": "predicate",
+          "scope": {
+            "polarity": "affirmed",
+            "modality": "actual",
+            "aspect": "completed",
+            "polarity_prob": 1.0,
+            "modality_prob": 1.0,
+            "aspect_prob": 0.98
+          },
+          "related_state_ids": [],
+          "bindings": [
+            {
+              "role_definition_id": "lc.roledef.rise.01.logical_subject_patient_thing_rising",
+              "filler": {
+                "filler_kind": "reference",
+                "filler_id": "personal computers"
+              }
+            }
+          ],
+          "unmapped": []
+        },
+        {
+          "id": "e5",
+          "span": "through",
+          "canonical_id": "lc:through.02",
+          "kind": "predicate",
+          "scope": {
+            "polarity": "affirmed",
+            "modality": "actual",
+            "aspect": "completed",
+            "polarity_prob": 1.0,
+            "modality_prob": 1.0,
+            "aspect_prob": 0.95
+          },
+          "related_state_ids": [],
+          "bindings": [
+            {
+              "role_definition_id": "lc.roledef.through.02.through_entity",
+              "filler": {
+                "filler_kind": "reference",
+                "filler_id": "The company"
+              }
+            }
+          ],
+          "unmapped": [
+            {
+              "role_hint": "means",
+              "text": "software like Windows",
+              "ref_mention_id": null,
+              "reason": "unmapped_modifier"
+            }
+          ]
+        },
+        {
+          "id": "e6",
+          "span": "expanded into",
+          "canonical_id": "lc:expand.01",
+          "kind": "predicate",
+          "scope": {
+            "polarity": "affirmed",
+            "modality": "actual",
+            "aspect": "completed",
+            "polarity_prob": 1.0,
+            "modality_prob": 1.0,
+            "aspect_prob": 0.97
+          },
+          "related_state_ids": [],
+          "bindings": [
+            {
+              "role_definition_id": "lc.roledef.expand.01.causer_of_growth_agent",
+              "filler": {
+                "filler_kind": "reference",
+                "filler_id": "The company"
+              }
+            },
+            {
+              "role_definition_id": "lc.roledef.expand.01.end_point",
+              "filler": {
+                "filler_kind": "reference",
+                "filler_id": "areas such as Internet services, cloud computing, artificial intelligence, and video gaming"
+              }
+            }
+          ],
+          "unmapped": [
+            {
+              "role_hint": "time",
+              "text": "since",
+              "ref_mention_id": null,
+              "reason": "unmapped_modifier"
+            }
+          ]
+        },
+        {
+          "id": "e7",
+          "span": "is",
+          "canonical_id": "lc.state:occupation",
+          "kind": "state_relation",
+          "scope": {
+            "polarity": "affirmed",
+            "modality": "actual",
+            "aspect": "ongoing",
+            "polarity_prob": 1.0,
+            "modality_prob": 1.0,
+            "aspect_prob": 0.85
+          },
+          "related_state_ids": [],
+          "bindings": [
+            {
+              "role_definition_id": "lc.state.roledef.occupation.person",
+              "filler": {
+                "filler_kind": "reference",
+                "filler_id": "Microsoft"
+              }
+            },
+            {
+              "role_definition_id": "lc.state.roledef.occupation.occupation",
+              "filler": {
+                "filler_kind": "reference",
+                "filler_id": "the largest software company by revenue"
+              }
+            }
+          ],
+          "unmapped": []
+        },
+        {
+          "id": "e8",
+          "span": "is",
+          "canonical_id": "lc.state:occupation",
+          "kind": "state_relation",
+          "scope": {
+            "polarity": "affirmed",
+            "modality": "actual",
+            "aspect": "ongoing",
+            "polarity_prob": 1.0,
+            "modality_prob": 1.0,
+            "aspect_prob": 0.86
+          },
+          "related_state_ids": [],
+          "bindings": [
+            {
+              "role_definition_id": "lc.state.roledef.occupation.person",
+              "filler": {
+                "filler_kind": "reference",
+                "filler_id": "Microsoft"
+              }
+            }
+          ],
+          "unmapped": [
+            {
+              "role_hint": "predicate nominal",
+              "text": "one of the most valuable public companies",
+              "ref_mention_id": null,
+              "reason": "unmapped_modifier"
+            }
+          ]
+        },
+        {
+          "id": "e9",
+          "span": "is",
+          "canonical_id": "lc.state:attribute",
+          "kind": "state_relation",
+          "scope": {
+            "polarity": "affirmed",
+            "modality": "actual",
+            "aspect": "ongoing",
+            "polarity_prob": 1.0,
+            "modality_prob": 1.0,
+            "aspect_prob": 0.86
+          },
+          "related_state_ids": [],
+          "bindings": [
+            {
+              "role_definition_id": "lc.state.roledef.attribute.subject",
+              "filler": {
+                "filler_kind": "reference",
+                "filler_id": "Microsoft"
+              }
+            },
+            {
+              "role_definition_id": "lc.state.roledef.attribute.object",
+              "filler": {
+                "filler_kind": "reference",
+                "filler_id": "one of the most valuable brands globally"
+              }
+            }
+          ],
+          "unmapped": []
+        },
+        {
+          "id": "e10",
+          "span": "A Big Tech company",
+          "canonical_id": "lc:have-group.91",
+          "kind": "predicate",
+          "scope": {
+            "polarity": "affirmed",
+            "modality": "actual",
+            "aspect": "ongoing",
+            "polarity_prob": 1.0,
+            "modality_prob": 1.0,
+            "aspect_prob": 0.7
+          },
+          "related_state_ids": [],
+          "bindings": [
+            {
+              "role_definition_id": "lc.roledef.have-group.91.members",
+              "filler": {
+                "filler_kind": "reference",
+                "filler_id": "Microsoft"
+              }
+            }
+          ],
+          "unmapped": []
+        }
+      ]
+    },
+    {
+      "slug": "Satya_Nadella",
+      "title": "Satya Nadella",
+      "char_count": 385,
+      "assertion_count": 8,
+      "cost_usd": 0.003907,
+      "latency_s": 4.9467,
+      "assertions": [
+        {
+          "id": "e1",
+          "span": "is",
+          "canonical_id": "lc.state:occupation",
+          "kind": "state_relation",
+          "scope": {
+            "polarity": "affirmed",
+            "modality": "actual",
+            "aspect": "ongoing",
+            "polarity_prob": 1.0,
+            "modality_prob": 1.0,
+            "aspect_prob": 0.88
+          },
+          "related_state_ids": [],
+          "bindings": [
+            {
+              "role_definition_id": "lc.state.roledef.occupation.person",
+              "filler": {
+                "filler_kind": "reference",
+                "filler_id": "Satya Narayana Nadella"
+              }
+            },
+            {
+              "role_definition_id": "lc.state.roledef.occupation.occupation",
+              "filler": {
+                "filler_kind": "reference",
+                "filler_id": "Indian-American business executive"
+              }
+            }
+          ],
+          "unmapped": []
+        },
+        {
+          "id": "e2",
+          "span": "is",
+          "canonical_id": "lc.state:occupation",
+          "kind": "state_relation",
+          "scope": {
+            "polarity": "affirmed",
+            "modality": "actual",
+            "aspect": "ongoing",
+            "polarity_prob": 1.0,
+            "modality_prob": 1.0,
+            "aspect_prob": 0.9
+          },
+          "related_state_ids": [],
+          "bindings": [
+            {
+              "role_definition_id": "lc.state.roledef.occupation.person",
+              "filler": {
+                "filler_kind": "reference",
+                "filler_id": "He"
+              }
+            },
+            {
+              "role_definition_id": "lc.state.roledef.occupation.occupation",
+              "filler": {
+                "filler_kind": "reference",
+                "filler_id": "the chairman and chief executive officer (CEO) of Microsoft"
+              }
+            }
+          ],
+          "unmapped": []
+        },
+        {
+          "id": "e3",
+          "span": "succeeding",
+          "canonical_id": "lc:succeed.02",
+          "kind": "predicate",
+          "scope": {
+            "polarity": "affirmed",
+            "modality": "actual",
+            "aspect": "completed",
+            "polarity_prob": 1.0,
+            "modality_prob": 1.0,
+            "aspect_prob": 0.99
+          },
+          "related_state_ids": [],
+          "bindings": [
+            {
+              "role_definition_id": "lc.roledef.succeed.02.successor",
+              "filler": {
+                "filler_kind": "reference",
+                "filler_id": "He"
+              }
+            },
+            {
+              "role_definition_id": "lc.roledef.succeed.02.entity_being_replaced",
+              "filler": {
+                "filler_kind": "reference",
+                "filler_id": "Steve Ballmer"
+              }
+            },
+            {
+              "role_definition_id": "lc.roledef.succeed.02.attributive_role_function",
+              "filler": {
+                "filler_kind": "reference",
+                "filler_id": "CEO"
+              }
+            }
+          ],
+          "unmapped": [
+            {
+              "role_hint": "time",
+              "text": "in 2014",
+              "ref_mention_id": null,
+              "reason": "unmapped_modifier"
+            }
+          ]
+        },
+        {
+          "id": "e4",
+          "span": "succeeding",
+          "canonical_id": "lc:succeed.02",
+          "kind": "predicate",
+          "scope": {
+            "polarity": "affirmed",
+            "modality": "actual",
+            "aspect": "completed",
+            "polarity_prob": 1.0,
+            "modality_prob": 1.0,
+            "aspect_prob": 0.99
+          },
+          "related_state_ids": [],
+          "bindings": [
+            {
+              "role_definition_id": "lc.roledef.succeed.02.successor",
+              "filler": {
+                "filler_kind": "reference",
+                "filler_id": "He"
+              }
+            },
+            {
+              "role_definition_id": "lc.roledef.succeed.02.entity_being_replaced",
+              "filler": {
+                "filler_kind": "reference",
+                "filler_id": "John W. Thompson"
+              }
+            },
+            {
+              "role_definition_id": "lc.roledef.succeed.02.attributive_role_function",
+              "filler": {
+                "filler_kind": "reference",
+                "filler_id": "chairman"
+              }
+            }
+          ],
+          "unmapped": [
+            {
+              "role_hint": "time",
+              "text": "in 2021",
+              "ref_mention_id": null,
+              "reason": "unmapped_modifier"
+            }
+          ]
+        },
+        {
+          "id": "e5",
+          "span": "becoming",
+          "canonical_id": "lc:become.01",
+          "kind": "predicate",
+          "scope": {
+            "polarity": "affirmed",
+            "modality": "actual",
+            "aspect": "completed",
+            "polarity_prob": 1.0,
+            "modality_prob": 1.0,
+            "aspect_prob": 0.96
+          },
+          "related_state_ids": [],
+          "bindings": [
+            {
+              "role_definition_id": "lc.roledef.become.01.entity_changing",
+              "filler": {
+                "filler_kind": "reference",
+                "filler_id": "he"
+              }
+            },
+            {
+              "role_definition_id": "lc.roledef.become.01.new_state",
+              "filler": {
+                "filler_kind": "reference",
+                "filler_id": "CEO"
+              }
+            }
+          ],
+          "unmapped": [
+            {
+              "role_hint": "time",
+              "text": "Before",
+              "ref_mention_id": null,
+              "reason": "unmapped_modifier"
+            }
+          ]
+        },
+        {
+          "id": "e6",
+          "span": "was",
+          "canonical_id": "lc.state:position_held",
+          "kind": "state_relation",
+          "scope": {
+            "polarity": "affirmed",
+            "modality": "actual",
+            "aspect": "completed",
+            "polarity_prob": 1.0,
+            "modality_prob": 1.0,
+            "aspect_prob": 0.98
+          },
+          "related_state_ids": [],
+          "bindings": [
+            {
+              "role_definition_id": "lc.state.roledef.position_held.person",
+              "filler": {
+                "filler_kind": "reference",
+                "filler_id": "he"
+              }
+            },
+            {
+              "role_definition_id": "lc.state.roledef.position_held.position",
+              "filler": {
+                "filler_kind": "reference",
+                "filler_id": "the executive vice president of Microsoft's cloud and enterprise group"
+              }
+            }
+          ],
+          "unmapped": [
+            {
+              "role_hint": "time",
+              "text": "Before becoming CEO",
+              "ref_mention_id": "e5",
+              "reason": "unmapped_modifier"
+            }
+          ]
+        },
+        {
+          "id": "e7",
+          "span": "responsible for building and running",
+          "canonical_id": "lc:manage.01",
+          "kind": "predicate",
+          "scope": {
+            "polarity": "affirmed",
+            "modality": "actual",
+            "aspect": "ongoing",
+            "polarity_prob": 1.0,
+            "modality_prob": 0.96,
+            "aspect_prob": 0.89
+          },
+          "related_state_ids": [],
+          "bindings": [
+            {
+              "role_definition_id": "lc.roledef.manage.01.manager",
+              "filler": {
+                "filler_kind": "reference",
+                "filler_id": "he"
+              }
+            },
+            {
+              "role_definition_id": "lc.roledef.manage.01.thing_managed",
+              "filler": {
+                "filler_kind": "reference",
+                "filler_id": "the company's computing platforms"
+              }
+            }
+          ],
+          "unmapped": []
+        },
+        {
+          "id": "e8",
+          "span": "building and running",
+          "canonical_id": "lc:build.01",
+          "kind": "predicate",
+          "scope": {
+            "polarity": "affirmed",
+            "modality": "actual",
+            "aspect": "ongoing",
+            "polarity_prob": 1.0,
+            "modality_prob": 0.93,
+            "aspect_prob": 0.93
+          },
+          "related_state_ids": [],
+          "bindings": [
+            {
+              "role_definition_id": "lc.roledef.build.01.builder",
+              "filler": {
+                "filler_kind": "reference",
+                "filler_id": "he"
+              }
+            },
+            {
+              "role_definition_id": "lc.roledef.build.01.construction",
+              "filler": {
+                "filler_kind": "reference",
+                "filler_id": "the company's computing platforms"
+              }
+            }
+          ],
+          "unmapped": []
+        }
+      ]
+    },
+    {
+      "slug": "WhatsApp",
+      "title": "WhatsApp",
+      "char_count": 789,
+      "assertion_count": 15,
+      "cost_usd": 0.018012,
+      "latency_s": 12.6743,
+      "assertions": [
+        {
+          "id": "e1",
+          "span": "accessible via",
+          "canonical_id": "lc.state:property",
+          "kind": "state_relation",
+          "scope": {
+            "polarity": "affirmed",
+            "modality": "actual",
+            "aspect": "ongoing",
+            "polarity_prob": 1.0,
+            "modality_prob": 0.95,
+            "aspect_prob": 0.77
+          },
+          "related_state_ids": [],
+          "bindings": [
+            {
+              "role_definition_id": "lc.state.roledef.property.subject",
+              "filler": {
+                "filler_kind": "reference",
+                "filler_id": "WhatsApp Messenger"
+              }
+            },
+            {
+              "role_definition_id": "lc.state.roledef.property.object",
+              "filler": {
+                "filler_kind": "reference",
+                "filler_id": "desktop and mobile app"
+              }
+            }
+          ],
+          "unmapped": []
+        },
+        {
+          "id": "e2",
+          "span": "Owned by",
+          "canonical_id": "lc.state:owned_by",
+          "kind": "state_relation",
+          "scope": {
+            "polarity": "affirmed",
+            "modality": "actual",
+            "aspect": "completed",
+            "polarity_prob": 1.0,
+            "modality_prob": 1.0,
+            "aspect_prob": 0.91
+          },
+          "related_state_ids": [],
+          "bindings": [
+            {
+              "role_definition_id": "lc.state.roledef.owned_by.owned_entity",
+              "filler": {
+                "filler_kind": "reference",
+                "filler_id": "WhatsApp"
+              }
+            },
+            {
+              "role_definition_id": "lc.state.roledef.owned_by.owner",
+              "filler": {
+                "filler_kind": "reference",
+                "filler_id": "Meta Platforms"
+              }
+            }
+          ],
+          "unmapped": []
+        },
+        {
+          "id": "e3",
+          "span": "allows",
+          "canonical_id": "lc.state:has_purpose",
+          "kind": "state_relation",
+          "scope": {
+            "polarity": "affirmed",
+            "modality": "actual",
+            "aspect": "ongoing",
+            "polarity_prob": 1.0,
+            "modality_prob": 0.92,
+            "aspect_prob": 0.95
+          },
+          "related_state_ids": [],
+          "bindings": [
+            {
+              "role_definition_id": "lc.state.roledef.has_purpose.subject",
+              "filler": {
+                "filler_kind": "reference",
+                "filler_id": "the service"
+              }
+            },
+            {
+              "role_definition_id": "lc.state.roledef.has_purpose.object",
+              "filler": {
+                "filler_kind": "relation_assertion",
+                "filler_id": "e4"
+              }
+            }
+          ],
+          "unmapped": [
+            {
+              "role_hint": "beneficiary",
+              "text": "users",
+              "ref_mention_id": null,
+              "reason": "unmapped_modifier"
+            }
+          ]
+        },
+        {
+          "id": "e4",
+          "span": "send",
+          "canonical_id": "lc:send.01",
+          "kind": "predicate",
+          "scope": {
+            "polarity": "affirmed",
+            "modality": "actual",
+            "aspect": "ongoing",
+            "polarity_prob": 1.0,
+            "modality_prob": 0.59,
+            "aspect_prob": 0.69
+          },
+          "related_state_ids": [],
+          "bindings": [
+            {
+              "role_definition_id": "lc.roledef.send.01.sender",
+              "filler": {
+                "filler_kind": "reference",
+                "filler_id": "users"
+              }
+            },
+            {
+              "role_definition_id": "lc.roledef.send.01.sent",
+              "filler": {
+                "filler_kind": "reference",
+                "filler_id": "text messages, voice messages, and video messages"
+              }
+            }
+          ],
+          "unmapped": []
+        },
+        {
+          "id": "e5",
+          "span": "make",
+          "canonical_id": "lc:phone.01",
+          "kind": "predicate",
+          "scope": {
+            "polarity": "affirmed",
+            "modality": "actual",
+            "aspect": "ongoing",
+            "polarity_prob": 1.0,
+            "modality_prob": 0.83,
+            "aspect_prob": 0.75
+          },
+          "related_state_ids": [],
+          "bindings": [
+            {
+              "role_definition_id": "lc.roledef.phone.01.agent_making_a_call",
+              "filler": {
+                "filler_kind": "reference",
+                "filler_id": "users"
+              }
+            }
+          ],
+          "unmapped": [
+            {
+              "role_hint": "call",
+              "text": "voice and video calls",
+              "ref_mention_id": null,
+              "reason": "unmapped_modifier"
+            }
+          ]
+        },
+        {
+          "id": "e6",
+          "span": "share",
+          "canonical_id": "lc:transmit.01",
+          "kind": "predicate",
+          "scope": {
+            "polarity": "affirmed",
+            "modality": "actual",
+            "aspect": "ongoing",
+            "polarity_prob": 1.0,
+            "modality_prob": 0.83,
+            "aspect_prob": 0.79
+          },
+          "related_state_ids": [],
+          "bindings": [
+            {
+              "role_definition_id": "lc.roledef.transmit.01.sender",
+              "filler": {
+                "filler_kind": "reference",
+                "filler_id": "users"
+              }
+            },
+            {
+              "role_definition_id": "lc.roledef.transmit.01.sent",
+              "filler": {
+                "filler_kind": "reference",
+                "filler_id": "images, documents, user locations, and other content"
+              }
+            }
+          ],
+          "unmapped": []
+        },
+        {
+          "id": "e7",
+          "span": "requires",
+          "canonical_id": "lc.state:needs",
+          "kind": "state_relation",
+          "scope": {
+            "polarity": "affirmed",
+            "modality": "required",
+            "aspect": "ongoing",
+            "polarity_prob": 1.0,
+            "modality_prob": 0.96,
+            "aspect_prob": 0.93
+          },
+          "related_state_ids": [],
+          "bindings": [
+            {
+              "role_definition_id": "lc.state.roledef.needs.subject",
+              "filler": {
+                "filler_kind": "reference",
+                "filler_id": "The service"
+              }
+            },
+            {
+              "role_definition_id": "lc.state.roledef.needs.object",
+              "filler": {
+                "filler_kind": "reference",
+                "filler_id": "a cellular mobile telephone number"
+              }
+            }
+          ],
+          "unmapped": [
+            {
+              "role_hint": "purpose",
+              "text": "register",
+              "ref_mention_id": "e8",
+              "reason": "unmapped_modifier"
+            }
+          ]
+        },
+        {
+          "id": "e8",
+          "span": "register",
+          "canonical_id": "lc:register.02",
+          "kind": "predicate",
+          "scope": {
+            "polarity": "affirmed",
+            "modality": "required",
+            "aspect": "prospective",
+            "polarity_prob": 0.99,
+            "modality_prob": 1.0,
+            "aspect_prob": 0.74
+          },
+          "related_state_ids": [],
+          "bindings": [
+            {
+              "role_definition_id": "lc.roledef.register.02.thing_registered",
+              "filler": {
+                "filler_kind": "reference",
+                "filler_id": "a cellular mobile telephone number"
+              }
+            }
+          ],
+          "unmapped": []
+        },
+        {
+          "id": "e9",
+          "span": "was launched",
+          "canonical_id": "lc:release.01",
+          "kind": "predicate",
+          "scope": {
+            "polarity": "affirmed",
+            "modality": "actual",
+            "aspect": "completed",
+            "polarity_prob": 1.0,
+            "modality_prob": 1.0,
+            "aspect_prob": 1.0
+          },
+          "related_state_ids": [],
+          "bindings": [
+            {
+              "role_definition_id": "lc.roledef.release.01.thing_released",
+              "filler": {
+                "filler_kind": "reference",
+                "filler_id": "WhatsApp"
+              }
+            }
+          ],
+          "unmapped": [
+            {
+              "role_hint": "time",
+              "text": "May 2009",
+              "ref_mention_id": null,
+              "reason": "unmapped_modifier"
+            }
+          ]
+        },
+        {
+          "id": "e10",
+          "span": "released",
+          "canonical_id": "lc:release.01",
+          "kind": "predicate",
+          "scope": {
+            "polarity": "affirmed",
+            "modality": "actual",
+            "aspect": "completed",
+            "polarity_prob": 1.0,
+            "modality_prob": 1.0,
+            "aspect_prob": 1.0
+          },
+          "related_state_ids": [],
+          "bindings": [
+            {
+              "role_definition_id": "lc.roledef.release.01.releaser",
+              "filler": {
+                "filler_kind": "reference",
+                "filler_id": "WhatsApp"
+              }
+            },
+            {
+              "role_definition_id": "lc.roledef.release.01.thing_released",
+              "filler": {
+                "filler_kind": "reference",
+                "filler_id": "a standalone business app called WhatsApp Business"
+              }
+            }
+          ],
+          "unmapped": [
+            {
+              "role_hint": "time",
+              "text": "January 2018",
+              "ref_mention_id": null,
+              "reason": "unmapped_modifier"
+            }
+          ]
+        },
+        {
+          "id": "e11",
+          "span": "communicate with",
+          "canonical_id": "lc:communicate.01",
+          "kind": "predicate",
+          "scope": {
+            "polarity": "affirmed",
+            "modality": "possible",
+            "aspect": "ongoing",
+            "polarity_prob": 1.0,
+            "modality_prob": 0.79,
+            "aspect_prob": 0.87
+          },
+          "related_state_ids": [],
+          "bindings": [
+            {
+              "role_definition_id": "lc.roledef.communicate.01.first_or_all_communicator_s",
+              "filler": {
+                "filler_kind": "reference",
+                "filler_id": "WhatsApp Business"
+              }
+            },
+            {
+              "role_definition_id": "lc.roledef.communicate.01.other_communicator_s_communicated_with_o",
+              "filler": {
+                "filler_kind": "reference",
+                "filler_id": "the standard WhatsApp client"
+              }
+            }
+          ],
+          "unmapped": []
+        },
+        {
+          "id": "e12",
+          "span": "had",
+          "canonical_id": "lc:have-quant.91",
+          "kind": "predicate",
+          "scope": {
+            "polarity": "affirmed",
+            "modality": "actual",
+            "aspect": "completed",
+            "polarity_prob": 1.0,
+            "modality_prob": 1.0,
+            "aspect_prob": 0.97
+          },
+          "related_state_ids": [],
+          "bindings": [
+            {
+              "role_definition_id": "lc.roledef.have-quant.91.entity_thing_being_quantified",
+              "filler": {
+                "filler_kind": "reference",
+                "filler_id": "the service"
+              }
+            },
+            {
+              "role_definition_id": "lc.roledef.have-quant.91.numerical_quantity_or_quantifier_how_muc",
+              "filler": {
+                "filler_kind": "reference",
+                "filler_id": "3 billion monthly active users"
+              }
+            }
+          ],
+          "unmapped": [
+            {
+              "role_hint": "time",
+              "text": "As of May 2025",
+              "ref_mention_id": null,
+              "reason": "unmapped_modifier"
+            }
+          ]
+        },
+        {
+          "id": "e13",
+          "span": "making",
+          "canonical_id": "lc:make.02",
+          "kind": "predicate",
+          "scope": {
+            "polarity": "affirmed",
+            "modality": "actual",
+            "aspect": "ongoing",
+            "polarity_prob": 1.0,
+            "modality_prob": 1.0,
+            "aspect_prob": 0.77
+          },
+          "related_state_ids": [],
+          "bindings": [
+            {
+              "role_definition_id": "lc.roledef.make.02.impeller_to_action",
+              "filler": {
+                "filler_kind": "reference",
+                "filler_id": "it"
+              }
+            },
+            {
+              "role_definition_id": "lc.roledef.make.02.impelled_action_predication",
+              "filler": {
+                "filler_kind": "reference",
+                "filler_id": "the most popular messenger app"
+              }
+            }
+          ],
+          "unmapped": []
+        },
+        {
+          "id": "e14",
+          "span": "is meant",
+          "canonical_id": "lc:intend.01",
+          "kind": "predicate",
+          "scope": {
+            "polarity": "affirmed",
+            "modality": "planned",
+            "aspect": "ongoing",
+            "polarity_prob": 1.0,
+            "modality_prob": 0.9,
+            "aspect_prob": 0.51
+          },
+          "related_state_ids": [],
+          "bindings": [
+            {
+              "role_definition_id": "lc.roledef.intend.01.intent_thing_planned",
+              "filler": {
+                "filler_kind": "reference",
+                "filler_id": "The name of the app"
+              }
+            },
+            {
+              "role_definition_id": "lc.roledef.intend.01.intent_thing_planned",
+              "filler": {
+                "filler_kind": "relation_assertion",
+                "filler_id": "e15"
+              }
+            }
+          ],
+          "unmapped": []
+        },
+        {
+          "id": "e15",
+          "span": "sound like",
+          "canonical_id": "lc:sound.01",
+          "kind": "predicate",
+          "scope": {
+            "polarity": "affirmed",
+            "modality": "planned",
+            "aspect": "ongoing",
+            "polarity_prob": 0.99,
+            "modality_prob": 0.83,
+            "aspect_prob": 0.51
+          },
+          "related_state_ids": [],
+          "bindings": [
+            {
+              "role_definition_id": "lc.roledef.sound.01.thing_seeming",
+              "filler": {
+                "filler_kind": "reference",
+                "filler_id": "The name of the app"
+              }
+            },
+            {
+              "role_definition_id": "lc.roledef.sound.01.attribute_of_arg1",
+              "filler": {
+                "filler_kind": "reference",
+                "filler_id": "what's up"
+              }
+            }
+          ],
+          "unmapped": []
+        }
+      ]
+    },
+    {
+      "slug": "Meta_Platforms",
+      "title": "Meta Platforms",
+      "char_count": 457,
+      "assertion_count": 6,
+      "cost_usd": 0.001862,
+      "latency_s": 3.9212,
+      "assertions": [
+        {
+          "id": "e1",
+          "span": "headquartered in",
+          "canonical_id": "lc.state:headquarters_location",
+          "kind": "state_relation",
+          "scope": {
+            "polarity": "affirmed",
+            "modality": "actual",
+            "aspect": "ongoing",
+            "polarity_prob": 1.0,
+            "modality_prob": 1.0,
+            "aspect_prob": 0.55
+          },
+          "related_state_ids": [],
+          "bindings": [
+            {
+              "role_definition_id": "lc.state.roledef.headquarters_location.organization",
+              "filler": {
+                "filler_kind": "reference",
+                "filler_id": "Meta Platforms, Inc."
+              }
+            },
+            {
+              "role_definition_id": "lc.state.roledef.headquarters_location.location",
+              "filler": {
+                "filler_kind": "reference",
+                "filler_id": "Menlo Park, California"
+              }
+            }
+          ],
+          "unmapped": []
+        },
+        {
+          "id": "e2",
+          "span": "is",
+          "canonical_id": "lc.state:member_of",
+          "kind": "state_relation",
+          "scope": {
+            "polarity": "affirmed",
+            "modality": "actual",
+            "aspect": "ongoing",
+            "polarity_prob": 1.0,
+            "modality_prob": 1.0,
+            "aspect_prob": 0.86
+          },
+          "related_state_ids": [],
+          "bindings": [
+            {
+              "role_definition_id": "lc.state.roledef.member_of.member",
+              "filler": {
+                "filler_kind": "reference",
+                "filler_id": "Meta Platforms, Inc."
+              }
+            }
+          ],
+          "unmapped": [
+            {
+              "role_hint": "predicate nominal",
+              "text": "an American multinational technology company",
+              "ref_mention_id": null,
+              "reason": "unmapped_modifier"
+            }
+          ]
+        },
+        {
+          "id": "e3",
+          "span": "is one of",
+          "canonical_id": "lc.state:member_of",
+          "kind": "state_relation",
+          "scope": {
+            "polarity": "affirmed",
+            "modality": "actual",
+            "aspect": "ongoing",
+            "polarity_prob": 1.0,
+            "modality_prob": 1.0,
+            "aspect_prob": 0.53
+          },
+          "related_state_ids": [],
+          "bindings": [
+            {
+              "role_definition_id": "lc.state.roledef.member_of.member",
+              "filler": {
+                "filler_kind": "reference",
+                "filler_id": "an American multinational technology company"
+              }
+            },
+            {
+              "role_definition_id": "lc.state.roledef.member_of.organization",
+              "filler": {
+                "filler_kind": "reference",
+                "filler_id": "the Big Tech companies"
+              }
+            }
+          ],
+          "unmapped": []
+        },
+        {
+          "id": "e4",
+          "span": "owns and operates",
+          "canonical_id": "lc.state:owned_by",
+          "kind": "state_relation",
+          "scope": {
+            "polarity": "affirmed",
+            "modality": "actual",
+            "aspect": "ongoing",
+            "polarity_prob": 1.0,
+            "modality_prob": 1.0,
+            "aspect_prob": 0.97
+          },
+          "related_state_ids": [],
+          "bindings": [
+            {
+              "role_definition_id": "lc.state.roledef.owned_by.owned_entity",
+              "filler": {
+                "filler_kind": "reference",
+                "filler_id": "several prominent social media platforms and communication services, including Facebook, Instagram, WhatsApp, Messenger, and Threads"
+              }
+            },
+            {
+              "role_definition_id": "lc.state.roledef.owned_by.owner",
+              "filler": {
+                "filler_kind": "reference",
+                "filler_id": "Meta"
+              }
+            }
+          ],
+          "unmapped": []
+        },
+        {
+          "id": "e5",
+          "span": "operates",
+          "canonical_id": "lc:manage.01",
+          "kind": "predicate",
+          "scope": {
+            "polarity": "affirmed",
+            "modality": "actual",
+            "aspect": "ongoing",
+            "polarity_prob": 1.0,
+            "modality_prob": 1.0,
+            "aspect_prob": 1.0
+          },
+          "related_state_ids": [],
+          "bindings": [
+            {
+              "role_definition_id": "lc.roledef.manage.01.manager",
+              "filler": {
+                "filler_kind": "reference",
+                "filler_id": "The company"
+              }
+            },
+            {
+              "role_definition_id": "lc.roledef.manage.01.thing_managed",
+              "filler": {
+                "filler_kind": "reference",
+                "filler_id": "an advertising network for its own sites and third parties"
+              }
+            }
+          ],
+          "unmapped": []
+        },
+        {
+          "id": "e6",
+          "span": "accounted for",
+          "canonical_id": "lc:equivalent.01",
+          "kind": "predicate",
+          "scope": {
+            "polarity": "affirmed",
+            "modality": "actual",
+            "aspect": "completed",
+            "polarity_prob": 1.0,
+            "modality_prob": 1.0,
+            "aspect_prob": 1.0
+          },
+          "related_state_ids": [],
+          "bindings": [
+            {
+              "role_definition_id": "lc.roledef.equivalent.01.focus_one_side_of_equation_or_equal_thin",
+              "filler": {
+                "filler_kind": "reference",
+                "filler_id": "advertising"
+              }
+            },
+            {
+              "role_definition_id": "lc.roledef.equivalent.01.other_side_of_equation_when_separate_men",
+              "filler": {
+                "filler_kind": "reference",
+                "filler_id": "97.8% of its total revenue"
+              }
+            }
+          ],
+          "unmapped": [
+            {
+              "role_hint": "time",
+              "text": "as of 2023",
+              "ref_mention_id": null,
+              "reason": "unmapped_modifier"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "comparisons": [
+    {
+      "doc_a": "WhatsApp",
+      "doc_b": "Meta_Platforms",
+      "matches": [
+        {
+          "assertion_a_id": "e2",
+          "assertion_b_id": "e4",
+          "canonical_a": "lc.state:owned_by",
+          "canonical_b": "lc.state:owned_by",
+          "relation": "match",
+          "vocabulary_match_via": "exact_id:lc.state:owned_by",
+          "shared_frame": null,
+          "aligned_roles": [
+            {
+              "shared_role": "owned_entity",
+              "filler_a": "WhatsApp",
+              "filler_b": "several prominent social media platforms and communication services, including Facebook, Instagram, WhatsApp, Messenger, and Threads",
+              "filler_match": true
+            },
+            {
+              "shared_role": "owner",
+              "filler_a": "Meta Platforms",
+              "filler_b": "Meta",
+              "filler_match": true
+            }
+          ],
+          "participant_overlap": 1.0,
+          "reason": "exact_id:lc.state:owned_by"
+        }
+      ],
+      "polarity_contradictions": [],
+      "modality_divergences": []
+    },
+    {
+      "doc_a": "Acquisition_of_Activision_Blizzard_by_Microsoft",
+      "doc_b": "Microsoft",
+      "matches": [],
+      "polarity_contradictions": [],
+      "modality_divergences": []
+    },
+    {
+      "doc_a": "Acquisition_of_Activision_Blizzard_by_Microsoft",
+      "doc_b": "Activision_Blizzard",
+      "matches": [],
+      "polarity_contradictions": [],
+      "modality_divergences": []
+    },
+    {
+      "doc_a": "Satya_Nadella",
+      "doc_b": "Microsoft",
+      "matches": [],
+      "polarity_contradictions": [],
+      "modality_divergences": []
+    }
+  ]
+}
