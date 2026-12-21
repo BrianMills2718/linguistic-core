@@ -111,7 +111,8 @@ class LinguisticCoreV2:
         self._state_by_key: dict[str, StateRelationV1] = {}
         for sr in state_relations:
             self._state_by_key[sr.relation_id] = sr
-            self._state_by_key[sr.wikidata_property_id] = sr
+            if sr.wikidata_property_id:
+                self._state_by_key[sr.wikidata_property_id] = sr
 
         self._by_id: dict[str, PredicateRecordV2] = {}
         self._by_lemma: dict[str, list[PredicateRecordV2]] = {}
@@ -221,7 +222,7 @@ class LinguisticCoreV2:
             sr
             for sr in self.state_relations
             if q
-            in f"{sr.relation_id} {sr.wikidata_property_id} {sr.label} {sr.description} {' '.join(sr.aliases)}".lower()
+            in f"{sr.relation_id} {sr.wikidata_property_id or ''} {sr.sumo_relation or ''} {sr.label} {sr.description} {' '.join(sr.aliases)}".lower()
         )
 
     def get_predicate(self, predicate_id: str) -> PredicateRecordV2 | None:

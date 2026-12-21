@@ -280,3 +280,39 @@ def test_installed_040_pack_enforces_adr0040_sumo_module_allowlist() -> None:
             if term is not None and term not in approved_terms:
                 disallowed_state_terms.append((sr.relation_id, field_name, term))
     assert disallowed_state_terms == []
+
+
+def test_installed_050_pack_loads_verifies_hashes_coverage_and_adr0040() -> None:
+    repo_root = Path(__file__).resolve().parents[2]
+    approved_terms = load_approved_sumo_terms(
+        repo_root / "data" / "sumo_plus.db",
+        repo_root / "docs" / "runs" / "artifacts" / "plan0147_sumo_module_publication_v2.json",
+    )
+    lc = LinguisticCoreV2.load(
+        repo_root / "ontology_packs" / "linguistic_core" / "0.5.0", verify_hashes=True
+    )
+    assert lc.version == "0.5.0"
+    assert len(lc.predicates) == 9435
+    assert len(lc.hierarchy_edges) == 1595
+    assert len(lc.state_relations) == 138
+    assert lc.get_state_relation("P108") is not None
+    assert lc.get_state_relation("lc.state:spouse") is not None
+
+    # 100% of predicates carry at least one SUMO link (native and/or jev_sumo_classified)
+    sumo_covered = sum(1 for p in lc.predicates if p.sumo_links())
+    assert sumo_covered == 9435
+
+    # Verified FrameNet links with non-empty role_map jumped from 1,662 -> 3,856
+    fn_with_rm = sum(
+        1 for p in lc.predicates for l in p.verified_framenet_links() if l.role_map
+    )
+    assert fn_with_rm >= 3800
+
+    # Every SUMO term in 0.5.0 is positively verified against the 46 ADR-0040 approved modules
+    disallowed = [
+        (p.propbank_id, l.target_id)
+        for p in lc.predicates
+        for l in p.sumo_links()
+        if l.target_id not in approved_terms
+    ]
+    assert disallowed == []

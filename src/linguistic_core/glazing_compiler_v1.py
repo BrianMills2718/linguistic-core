@@ -37,6 +37,7 @@ LinkProvenance = Literal[
     "linguist_native",
     "two_model_verified",
     "three_model_majority",
+    "jev_sumo_classified",
     "rejected_by_two_models",
     "rejected_by_majority",
     "two_model_disagreed",
@@ -172,6 +173,15 @@ def load_approved_sumo_terms(
                 module_name = str(source or "").removeprefix("sumo:")
                 if module_name in approved_modules:
                     approved_terms.add(str(term_id))
+        # Also include classes declared in approved-module subclass axioms (e.g., Merge.kif
+        # classes like Stating/Killing whose types.source was overwritten by a later module).
+        for child, parent, source in cur.execute(
+            "SELECT child, parent, source FROM type_hierarchy"
+        ).fetchall():
+            module_name = str(source or "").removeprefix("sumo:")
+            if module_name in approved_modules:
+                approved_terms.add(str(child))
+                approved_terms.add(str(parent))
     finally:
         conn.close()
     return approved_terms

@@ -26,7 +26,7 @@ class _Strict(BaseModel):
 
 class StateRelationV1(_Strict):
     relation_id: str = Field(pattern=r"^lc\.state:[a-z0-9_]+$")
-    wikidata_property_id: str = Field(pattern=r"^P[0-9]+$")
+    wikidata_property_id: str | None = Field(default=None, pattern=r"^P[0-9]+$")
     label: str = Field(min_length=1)
     description: str = Field(min_length=1)
     subject_role: str = Field(min_length=1)
@@ -37,7 +37,8 @@ class StateRelationV1(_Strict):
     inverse_relation_id: str | None = None
     aliases: tuple[str, ...] = ()
     example: str = ""
-    license: Literal["CC0-1.0"] = "CC0-1.0"
+    source: str = "wikidata_cc0"
+    license: Literal["CC0-1.0", "IEEE-SUMO", "GPL-3.0-or-later"] = "CC0-1.0"
 
 
 CANONICAL_STATE_RELATIONS: tuple[StateRelationV1, ...] = (

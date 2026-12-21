@@ -44,9 +44,10 @@ The [construction roadmap](docs/design/SEMANTIC_PREDICATE_VOCABULARY.md#critical
 builds the semantic contract, preserves donor meaning, integrates explicit
 mappings, and compiles versioned releases. Earlier v1 packs (`0.1.0`–`0.3.3`)
 remain pinned for existing consumers (`onto-canon6`) and M1/M3/M4 construction
-probes; `linguistic_core@0.4.0` introduces the `linguistic-core-v2` pack layout
-with predicate-local roles, multi-model-verified FrameNet links, FrameNet
-hierarchy edges, ADR-0040-filtered SUMO links, and CC0 Wikidata state relations.
+probes; `linguistic_core@0.5.0` is the current `linguistic-core-v2` release
+(`0.4.0` remains alongside it for backward compatibility), adding 100% Jev
+multi-label SUMO `Merge.kif` coverage, Jev-aligned FrameNet gap role maps,
+and `138` persistent state relations (`35` CC0 Wikidata + `103` factual `Merge.kif`).
 Downstream benchmark wins are not a prerequisite for building the foundation.
 The roadmap declares and justifies its machine-checkable `durable_solo`
 [planning path](docs/planning/PLANNING_PATH.json).
@@ -103,38 +104,49 @@ This work derives from and is grateful to:
 
 ## Status
 
-`linguistic_core@0.4.0` is the current v2 release (`linguistic-core-v2` schema),
+`linguistic_core@0.5.0` is the current v2 release (`linguistic-core-v2` schema),
 compiled from **PropBank 3.4**, **FrameNet 1.7**, **VerbNet 3.4**, **WordNet 3.1**
-(via `glazing`), and **ADR-0040-approved SUMO** `WordNetMappings`:
+(via `glazing`), **CC0 Wikidata**, and **ADR-0040-approved SUMO** (`Merge.kif` + `WordNetMappings`):
 - **9,435 PropBank rolesets** (`7,682` with verb aliases, `1,753` non-verbal) and **24,353 predicate-local role definitions**
-- **6,024 multi-model-verified FrameNet links** across `5,316` unique predicates (`3,768` audited native + `2,256` filled gaps; `1,349` noisy native links explicitly rejected; `1,662` verified links currently carry role maps)
-- **6,613 VerbNet 3.4 links** (`4,809` unique predicates) and **3,087 ADR-0040-approved SUMO links** (`1,943` unique predicates)
+- **6,024 multi-model-verified FrameNet links** across `5,316` unique predicates (`3,768` audited native + `2,256` filled gaps; `1,349` noisy native links explicitly rejected; **`3,856 / 6,024` (`64.0%`) carry role maps**, including `+2,194` Jev-aligned gap role maps)
+- **6,613 VerbNet 3.4 links** (`4,809` unique predicates)
+- **100% SUMO coverage (`9,435 / 9,435` predicates):** `3,087` `linguist_native` WordNet-bridged links (`1,943` predicates) + `17,967` `jev_sumo_classified` multi-label `Merge.kif` links (kept visibly distinct by provenance; 100% ADR-0040 verified)
 - **1,595 FrameNet specificity-hierarchy edges** (`781` `Inherits from`, `556` `Uses`, `131` `Subframe of`, `127` `Perspective on`) with role-to-role transforms
-- **35 CC0 Wikidata + ADR-0040-approved SUMO persistent state relations** (`state_relations.jsonl`: employer, headquarters, citizenship, ownership, parent/subsidiary, part-whole, leadership, biographical/org dates)
+- **138 persistent state relations** (`state_relations.jsonl`: `35` CC0 Wikidata + `103` Jev-filtered factual `Merge.kif` SUMO relations covering kinship, mental attitudes, containment, physical measurements, and organizational states)
 
-### Quickstart (`LinguisticCoreV2`)
+### Quickstart (`LinguisticCoreV2` & `JevSumoRouter`)
 
 ```python
 from pathlib import Path
 from linguistic_core.v2_query import LinguisticCoreV2
+from linguistic_core.jev_sumo_router import JevSumoRouter
 
-lc = LinguisticCoreV2.load(Path("ontology_packs/linguistic_core/0.4.0"))
+lc = LinguisticCoreV2.load(Path("ontology_packs/linguistic_core/0.5.0"))
 lc.find_by_frame("Getting", include_subframes=True)   # 68 predicates (acquire.01, buy.01, ...)
 lc.find_by_alias("acquisition", pos="n")              # [acquire.01]
 lc.roll_up("lc:buy.01", max_depth=2)                  # Commerce_buy -> Getting -> Transfer + role maps
 lc.get_state_relation("P108")                         # lc.state:employer (SUMO: employs)
+lc.get_state_relation("lc.state:spouse")              # SUMO Merge.kif factual state
+
+# Self-contained Jev-only SUMO Merge.kif router (bundles polarity/modality/aspect in Call 1)
+router = JevSumoRouter.from_pack(lc, Path("data/sumo_plus.db"))
+res = router.route(
+    "After Q3 budget cuts, Acme gave Jane the ax on Friday.",
+    target="gave Jane the ax",
+)  # -> fire.02 | scope=(affirmed, actual, completed)
 ```
 
 ### Jev-Only SUMO `Merge.kif` Top-Down Router (`jev_sumo_router.py`)
 
-`src/linguistic_core/jev_sumo_router.py` routes unseen sentences (including idioms,
-nominalizations, and persistent states) from SUMO `Entity` (`Process` / `Relation`
-/ `Attribute`) down unmodified SUMO `Merge.kif` subclasses using OpenRouter's
-Jev decision endpoint (`POST /api/v1/decisions`, `~typesafe/jev-latest`), with
-zero keyword lookup and zero embeddings:
-- Full `9,435`-predicate multi-label `Merge.kif` index built via `scripts/build_jev_sumo_index.py` (`8,151` `Process`, `1,284` `Attribute`, `231` SUMO classes, `0` errors, `$0.59` total).
-- Full-scale benchmark (`evaluation/jev_sumo_full_v1/REPORT.md`): **`0.851 F1`** (`0.909` precision, `2` FPs) on the clean 62-pair canonicalization subset (`0.784 F1` on all 66 pairs) using **pure Jev top-1** predicate selection (`0.76s` avg latency, `$0.00019`–`$0.00041`/sentence), plus **`6/6` (`100%`)** on persistent state relations.
+`src/linguistic_core/jev_sumo_router.py` routes unseen sentences—or explicit
+`(target, context)` spans for contextualized idioms and nested multi-event
+reification—from SUMO `Entity` (`Process` / `Relation` / `Attribute`) down
+unmodified SUMO `Merge.kif` subclasses using OpenRouter's Jev decision endpoint
+(`POST /api/v1/decisions`, `~typesafe/jev-latest`), with zero keyword lookup
+and zero embeddings:
+- Bundles `top_kind` + `polarity` + `modality` + `aspect` in parallel in Call 1 (`6/6` on flagship scope contrasts; `7/7` on contextualized idioms and nested reification pairs in `evaluation/pack_050_verification/REPORT.md`).
+- Full-scale 66-pair benchmark (`evaluation/jev_sumo_full_v1/REPORT.md`): **`0.851 F1`** (`0.909` precision, `2` FPs) on the clean 62-pair subset (`0.784 F1` full 66) using pure Jev top-1 predicate selection (`0.76s` avg latency, `$0.00019`–`$0.00041`/sentence).
 
-Earlier v1 packs (`0.1.0`–`0.3.3`) remain under `ontology_packs/linguistic_core/`
+Earlier packs (`0.1.0`–`0.4.0`) remain under `ontology_packs/linguistic_core/`
 for backward compatibility with pinned consumers. See each pack's `manifest.yaml`
 for exact provenance and SHA-256 hashes.

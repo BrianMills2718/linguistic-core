@@ -1,0 +1,28 @@
+pack:
+  id: linguistic_core
+  version: 0.5.0
+  schema_version: linguistic-core-v2
+  description: v2 predicate/role/hierarchy/state pack compiled from PropBank 3.4,
+    FrameNet 1.7, VerbNet 3.4, WordNet 3.1, CC0 Wikidata, and ADR-0040-approved SUMO
+    Merge.kif, with 100% Jev multi-label SUMO routing coverage, Jev FrameNet gap role
+    maps, and 138 persistent state relations.
+counts:
+  predicates: 9435
+  roles: 24353
+  hierarchy_edges: 1595
+  external_links: 35068
+  state_relations: 138
+build:
+  compiler_version: glazing-compiler-v1+jev-0.5.0
+  artifact_sha256:
+    predicates.jsonl: 2023de37a0e7bd390ceb8df34b6bc1ea0ef47f73ddaf3bafcb42b515f5d90e19
+    roles.jsonl: 1d893868c5f083d8b9f6b56da8a88bf351f08112ccb08691d3bddfdf0e190655
+    hierarchy_edges.jsonl: e812e973fac2889325294e9c8cf3b0164b4212917db2ed73b2f5f6e5b5e083d6
+    external_links.jsonl: bc45c98da0e9b113d9fa28c80ca944011aa88416d4beae3516252c209851af00
+    state_relations.jsonl: 6934655656e3e4c047097c10f2851171910506d16a49d0d0c6f647d408af7460
+content:
+  predicates: predicates.jsonl
+  roles: roles.jsonl
+  hierarchy_edges: hierarchy_edges.jsonl
+  external_links: external_links.jsonl
+  state_relations: state_relations.jsonl

@@ -221,3 +221,41 @@ def test_dense_leaf_tournament_avoids_alphabetical_truncation(tmp_path: Path) ->
     router = JevSumoRouter(lc=lc, hierarchy=hier, mappings=mappings, client=OpenRouterJevClient(decide_fn=_fake_decide))
     res = router.route("Target action 9", max_final_candidates=4)
     assert res.selected_id == "act09.01"
+
+
+def test_route_bundles_scope_and_supports_target_in_context(tmp_path: Path) -> None:
+    repo_root = Path(__file__).resolve().parents[2]
+    hier = SumoMergeHierarchy.load(repo_root / "data" / "sumo_plus.db")
+    lc = _sample_lc(tmp_path)
+    mappings = (
+        PredicateSumoMappingV1(propbank_id="fire.02", predicate_id="lc:fire.02", sumo_classes=("Firing",)),
+        PredicateSumoMappingV1(propbank_id="buy.01", predicate_id="lc:buy.01", sumo_classes=("Buying",)),
+    )
+    seen_states: list[str] = []
+
+    def _fake_decide(state: str, _instructions: str, criteria: dict[str, str]) -> JevChoiceResultV1:
+        seen_states.append(state)
+        if "Process" in criteria and "Relation" in criteria:
+            return JevChoiceResultV1(choice="Process", probabilities={"Process": 0.99, "Relation": 0.01}, confidence=0.99)
+        if "affirmed" in criteria and "negated" in criteria:
+            return JevChoiceResultV1(choice="negated", probabilities={"negated": 0.96, "affirmed": 0.04}, confidence=0.96)
+        if "agreed" in criteria and "actual" in criteria:
+            return JevChoiceResultV1(choice="agreed", probabilities={"agreed": 0.91, "actual": 0.09}, confidence=0.91)
+        if "prospective" in criteria and "completed" in criteria:
+            return JevChoiceResultV1(choice="prospective", probabilities={"prospective": 0.93, "completed": 0.07}, confidence=0.93)
+        if "fire.02" in criteria:
+            return JevChoiceResultV1(choice="fire.02", probabilities={"fire.02": 0.98}, confidence=0.98)
+        first = next(iter(criteria))
+        return JevChoiceResultV1(choice=first, probabilities={first: 1.0}, confidence=1.0)
+
+    router = JevSumoRouter(lc=lc, hierarchy=hier, mappings=mappings, client=OpenRouterJevClient(decide_fn=_fake_decide))
+    res = router.route(
+        "After Q3 budget cuts, Acme did not agree to give Jane the ax.",
+        target="give Jane the ax",
+    )
+    assert res.target == "give Jane the ax"
+    assert res.selected_id == "fire.02"
+    assert res.scope.polarity == "negated"
+    assert res.scope.modality == "agreed"
+    assert res.scope.aspect == "prospective"
+    assert any("Target mention to classify: give Jane the ax" in s for s in seen_states)

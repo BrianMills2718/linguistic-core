@@ -1,5 +1,41 @@
 # Design log
 
+## 2026-12-21 — `linguistic_core@0.5.0` shipped with bundled Jev scope, `(target, context)` routing, `138` state relations, and `+2,194` FrameNet role maps
+
+Three parallel upgrades landed and were packaged into `linguistic_core@0.5.0`
+(retaining `0.4.0` untouched for backward compatibility):
+
+- **Router upgrade (`jev_sumo_router.py`):** added `OpenRouterJevClient.choose_many()`
+  so Call 1 evaluates `top_kind`, `polarity`, `modality`, and `aspect` in parallel
+  in one single GPU pass; added explicit `(target, context)` span routing so Jev
+  disambiguates idioms from real surrounding context and routes multi-event
+  reification pairs (`"called off"` -> `abort.01`, `"the merger"` -> `merge.01`;
+  `"announced"` -> `announce.01`, `"the acquisition"` -> `acquire.01`); added
+  `JevSumoRouter.from_pack()` to load self-contained directly from `0.5.0`.
+- **Expanded persistent state relations (`35` -> `138`):** Jev classified all
+  `204` remaining `Merge.kif` binary relations (`$0.0027`, `0` errors), dropping
+  `74` formal logic/math plumbing relations and `25` event case roles, and adding
+  `103` factual `Merge.kif` state relations (`spouse`, `inhabits`, `contains`,
+  `connected`, `material`, `weight`, `believes`, `knows`, etc.) alongside the
+  `35` CC0 Wikidata state relations.
+- **FrameNet gap-fill role alignment (`1,662` -> `3,856` verified links with `role_map`):**
+  Jev `choose_many()` aligned all `2,218` gap-filled links whose FrameNet elements
+  were present in `0.4.0` in `6.92s` (`$0.0596`, `0` errors), producing `2,194`
+  non-empty role maps (`4,776` role-to-role alignments; 15/15 random spot-check
+  clean).
+- **100% SUMO `Merge.kif` pack coverage (`9,435 / 9,435`):** fixed `load_approved_sumo_terms()`
+  to also recognize classes declared in `type_hierarchy` for approved modules
+  (fixing `Stating`, `Killing`, and `ReligiousProcess` whose `types.source` in
+  `sumo_plus.db` had been overwritten by later modules), and packaged all
+  `+17,967` `jev_sumo_classified` links alongside the `3,087` `linguist_native`
+  links in `0.5.0` (100% ADR-0040 verified by blocking test).
+- **Live `0.5.0` verification (`evaluation/pack_050_verification/REPORT.md`):**
+  `2.03s` wall time (`$0.010`), `6/6` bundled Call-1 scope, `7/7` contextualized
+  idioms and nested reification pairs (`"gave Jane the ax"` -> `fire.02` in layoff
+  context vs `give.01` in firewood context), `5/8` direct `Relation` hits across
+  `138` state relations (with the 3 verb-expressed ones routing cleanly to
+  `wear.01`, `believe.01`, `heavy.01`).
+
 ## 2026-12-21 — Earlier SUMO top-down routing rejection overturned by live Jev `Merge.kif` evaluation
 
 The 2026-12-20 entry below rejected top-down SUMO `Process` routing based on
