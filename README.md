@@ -51,8 +51,6 @@ probes; `linguistic_core@0.5.0` is the current `linguistic-core-v2` release
 multi-label SUMO `Merge.kif` coverage, Jev-aligned FrameNet gap role maps,
 and `138` persistent state relations (`35` CC0 Wikidata + `103` factual `Merge.kif`).
 Downstream benchmark wins are not a prerequisite for building the foundation.
-The roadmap declares and justifies its machine-checkable `durable_solo`
-[planning path](docs/planning/PLANNING_PATH.json).
 
 ## What's here
 
