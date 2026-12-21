@@ -241,12 +241,16 @@ def test_cross_graph_rejects_bare_pronoun_and_local_event_id_collisions(lc_050: 
 
     # 3) When the two referenced child assertions DO semantically match AND share participants,
     #    nested event filler alignment succeeds; when they have disjoint participants, it rejects!
-    child_c = _mk_assertion(
-        "e2", "acquired", "lc:acquire.01", bindings=(("lc.roledef.acquire.01.agent", "Acme"), ("lc.roledef.acquire.01.thing_acquired", "Beta"))
-    )
-    child_d = _mk_assertion(
-        "e2", "bought", "lc:buy.01", bindings=(("lc.roledef.buy.01.buyer", "Acme"), ("lc.roledef.buy.01.thing_bought", "Beta"))
-    )
+    acq_pred = lc_050.get_predicate("acquire.01")
+    buy_pred = lc_050.get_predicate("buy.01")
+    assert acq_pred is not None and buy_pred is not None
+    acq_r0 = next(r.role_definition_id for r in acq_pred.roles if r.arg_position == "ARG0")
+    acq_r1 = next(r.role_definition_id for r in acq_pred.roles if r.arg_position == "ARG1")
+    buy_r0 = next(r.role_definition_id for r in buy_pred.roles if r.arg_position == "ARG0")
+    buy_r1 = next(r.role_definition_id for r in buy_pred.roles if r.arg_position == "ARG1")
+
+    child_c = _mk_assertion("e2", "acquired", "lc:acquire.01", bindings=((acq_r0, "Acme"), (acq_r1, "Beta")))
+    child_d = _mk_assertion("e2", "bought", "lc:buy.01", bindings=((buy_r0, "Acme"), (buy_r1, "Beta")))
     gc = ExtractedGraphV1(text="Alice said Acme acquired Beta.", assertions=(parent_a, child_c))
     gd = ExtractedGraphV1(text="Bob proposed Acme bought Beta.", assertions=(parent_b, child_d))
     res2 = compare_graphs(lc_050, gc, gd, require_participant_overlap=True, min_participant_overlap=0.25)
@@ -254,9 +258,53 @@ def test_cross_graph_rejects_bare_pronoun_and_local_event_id_collisions(lc_050: 
     parent_match = next(m for m in res2.matches if m.assertion_a_id == "e1" and m.assertion_b_id == "e1")
     assert any(r.shared_role == "message" and r.filler_match for r in parent_match.aligned_roles)
 
-    child_disjoint = _mk_assertion(
-        "e2", "bought", "lc:buy.01", bindings=(("lc.roledef.buy.01.buyer", "OtherCorp"), ("lc.roledef.buy.01.thing_bought", "Gamma"))
-    )
+    child_disjoint = _mk_assertion("e2", "bought", "lc:buy.01", bindings=((buy_r0, "OtherCorp"), (buy_r1, "Gamma")))
     ge = ExtractedGraphV1(text="Bob proposed OtherCorp bought Gamma.", assertions=(parent_b, child_disjoint))
     res3 = compare_graphs(lc_050, gc, ge, require_participant_overlap=True, min_participant_overlap=0.25)
     assert len(res3.matches) == 0
+
+
+def test_depth0_multi_fe_broader_fanout_and_state_role_direction(lc_050: LinguisticCoreV2) -> None:
+    # 1) Multi-FE local role mapping at depth 0 must NOT drop secondary FEs (drain.01 vs ablate.01 on Removing:source)
+    drain_pred = lc_050.get_predicate("drain.01")
+    ablate_pred = lc_050.get_predicate("ablate.01")
+    assert drain_pred is not None and ablate_pred is not None
+    drain_src = next(r.role_definition_id for r in drain_pred.roles if r.local_name == "container")
+    ablate_src = next(r.role_definition_id for r in ablate_pred.roles if "ablation" in r.local_name)
+    a_drain = _mk_assertion("e1", "drained", "lc:drain.01", bindings=((drain_src, "tank"),))
+    b_ablate = _mk_assertion("e1", "ablated", "lc:ablate.01", bindings=((ablate_src, "tank"),))
+    cmp_fe = compare_assertions(lc_050, a_drain, b_ablate)
+    assert cmp_fe.shared_frame == "Removing"
+    assert any(r.shared_role == "source" and r.filler_match for r in cmp_fe.aligned_roles)
+
+    # 2) Depth 0 must honor include_broader_links=False (abate.01 broaderThan vs add.02)
+    abate = _mk_assertion("e1", "abated", "lc:abate.01")
+    add = _mk_assertion("e1", "added", "lc:add.02")
+    assert compare_assertions(lc_050, abate, add).relation == "distinct"
+    assert compare_assertions(lc_050, abate, add, include_broader_links=True).relation == "match"
+
+    # 3) Depth 0 must honor max_direct_fanout (act.02 vs act.05 only share ultra-generic Intentionally_act, fanout 1406)
+    act2 = _mk_assertion("e1", "acted", "lc:act.02")
+    act5 = _mk_assertion("e1", "acted", "lc:act.05")
+    assert compare_assertions(lc_050, act2, act5).relation == "distinct"
+    assert compare_assertions(lc_050, act2, act5, max_direct_fanout=None).relation == "match"
+
+    # 4) Cross-linked state match must preserve role direction (swapped employer/employee -> 0.0 overlap)
+    st_swapped = _mk_assertion(
+        "e1",
+        "works for",
+        "lc.state:employer",
+        kind="state_relation",
+        bindings=(("lc.state.roledef.employer.employee", "Acme"), ("lc.state.roledef.employer.employer", "Alice")),
+    )
+    verb_emp = _mk_assertion(
+        "e1",
+        "employs",
+        "lc:employ.01",
+        related_states=("lc.state:employer",),
+        bindings=(("lc.roledef.employ.01.employer", "Acme"), ("lc.roledef.employ.01.employee", "Alice")),
+    )
+    cmp_swap = compare_assertions(lc_050, st_swapped, verb_emp)
+    assert cmp_swap.vocabulary_match_via == "cross_linked_state:lc.state:employer"
+    assert len(cmp_swap.aligned_roles) == 2
+    assert cmp_swap.participant_overlap == 0.0

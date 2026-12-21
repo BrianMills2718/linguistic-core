@@ -174,6 +174,18 @@ class OpenRouterJevClient:
             except ImportError:
                 self._http_client = None
 
+    def close(self) -> None:
+        """Close the underlying pooled HTTP client, if initialized."""
+        if self._http_client is not None:
+            self._http_client.close()
+            self._http_client = None
+
+    def __enter__(self) -> "OpenRouterJevClient":
+        return self
+
+    def __exit__(self, *_exc: object) -> None:
+        self.close()
+
     def choose_many(
         self,
         *,
@@ -514,7 +526,7 @@ def map_predicate_to_sumo(
 
 
 class JevSumoRouter:
-    """Top-down Jev decision router over SUMO Merge.kif + multi-label 0.4.0 predicates."""
+    """Top-down Jev decision router over SUMO Merge.kif + multi-label 0.5.0 predicates."""
 
     def __init__(
         self,

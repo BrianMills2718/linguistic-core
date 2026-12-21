@@ -64,12 +64,12 @@ lc = LinguisticCoreV2.load_default()           # loads bundled 0.5.0 pack + veri
 | `get_predicate(id)` | Accepts `"lc:acquire.01"` or `"acquire.01"`. Returns `PredicateRecordV2 \| None`. |
 | `find_by_lemma(lemma)` | All rolesets for a lemma (e.g., `"fire"` -> `fire.01`..`fire.05`). |
 | `find_by_alias(alias, *, pos=None)` | Lookup by lexical/nominal alias (e.g., `find_by_alias("acquisition", pos="n")` -> `[acquire.01]`). |
-| `find_by_frame(frame, *, include_subframes=False, include_perspectives=False, include_unverified=False)` | Reverse lookup by FrameNet frame. Rejected links (`1,349`) are never returned even if `include_unverified=True`. |
+| `find_by_frame(frame, *, include_subframes=False, include_perspectives=False, include_unverified=False, max_depth=4)` | Reverse lookup by FrameNet frame. Rejected links (`1,349`) are never returned even if `include_unverified=True`. |
 | `find_by_sumo(sumo_class)` | Reverse lookup by SUMO `Merge.kif` class (e.g., `"Firing"`, `"Buying"`). |
 | `get_state_relation(key)` | Lookup by canonical ID (`"lc.state:employer"`) or Wikidata ID (`"P108"`). |
 | `find_state_relations_for_predicate(predicate_id)` | Returns persistent state relations cross-linked to a PropBank predicate (e.g., `"lc:wear.01"` -> `(lc.state:wears,)`). |
 | `frame_predicate_count(frame, *, include_subframes=True, include_perspectives=False, max_depth=4)` | Counts distinct verified predicates reachable under `frame` (used by `max_target_fanout`). |
-| `roll_up(predicate_id, *, max_depth=2, include_perspectives=False, include_broader_links=False, max_target_fanout=None)` | Walks FrameNet `Inherits from` edges upward, composing `role_map` + `role_transforms` and returning `tuple[RollUpStepV2, ...]` with `mapped_roles`, `dropped_roles`, and `lossy`. Pass `max_target_fanout=100` for paraphrase matching to block broad parent frames (`Intentionally_affect`: `725`, `Intentionally_act`: `1,406`, `Transitive_action`: `1,718`). |
+| `roll_up(predicate_id, *, max_depth=3, include_unverified=False, include_perspectives=False, include_broader_links=False, max_target_fanout=None)` | Walks FrameNet `Inherits from` edges upward, composing `role_map` + `role_transforms` and returning `tuple[RollUpStepV2, ...]` with `mapped_roles`, `dropped_roles`, and `lossy`. Pass `max_target_fanout=100` for paraphrase matching to block broad parent frames (`Intentionally_affect`: `725`, `Intentionally_act`: `1,406`, `Transitive_action`: `1,718`). |
 
 ---
 
@@ -143,7 +143,7 @@ assert proj.scope_dropped is True  # callers needing truth/scope status read gra
 ```
 
 - Pass a custom `decomposer=my_fn` (`Callable[[str], DecompositionResultV1]`) for offline tests or alternative Stage 1 parsers.
-- Helper functions `split_sentences(text)` and `select_local_context(text, target_span, prev_sentences=1, next_sentences=0)` are also exported from `linguistic_core`.
+- Helper functions `split_sentences(text)` and `select_local_context(text, target_span, *, prev_sentences=1, next_sentences=0, hint_texts=())` are also exported from `linguistic_core`.
 
 ---
 
@@ -162,7 +162,9 @@ cmp = compare_graphs(
     min_participant_overlap=0.5,
     max_depth=2,
     max_target_fanout=100,
+    max_direct_fanout=300,
     include_perspectives=False,
+    include_broader_links=False,
 )
 print("Matches:", cmp.matches)
 print("Polarity contradictions:", cmp.polarity_contradictions)

@@ -237,7 +237,7 @@
 
   <script>
     const NODES = {
-      pack: { title: 'Compiled Pack 0.5.0', path: 'ontology_packs/linguistic_core/0.5.0/', desc: 'Five SHA-256 verified JSONL files compiled from PropBank 3.4, FrameNet 1.7, VerbNet 3.4, WordNet 3.1, CC0 Wikidata, and ADR-0040-approved SUMO Merge.kif.', pts: ['9,435 PropBank rolesets (7,682 verb + 1,753 non-verbal) and 24,353 predicate-local roles.', '100% SUMO Merge.kif coverage (3,087 native + 17,967 Jev multi-label links).', '98.5% FrameNet role_map coverage (5,932 / 6,024 verified links).', '138 persistent state relations (35 Wikidata + 103 Merge.kif; 33 cross-linked to 52 PropBank predicates).'] },
+      pack: { title: 'Compiled Pack 0.5.0', path: 'ontology_packs/linguistic_core/0.5.0/', desc: 'Five SHA-256 verified JSONL files compiled from PropBank 3.4, FrameNet 1.7, VerbNet 3.4, WordNet 3.1, CC0 Wikidata, and ADR-0040-approved SUMO Merge.kif.', pts: ['9,435 PropBank rolesets (7,682 verb + 1,753 non-verbal) and 24,353 predicate-local roles.', '100% SUMO Merge.kif coverage (3,087 native + 17,967 Jev multi-label links).', '98.5% FrameNet role_map coverage (5,932 / 6,024 verified links).', '138 persistent state relations (35 Wikidata + 103 Merge.kif; 21 cross-linked via 28 links to 25 PropBank predicates).'] },
       sumodb: { title: 'Unmodified SUMO Merge.kif', path: 'data/sumo_plus.db', desc: 'Single-root expert upper ontology covering events (Process: 226), states (Relation: 138), and qualities (Attribute: 54). Kept unmodified; multi-label indexing solves overlap.', pts: ['Zero custom domain redesign required (ADR-0041).', 'Every SUMO term in 0.5.0 is checked by automated pytest against the 46 ADR-0040 approved modules.'] },
       v2query: { title: 'LinguisticCoreV2 Query API', path: 'src/linguistic_core/v2_query.py', desc: 'Pure-Python read-only loader verifying manifest SHA-256 hashes, predicate/frame/SUMO/state lookups, verb-to-state cross-links, and safe FrameNet roll_up().', pts: ['find_state_relations_for_predicate("lc:wear.01") -> (lc.state:wears,).', 'Excludes broaderThan links and 1,349 rejected links by default.'] },
       router: { title: 'JevSumoRouter (ADR-0041)', path: 'src/linguistic_core/jev_sumo_router.py', desc: 'Routes raw sentences or multi-sentence (target, context) spans top-down through Merge.kif using OpenRouter Jev (~typesafe/jev-latest) with zero keyword lookup and zero embeddings.', pts: ['Call 1 bundles top_kind + polarity + modality + aspect in one forward pass.', 'Call-1 polarity distinguishes outer action occurrence ("called off" = affirmed) from negated embedded events ("the merger" = negated).', 'Zero alphabetical truncation on dense leaves (>150 predicates narrowed by FrameNet + chunked Jev rounds).'] },
@@ -381,10 +381,10 @@
     `).join('');
 
     const MS = [
-      ['Milestone A — Quick 0.5.0 polish', 'DONE', 'b-blue', '98.5% FrameNet role_map coverage, Call-1 polarity fix, 33 state-predicate cross-links.'],
+      ['Milestone A — Quick 0.5.0 polish', 'DONE', 'b-blue', '98.5% FrameNet role_map coverage, Call-1 polarity fix, 21 cross-linked state relations (28 links).'],
       ['Milestone B — Multi-event decomposition wrapper', 'DONE', 'b-blue', 'MultiEventExtractor built and verified live on 6 passages (16 assertions, 4 nested links, $0.00867).'],
       ['Milestone C — Multi-sentence PoC benchmark', 'DONE', 'b-blue', '32 passages ($0.062): 9/10 strict (10/10 semantic) idioms, 6/6 nested links, 6/6 scope, 8/8 states, 8/8 cross-passage matching (F1=1.000).'],
-      ['Milestone D — Wild-text, Live Wikipedia & v0.5.0 Release', 'DONE', 'b-blue', '6 messy multi-paragraph passages + 6 live Wikipedia articles + compare_graphs() (ADR-0043) + standalone 12.7 MB v0.5.0 wheel released on GitHub (196 tests passing).']
+      ['Milestone D — Wild-text, Live Wikipedia, UAP Study & v0.5.0 Wheel', 'DONE', 'b-blue', '6 messy multi-paragraph passages + 6 live Wikipedia articles + 5-source UAP framing study + hardened compare_graphs() (ADR-0043) + standalone 12.7 MB wheel (199 tests passing).']
     ];
     document.getElementById('milestones').innerHTML = MS.map(m => `
       <div class="subcard">

@@ -74,7 +74,9 @@ def _fillers_match(
     by_id_b: dict[str, ExtractedAssertionV1] | None = None,
     max_depth: int = 2,
     max_target_fanout: int | None = 100,
+    max_direct_fanout: int | None = 300,
     include_perspectives: bool = False,
+    include_broader_links: bool = False,
 ) -> bool:
     """Whole-token entity matching across independent graphs.
 
@@ -99,7 +101,9 @@ def _fillers_match(
             child_b,
             max_depth=max_depth,
             max_target_fanout=max_target_fanout,
+            max_direct_fanout=max_direct_fanout,
             include_perspectives=include_perspectives,
+            include_broader_links=include_broader_links,
         )
         if child_cmp.relation == "distinct":
             return False
@@ -146,17 +150,29 @@ def _frame_role_maps_for_predicate(
     *,
     max_depth: int,
     max_target_fanout: int | None,
+    max_direct_fanout: int | None = 300,
     include_perspectives: bool,
-) -> dict[str, tuple[int, dict[str, str]]]:
-    """Return `frame_name -> (depth, {local_role_name: frame_element})` for direct & rolled-up frames."""
-    frames: dict[str, tuple[int, dict[str, str]]] = {}
-    # Depth 0: direct verified FrameNet links
+    include_broader_links: bool = False,
+) -> dict[str, tuple[int, dict[str, set[str]]]]:
+    """Return `frame_name -> (depth, {local_role_name: {frame_elements}})` for direct & rolled-up frames."""
+    frames: dict[str, tuple[int, dict[str, set[str]]]] = {}
+    # Depth 0: direct verified FrameNet links (honoring broaderThan and max_direct_fanout)
     for link in pred.verified_framenet_links():
-        # link.role_map stores {FE -> local_name}; invert to {local_name -> FE}
-        inv: dict[str, str] = {}
+        if not include_broader_links and link.relation == "broaderThan":
+            continue
+        if max_direct_fanout is not None:
+            fanout = lc.frame_predicate_count(
+                link.target_id,
+                include_subframes=True,
+                include_perspectives=include_perspectives,
+            )
+            if fanout > max_direct_fanout:
+                continue
+        # link.role_map stores {FE -> local_name}; invert to {local_name -> {FE, ...}} preserving all FEs
+        inv: dict[str, set[str]] = frames.get(link.target_id, (0, {}))[1]
         for fe, local_name in link.role_map.items():
-            inv.setdefault(local_name, fe)
-        frames.setdefault(link.target_id, (0, inv))
+            inv.setdefault(local_name, set()).add(fe)
+        frames[link.target_id] = (0, inv)
 
     # Depth 1..max_depth: bounded roll_up steps
     for step in lc.roll_up(
@@ -164,38 +180,43 @@ def _frame_role_maps_for_predicate(
         max_depth=max_depth,
         max_target_fanout=max_target_fanout,
         include_perspectives=include_perspectives,
+        include_broader_links=include_broader_links,
     ):
         prev = frames.get(step.to_frame)
+        step_map = {local: {fe} for local, fe in step.mapped_roles.items()}
         if prev is None or step.depth < prev[0]:
-            frames[step.to_frame] = (step.depth, dict(step.mapped_roles))
+            frames[step.to_frame] = (step.depth, step_map)
+        elif step.depth == prev[0]:
+            for local, fe in step.mapped_roles.items():
+                prev[1].setdefault(local, set()).add(fe)
     return frames
 
 
 def _align_roles_by_fe(
     a: ExtractedAssertionV1,
     b: ExtractedAssertionV1,
-    map_a: dict[str, str],
-    map_b: dict[str, str],
+    map_a: dict[str, set[str]],
+    map_b: dict[str, set[str]],
     *,
     lc: LinguisticCoreV2 | None = None,
     by_id_a: dict[str, ExtractedAssertionV1] | None = None,
     by_id_b: dict[str, ExtractedAssertionV1] | None = None,
     max_depth: int = 2,
     max_target_fanout: int | None = 100,
+    max_direct_fanout: int | None = 300,
     include_perspectives: bool = False,
+    include_broader_links: bool = False,
 ) -> tuple[AlignedRolePairV1, ...]:
     """Align bound fillers from `a` and `b` whenever both map to the same Frame Element."""
     fillers_a = _local_role_fillers(a)
     fillers_b = _local_role_fillers(b)
     fe_a: dict[str, list[str]] = {}
     for local, vals in fillers_a.items():
-        fe = map_a.get(local)
-        if fe:
+        for fe in sorted(map_a.get(local, ())):
             fe_a.setdefault(fe.lower(), []).extend(vals)
     fe_b: dict[str, list[str]] = {}
     for local, vals in fillers_b.items():
-        fe = map_b.get(local)
-        if fe:
+        for fe in sorted(map_b.get(local, ())):
             fe_b.setdefault(fe.lower(), []).extend(vals)
 
     aligned: list[AlignedRolePairV1] = []
@@ -215,7 +236,9 @@ def _align_roles_by_fe(
                     by_id_b=by_id_b,
                     max_depth=max_depth,
                     max_target_fanout=max_target_fanout,
+                    max_direct_fanout=max_direct_fanout,
                     include_perspectives=include_perspectives,
+                    include_broader_links=include_broader_links,
                 ),
             )
         )
@@ -231,7 +254,9 @@ def _align_roles_exact(
     by_id_b: dict[str, ExtractedAssertionV1] | None = None,
     max_depth: int = 2,
     max_target_fanout: int | None = 100,
+    max_direct_fanout: int | None = 300,
     include_perspectives: bool = False,
+    include_broader_links: bool = False,
 ) -> tuple[AlignedRolePairV1, ...]:
     fa = _local_role_fillers(a)
     fb = _local_role_fillers(b)
@@ -252,7 +277,9 @@ def _align_roles_exact(
                     by_id_b=by_id_b,
                     max_depth=max_depth,
                     max_target_fanout=max_target_fanout,
+                    max_direct_fanout=max_direct_fanout,
                     include_perspectives=include_perspectives,
+                    include_broader_links=include_broader_links,
                 ),
             )
         )
@@ -266,7 +293,9 @@ def compare_assertions(
     *,
     max_depth: int = 2,
     max_target_fanout: int | None = 100,
+    max_direct_fanout: int | None = 300,
     include_perspectives: bool = False,
+    include_broader_links: bool = False,
     _by_id_a: dict[str, ExtractedAssertionV1] | None = None,
     _by_id_b: dict[str, ExtractedAssertionV1] | None = None,
 ) -> AssertionComparisonV1:
@@ -297,7 +326,9 @@ def compare_assertions(
             by_id_b=_by_id_b,
             max_depth=max_depth,
             max_target_fanout=max_target_fanout,
+            max_direct_fanout=max_direct_fanout,
             include_perspectives=include_perspectives,
+            include_broader_links=include_broader_links,
         )
     else:
         # 2. Cross-linked persistent state relation match (e.g. lc.state:employer <-> lc:employ.01)
@@ -306,6 +337,18 @@ def compare_assertions(
         shared_states = sorted(states_a & states_b)
         if shared_states:
             vocab_via = f"cross_linked_state:{shared_states[0]}"
+            aligned_roles = _align_roles_exact(
+                a,
+                b,
+                lc=lc,
+                by_id_a=_by_id_a,
+                by_id_b=_by_id_b,
+                max_depth=max_depth,
+                max_target_fanout=max_target_fanout,
+                max_direct_fanout=max_direct_fanout,
+                include_perspectives=include_perspectives,
+                include_broader_links=include_broader_links,
+            )
         else:
             # 3. Direct verified FrameNet or bounded roll_up(max_target_fanout)
             pred_a = lc.get_predicate(a.canonical_id)
@@ -316,14 +359,18 @@ def compare_assertions(
                     pred_a,
                     max_depth=max_depth,
                     max_target_fanout=max_target_fanout,
+                    max_direct_fanout=max_direct_fanout,
                     include_perspectives=include_perspectives,
+                    include_broader_links=include_broader_links,
                 )
                 fb = _frame_role_maps_for_predicate(
                     lc,
                     pred_b,
                     max_depth=max_depth,
                     max_target_fanout=max_target_fanout,
+                    max_direct_fanout=max_direct_fanout,
                     include_perspectives=include_perspectives,
+                    include_broader_links=include_broader_links,
                 )
                 common = sorted(set(fa) & set(fb))
                 if common:
@@ -349,7 +396,9 @@ def compare_assertions(
                         by_id_b=_by_id_b,
                         max_depth=max_depth,
                         max_target_fanout=max_target_fanout,
+                        max_direct_fanout=max_direct_fanout,
                         include_perspectives=include_perspectives,
+                        include_broader_links=include_broader_links,
                     )
 
     if vocab_via == "none":
@@ -423,7 +472,9 @@ def compare_graphs(
     min_participant_overlap: float = 0.5,
     max_depth: int = 2,
     max_target_fanout: int | None = 100,
+    max_direct_fanout: int | None = 300,
     include_perspectives: bool = False,
+    include_broader_links: bool = False,
 ) -> GraphComparisonV1:
     """Compare two independently extracted multi-event graphs into matches, contradictions, and divergences."""
     matches: list[AssertionComparisonV1] = []
@@ -441,7 +492,9 @@ def compare_graphs(
                 b,
                 max_depth=max_depth,
                 max_target_fanout=max_target_fanout,
+                max_direct_fanout=max_direct_fanout,
                 include_perspectives=include_perspectives,
+                include_broader_links=include_broader_links,
                 _by_id_a=by_id_a,
                 _by_id_b=by_id_b,
             )

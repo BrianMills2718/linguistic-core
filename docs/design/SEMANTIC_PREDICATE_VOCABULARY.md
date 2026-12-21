@@ -2,7 +2,7 @@
 schema_version: "1.1"
 artifact_type: initiative_roadmap
 id: linguistic-core-semantic-vocabulary
-revision: linguistic-core-roadmap@16
+revision: linguistic-core-roadmap@17
 status: active
 owner: Brian Mills
 dependencies: []
@@ -37,14 +37,15 @@ without reopening the product thesis or inventing later-stage detail.
 M3 accepted after the last selected field, PropBank examples, was retained and
 reconciled against all 7,566 exact pinned source files. No published pack or
 consumer changed.
-**Last design review:** `linguistic-core-roadmap@16`, 2026-12-21; shipped
+**Last design review:** `linguistic-core-roadmap@17`, 2026-12-21; shipped
 `linguistic_core@0.5.0` (`linguistic-core-v2`) packaging 100% Jev multi-label
 SUMO `Merge.kif` coverage (`9,435/9,435` predicates, `jev_sumo_classified`
-provenance kept distinct from `linguist_native`), `+2,194` Jev-aligned FrameNet
-gap role maps (`3,856/6,024` verified links now carry role maps), and `138`
-persistent state relations (`35` CC0 Wikidata + `103` factual `Merge.kif`),
-plus bundled Call-1 Jev scope (`polarity`/`modality`/`aspect`) and
-`(target, context)` span routing in `JevSumoRouter`.
+provenance kept distinct from `linguist_native`), `+4,270` Jev-aligned FrameNet
+role maps (`5,932/6,024` = `98.5%` verified links carry role maps), and `138`
+persistent state relations (`35` CC0 Wikidata + `103` factual `Merge.kif`; `21`
+cross-linked via `28` links to `25` distinct PropBank predicates), plus bundled Call-1 Jev scope
+(`polarity`/`modality`/`aspect`), `(target, context)` span routing in
+`JevSumoRouter`, `MultiEventExtractor`, and deterministic `compare_graphs()`.
 
 ## Contents
 
@@ -54,7 +55,7 @@ plus bundled Call-1 Jev scope (`polarity`/`modality`/`aspect`) and
 - [Backward Path and Dependencies](#backward-path-and-dependencies)
 - [Critical Path](#critical-path)
 - [Milestone Horizon](#milestone-horizon)
-- [Active Slice](#active-slice)
+- [Completed v1 Slices (`M1`–`M3`) and Active v2 Track](#completed-v1-slices-m1m3-and-active-v2-track)
 - [What richness actually buys](#what-richness-actually-buys)
 - [What the representation contains — first draft](#what-the-representation-contains--first-draft)
 - [Proposed architecture](#proposed-architecture)
@@ -321,9 +322,10 @@ and [EVALUATION_SUMMARY.md](../EVALUATION_SUMMARY.md).
 ### A finite first-release boundary
 
 The aspiration is broad; the first release must have a finite denominator.
-Stage 2 produced the actual pinned inventory, not an arbitrary “6,000 is done”
-target. The selected source versions, components, fields, and exclusions are now
-fixed by `config/first_release_inventory_v1.yaml`.
+Stage 2 produced the actual pinned v1 inventory, not an arbitrary “6,000 is done”
+target (originally recorded in `config/first_release_inventory_v1.yaml`, later
+removed in commit `7ce4312` once the compiled `0.3.3`–`0.5.0` pack manifests
+superseded it).
 
 Track coverage on two axes:
 
@@ -911,10 +913,9 @@ components, publishing an integrated release, or materially changing a consumer
 contract.
 
 **Exact next action:** keep `0.3.3` pinned and unchanged for existing v1
-consumers (`onto-canon6`) and M1/M3/M4 probes, while advancing the `0.5.0` v2
-proof-of-concept roadmap in [ARCHITECTURE_V2.md](../ARCHITECTURE_V2.md)
-(Milestones A–C complete; Milestone D next: targeted vocabulary expansion and
-wild-text testing driven by observed misses).
+consumers and M1/M3/M4 probes, while maintaining `linguistic_core@0.5.0`
+(Milestones A–D complete; `v0.5.0` wheel published) and exploring optional
+consumer-layer extensions such as cross-document entity coreference.
 
 ## The sibling project, and why it is not a competitor
 
@@ -943,10 +944,10 @@ into the canonical role model above.
 ## Local construction and integration evidence
 
 - [v2 Evaluation Summary](../EVALUATION_SUMMARY.md): consolidated scoreboard
-  across all six retained v2 evaluations (full-scale Jev SUMO routing, `0.5.0`
+  across all seven retained v2 evaluations (full-scale Jev SUMO routing, `0.5.0`
   pack verification, Milestone B multi-event extraction, Milestone C 32-passage
-  PoC benchmark, Milestone D messy multi-paragraph stress test, and live
-  Wikipedia cross-document comparison).
+  PoC benchmark, Milestone D messy multi-paragraph stress test, live
+  Wikipedia cross-document comparison, and the 5-source UAP framing study).
 
 - [`linguistic_core@0.5.0` verification report](../../evaluation/pack_050_verification/REPORT.md):
   end-to-end live check of `JevSumoRouter.from_pack()` over `0.5.0` (`6/6`

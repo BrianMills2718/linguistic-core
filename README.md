@@ -58,16 +58,16 @@ Downstream benchmark wins are not a prerequisite for building the foundation.
   - [`docs/ARCHITECTURE_V2.md`](docs/ARCHITECTURE_V2.md) — plain-English architecture & design guide (`0.5.0`).
   - [`docs/USAGE_AND_API.md`](docs/USAGE_AND_API.md) — wheel installation, `linguistic-core` CLI, and Python API reference.
   - [`docs/PACK_SCHEMA_V2.md`](docs/PACK_SCHEMA_V2.md) — exact JSONL pack schemas, provenance tags, and Jev build pipeline.
-  - [`docs/EVALUATION_SUMMARY.md`](docs/EVALUATION_SUMMARY.md) — consolidated scoreboard across all 6 v2 evaluations.
+  - [`docs/EVALUATION_SUMMARY.md`](docs/EVALUATION_SUMMARY.md) — consolidated scoreboard across all 7 v2 evaluations.
   - [`docs/diagrams/architecture_v2_explorer.html`](docs/diagrams/architecture_v2_explorer.html) — interactive browser-viewable architecture diagram.
   - `docs/adr/` — accepted decisions (`ADR-0040` licensing, `ADR-0041` Jev SUMO routing, `ADR-0042` multi-event extraction, `ADR-0043` deterministic graph comparison).
   - `docs/design/` — the living design (`SEMANTIC_PREDICATE_VOCABULARY.md`) and chronological decision log (`DESIGN_LOG.md`).
 - `ontology_packs/linguistic_core/` — versioned, SHA-256-verified compiled vocabulary packs (`0.1.0`–`0.5.0`).
 - `src/linguistic_core/` — `LinguisticCoreV2` query/roll-up API, `JevSumoRouter` (`jev_sumo_router.py`), `MultiEventExtractor` (`multi_event_extractor.py`), deterministic `compare_graphs()` (`graph_compare.py`), pack compiler, and donor projection contracts.
-- `evaluation/` — retained v1 construction and v2 evaluation evidence (`jev_sumo_full_v1/`, `pack_050_verification/`, `milestone_b_multi_event/`, `milestone_c_poc/`, `milestone_d_wild_text/`, `real_wikipedia_eval/`).
+- `evaluation/` — retained v1 construction and v2 evaluation evidence (`jev_sumo_full_v1/`, `pack_050_verification/`, `milestone_b_multi_event/`, `milestone_c_poc/`, `milestone_d_wild_text/`, `real_wikipedia_eval/`, `uap_framing_study/`).
 - `experimental_grounding/` — separate, deferred grounded-word-meaning overview and probes (zero imports from `src/linguistic_core/`).
 - `scripts/` — CLI scripts for compiling, aligning, verifying, and benchmarking the pack.
-- `tests/` — standalone test suite (`196 passed, 8 skipped`).
+- `tests/` — standalone test suite (`199 passed, 8 skipped`).
 
 ## Licensing and attribution
 
@@ -105,7 +105,7 @@ compiled from **PropBank 3.4**, **FrameNet 1.7**, **VerbNet 3.4**, **WordNet 3.1
 - **6,613 VerbNet 3.4 links** (`4,809` unique predicates)
 - **100% SUMO coverage (`9,435 / 9,435` predicates):** `3,087` `linguist_native` WordNet-bridged links (`1,943` predicates) + `17,967` `jev_sumo_classified` multi-label `Merge.kif` links (kept visibly distinct by provenance; 100% ADR-0040 verified)
 - **1,595 FrameNet specificity-hierarchy edges** (`781` `Inherits from`, `556` `Uses`, `131` `Subframe of`, `127` `Perspective on`) with role-to-role transforms
-- **138 persistent state relations** (`state_relations.jsonl`: `35` CC0 Wikidata + `103` Jev-filtered factual `Merge.kif` SUMO relations covering kinship, mental attitudes, containment, physical measurements, and organizational states; `21` cross-linked to `28` equivalent PropBank predicates via `related_predicate_ids`)
+- **138 persistent state relations** (`state_relations.jsonl`: `35` CC0 Wikidata + `103` Jev-filtered factual `Merge.kif` SUMO relations covering kinship, mental attitudes, containment, physical measurements, and organizational states; `21` cross-linked via `28` links to `25` distinct PropBank predicates via `related_predicate_ids`)
 
 ### Quickstart (`LinguisticCoreV2` & `JevSumoRouter`)
 
@@ -115,7 +115,7 @@ from linguistic_core import LinguisticCoreV2, JevSumoRouter, MultiEventExtractor
 lc = LinguisticCoreV2.load_default()                 # loads bundled 0.5.0 pack (wheel or checkout)
 lc.find_by_frame("Getting", include_subframes=True)   # 68 predicates (acquire.01, buy.01, ...)
 lc.find_by_alias("acquisition", pos="n")              # [acquire.01]
-lc.roll_up("lc:buy.01", max_depth=2)                  # Commerce_buy -> Getting -> Transfer + role maps
+lc.roll_up("lc:buy.01", max_depth=2)                  # Commerce_buy -> Getting -> Event + role maps
 lc.get_state_relation("P108")                         # lc.state:employer (SUMO: employs)
 lc.get_state_relation("lc.state:spouse")              # SUMO Merge.kif factual state
 

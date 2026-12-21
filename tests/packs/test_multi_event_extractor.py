@@ -360,3 +360,62 @@ def test_select_local_context_windows_long_passages_and_preserves_abbreviations(
     # Short 2-sentence passage returns untouched
     short_text = "Q3 earnings missed badly. On Friday, Acme gave Jane the ax."
     assert select_local_context(short_text, "gave Jane the ax", prev_sentences=1, next_sentences=0) == short_text
+
+    # Word-boundary matching: 'met' must NOT match inside 'method'; 'is' must NOT match inside 'debris'/'disc'
+    sub_text = (
+        "The method uses standard calibration metrics. "
+        "The board reviewed quarterly financials on Monday. "
+        "On Friday, the CEO met with regulators to discuss the merger."
+    )
+    met_win = select_local_context(sub_text, "met", prev_sentences=1, next_sentences=0)
+    assert "CEO met with regulators" in met_win
+    assert "standard calibration metrics" not in met_win
+
+    # Repeated span disambiguation via hint_texts picks the matching sentence instead of blindly taking index 0
+    rep_text = (
+        "The allegations derive from disclosures of legitimate U.S. programs. "
+        "Middle filler sentence about unrelated archives. "
+        "Some derive from pure, unsupported beliefs."
+    )
+    rep_win = select_local_context(
+        rep_text,
+        "derive from",
+        prev_sentences=1,
+        next_sentences=0,
+        hint_texts=("pure, unsupported beliefs",),
+    )
+    assert "pure, unsupported beliefs" in rep_win
+    assert "legitimate U.S. programs" not in rep_win
+
+
+def test_validate_mentions_rejects_cycles_before_routing(lc_050: LinguisticCoreV2) -> None:
+    called = False
+
+    class _FailIfCalledRouter:
+        client = _FakeJevClient({})
+
+        def route(self, *_args: object, **_kwargs: object) -> SumoRouteResultV1:
+            nonlocal called
+            called = True
+            raise AssertionError("Router must not be called when Stage 1 mentions contain a cycle")
+
+    def _cyclic_decomp(_t: str) -> DecompositionResultV1:
+        return DecompositionResultV1(
+            mentions=(
+                MentionSpecV1(
+                    mention_id="e1",
+                    target_span="a",
+                    arguments=(RawArgumentV1(role_hint="x", text="b", ref_mention_id="e2"),),
+                ),
+                MentionSpecV1(
+                    mention_id="e2",
+                    target_span="b",
+                    arguments=(RawArgumentV1(role_hint="y", text="a", ref_mention_id="e1"),),
+                ),
+            )
+        )
+
+    extractor = MultiEventExtractor(lc_050, _FailIfCalledRouter(), decomposer=_cyclic_decomp)  # type: ignore[arg-type]
+    with pytest.raises(ValueError, match="DECOMPOSER_CYCLE_DETECTED"):
+        extractor.extract("a and b")
+    assert called is False
