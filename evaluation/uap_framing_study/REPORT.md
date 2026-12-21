@@ -151,10 +151,9 @@
 | Source A | Source B | Relation | Assertion A -> B | Matched Via | Overlap | Aligned Roles |
 | --- | --- | --- | --- | --- | ---: | --- |
 | `whistleblower_testimony` | `congressional_oversight` | `match` | `claims` (`lc:claim.01`) <-> `claims` (`lc:claim.01`) | `exact_id:lc:claim.01` | `1.00` | `claimer_asserter`: `Grusch` ~ `Grusch` |
-| `whistleblower_testimony` | `congressional_oversight` | `match [SHIFT]` | `claims` (`lc:claim.01`) <-> `testified` (`lc:attest.01`) | `shared_framenet:Statement` | `1.00` | `speaker`: `Grusch` ~ `Grusch` |
+| `whistleblower_testimony` | `congressional_oversight` | `match [SHIFT]` | `claims` (`lc:claim.01`) <-> `testified` (`lc:attest.01`) | `shared_framenet:Statement` | `0.50` | `speaker`: `Grusch` ~ `Grusch`; `topic`: `event:e2` ~ `event:e5` |
 | `whistleblower_testimony` | `congressional_oversight` | `match [SHIFT]` | `said` (`lc:say.01`) <-> `claims` (`lc:claim.01`) | `shared_framenet:Statement` | `1.00` | `speaker`: `Grusch` ~ `Grusch` |
-| `whistleblower_testimony` | `congressional_oversight` | `match [SHIFT]` | `said` (`lc:say.01`) <-> `testified` (`lc:attest.01`) | `shared_framenet:Statement` | `0.50` | `message`: `event:e13` ~ `event:e5`; `speaker`: `Grusch` ~ `Grusch` |
-| `kirkpatrick_and_experts` | `congressional_oversight` | `match [SHIFT]` | `wrote` (`lc:write.01`) <-> `wrote` (`lc:microblog.01`) | `shared_framenet:Text_creation` | `0.50` | `author`: `Kirkpatrick` ~ `AARO's director Sean Kirkpatrick`; `text`: `an opinion piece` ~ `event:e14` |
+| `whistleblower_testimony` | `congressional_oversight` | `match [SHIFT]` | `said` (`lc:say.01`) <-> `testified` (`lc:attest.01`) | `shared_framenet:Statement` | `0.33` | `message`: `event:e13` ~ `event:e5`; `speaker`: `Grusch` ~ `Grusch`; `topic`: `event:e13` ~ `event:e5` |
 
 ## Cross-Source Shared FrameNet Frames (Framing Lexicon)
 

@@ -31,7 +31,7 @@ Implement `MultiEventExtractor` (`src/linguistic_core/multi_event_extractor.py`)
 
 ## Evidence
 
-- Offline unit suite (`tests/packs/test_multi_event_extractor.py`): `4 passed` covering nested reification, binary state deduplication, `selected_id`-based dispatch, `0`-role/`NONE`/empty-input safety, dangling-ref omission handling, and cycle rejection.
+- Offline unit suite (`tests/packs/test_multi_event_extractor.py`): `6 passed` covering nested reification, binary state deduplication, `selected_id`-based dispatch, `0`-role/`NONE`/empty-input safety, dangling-ref omission handling, pre-routing mention cycle rejection, and word-boundary + argument-anchored `select_local_context()`.
 - Live 6-passage verification (`evaluation/milestone_b_multi_event/REPORT.md`): `16` extracted assertions, `4` nested `relation_assertion` links (`order.01 -> furlough.01`, `abort.01 -> merge.01`, `announce.01 -> acquire.01`, `naysay.01 -> acquire.01`), multi-sentence idiom disambiguation (`fire.02` vs. `give.01`), `lc.state:employer` + `lc.state:headquarters_location`, and `wear.01` cross-linked to `lc.state:wears` — `$0.00867` total cost across all 6 passages (`20.03s` wall time).
 
 ## Consequences

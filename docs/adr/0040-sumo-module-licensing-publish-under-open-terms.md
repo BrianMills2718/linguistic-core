@@ -3,7 +3,7 @@
 **Status:** Accepted
 **Date:** 2026-09-04
 **Decision owner:** Brian
-**Implementation plan:** [linguistic_core completeness resume](../plans/goals/2026-09-03-linguistic-core-completeness-resume.md)
+**Implementation plan:** `2026-09-03-linguistic-core-completeness-resume` (historical v1 plan, archived in Git history)
 
 ## Context
 

@@ -28,7 +28,7 @@ Implement deterministic, zero-LLM comparison functions `compare_assertions()` an
 
 ## Evidence
 
-- Offline unit tests (`tests/packs/test_graph_compare.py`): `4 passed` covering `buy.01 <-> acquire.01` role alignment via `Getting`, `lc.state:employer <-> lc:employ.01` cross-link matching, `hire.01` vs. `fire.02` fanout blocking, polarity contradictions, modality divergences, participant-overlap filtering, and pronoun-substring rejection.
+- Offline unit tests (`tests/packs/test_graph_compare.py`): `6 passed` covering `buy.01 <-> acquire.01` role alignment via `Getting`, `lc.state:employer <-> lc:employ.01` direction-preserving cross-link matching, `hire.01` vs. `fire.02` fanout blocking, polarity contradictions, modality divergences, participant-overlap filtering, bare-pronoun & local event-ID collision rejection, and depth-0 multi-FE / `broaderThan` / `max_direct_fanout` invariants.
 - Live 6-article Wikipedia evaluation (`evaluation/real_wikipedia_eval/REPORT.md`): matched `WhatsApp` (`"Owned by Meta Platforms"`) <-> `Meta_Platforms` (`"Meta owns and operates... WhatsApp"`) on `lc.state:owned_by` with `participant_overlap=1.0` and `0` false positives across all 4 cross-document pairs.
 
 ## Consequences

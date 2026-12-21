@@ -354,33 +354,65 @@ def select_local_context(
     *,
     prev_sentences: int = 1,
     next_sentences: int = 0,
+    hint_texts: tuple[str, ...] = (),
 ) -> str:
     """Return a focused local sentence window around `target_span` for multi-paragraph passages.
 
     For short 1-2 sentence passages, returns the full text untouched. For longer
-    multi-sentence/multi-paragraph passages, returns `[prev_sentences ... target_sentence ... next_sentences]`
-    so prior-sentence context stays visible without unrelated distant sentences diluting Jev routing.
+    multi-sentence/multi-paragraph passages, matches `target_span` at word boundaries
+    (preventing substring false hits like 'met' inside 'method' or 'is' inside 'debris'),
+    uses optional `hint_texts` (extracted argument strings) to disambiguate repeated spans,
+    and returns `[prev_sentences ... target_sentence ... next_sentences]`.
     """
     sents = split_sentences(text)
     if len(sents) <= 1 + max(0, prev_sentences) + max(0, next_sentences):
         return text
-    tgt = target_span.strip().lower()
+
+    def _hint_score(sent: str) -> int:
+        if not hint_texts:
+            return 0
+        s_low = sent.lower()
+        score = 0
+        for hint in hint_texts:
+            h = hint.strip().lower()
+            if not h:
+                continue
+            if len(h) >= 4 and h in s_low:
+                score += 2
+            else:
+                toks = [t for t in re.findall(r"[a-z0-9']{3,}", h)]
+                score += sum(1 for t in toks if re.search(rf"(?<!\w){re.escape(t)}(?!\w)", s_low))
+        return score
+
+    def _pick_best(indices: list[int]) -> int:
+        if len(indices) == 1 or not hint_texts:
+            return indices[0]
+        return max(indices, key=lambda idx: (_hint_score(sents[idx]), -idx))
+
+    tgt = target_span.strip()
     hit_idx: int | None = None
     if tgt:
-        for i, s in enumerate(sents):
-            if tgt in s.lower():
-                hit_idx = i
-                break
-        if hit_idx is None:
-            # Fallback: match the longest informative token from target_span
-            words = sorted(re.findall(r"[A-Za-z0-9']{3,}", tgt), key=len, reverse=True)
+        # 1. Whole-word / boundary match for the full target span
+        pat = re.compile(rf"(?<!\w){re.escape(tgt)}(?!\w)", flags=re.IGNORECASE)
+        matches = [i for i, s in enumerate(sents) if pat.search(s)]
+        if matches:
+            hit_idx = _pick_best(matches)
+        else:
+            # 2. Fallback: whole-word match on longest informative tokens from target_span
+            words = sorted(re.findall(r"[A-Za-z0-9']{3,}", tgt.lower()), key=len, reverse=True)
             for w in words:
-                for i, s in enumerate(sents):
-                    if w in s.lower():
-                        hit_idx = i
-                        break
-                if hit_idx is not None:
+                wpat = re.compile(rf"(?<!\w){re.escape(w)}(?!\w)", flags=re.IGNORECASE)
+                wmatches = [i for i, s in enumerate(sents) if wpat.search(s)]
+                if wmatches:
+                    hit_idx = _pick_best(wmatches)
                     break
+            if hit_idx is None:
+                # 3. Last resort: if hint_texts uniquely anchor a sentence, use it
+                if hint_texts:
+                    scored = [(i, _hint_score(s)) for i, s in enumerate(sents)]
+                    best_i, best_sc = max(scored, key=lambda pair: (pair[1], -pair[0]))
+                    if best_sc > 0:
+                        hit_idx = best_i
     if hit_idx is None:
         return text
     start = max(0, hit_idx - max(0, prev_sentences))
@@ -394,6 +426,7 @@ def _validate_mentions(mentions: tuple[MentionSpecV1, ...]) -> None:
         if m.mention_id in seen:
             raise ValueError(f"DECOMPOSER_DUPLICATE_MENTION_ID id={m.mention_id}")
         seen.add(m.mention_id)
+    edges: dict[str, list[str]] = {m.mention_id: [] for m in mentions}
     for m in mentions:
         for arg in m.arguments:
             if arg.ref_mention_id is not None:
@@ -403,6 +436,24 @@ def _validate_mentions(mentions: tuple[MentionSpecV1, ...]) -> None:
                     raise ValueError(
                         f"DECOMPOSER_DANGLING_REF from={m.mention_id} to={arg.ref_mention_id}"
                     )
+                edges[m.mention_id].append(arg.ref_mention_id)
+    # Fail fast on cycles BEFORE spending Stage 2/3 Jev API calls
+    visit: dict[str, int] = {}
+
+    def _dfs(node: str) -> None:
+        state = visit.get(node, 0)
+        if state == 1:
+            raise ValueError(f"DECOMPOSER_CYCLE_DETECTED at={node}")
+        if state == 2:
+            return
+        visit[node] = 1
+        for nxt in edges.get(node, ()):
+            _dfs(nxt)
+        visit[node] = 2
+
+    for mid in edges:
+        if visit.get(mid, 0) == 0:
+            _dfs(mid)
 
 
 class MultiEventExtractor:
@@ -623,12 +674,14 @@ class MultiEventExtractor:
         return tuple(bindings), tuple(unmapped), cost_usd
 
     def _process_mention(self, text: str, mention: MentionSpecV1) -> tuple[ExtractedAssertionV1, float]:
+        hint_texts = tuple(a.text for a in mention.arguments if a.ref_mention_id is None and a.text.strip())
         local_ctx = (
             select_local_context(
                 text,
                 mention.target_span,
                 prev_sentences=self.context_prev_sentences,
                 next_sentences=self.context_next_sentences,
+                hint_texts=hint_texts,
             )
             if self.context_prev_sentences is not None
             else text
