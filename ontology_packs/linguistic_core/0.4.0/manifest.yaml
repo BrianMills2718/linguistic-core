@@ -10,6 +10,7 @@ counts:
   roles: 24353
   external_links: 17444
   hierarchy_edges: 1595
+  state_relations: 35
 build:
   compiler_version: glazing-compiler-v1
   artifact_sha256:
@@ -17,8 +18,10 @@ build:
     roles.jsonl: 1d893868c5f083d8b9f6b56da8a88bf351f08112ccb08691d3bddfdf0e190655
     external_links.jsonl: a0114084af89a75c7952e43a2a0274728552659ee0a87f34a367cbe678bd574e
     hierarchy_edges.jsonl: e812e973fac2889325294e9c8cf3b0164b4212917db2ed73b2f5f6e5b5e083d6
+    state_relations.jsonl: 4bd885fabaf36d98e96d151893879a1741a5d14a4446530cfba2a426e7f2ae09
 content:
   predicates: predicates.jsonl
   roles: roles.jsonl
   external_links: external_links.jsonl
   hierarchy_edges: hierarchy_edges.jsonl
+  state_relations: state_relations.jsonl
