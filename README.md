@@ -147,7 +147,7 @@ unmodified SUMO `Merge.kif` subclasses using OpenRouter's Jev decision endpoint
 (`POST /api/v1/decisions`, `~typesafe/jev-latest`), with zero keyword lookup
 and zero embeddings:
 - Bundles `top_kind` + `polarity` + `modality` + `aspect` in parallel in Call 1 (`6/6` on flagship scope contrasts; `7/7` on contextualized idioms and nested reification pairs in `evaluation/pack_050_verification/REPORT.md`).
-- Full-scale 66-pair benchmark (`evaluation/jev_sumo_full_v1/REPORT.md`): **`0.851 F1`** (`0.909` precision, `2` FPs) on the clean 62-pair subset (`0.784 F1` full 66) using pure Jev top-1 predicate selection (`0.76s` avg latency, `$0.00019`–`$0.00041`/sentence).
+- Full-scale 66-pair benchmark (`evaluation/jev_sumo_full_v1/REPORT.md`): **`0.851 F1`** (`0.909` precision, `2` FPs) on the clean 62-pair subset (`0.784 F1` full 66) combining pure Jev top-1 predicate routing (`$0.00019`–`$0.00041`/sentence) with `claude-haiku-5.5` role/entity/scope extraction (`$0.0299` total for 66 pairs).
 
 Earlier packs (`0.1.0`–`0.4.0`) remain under `ontology_packs/linguistic_core/`
 for backward compatibility with pinned consumers. See each pack's `manifest.yaml`

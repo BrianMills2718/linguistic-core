@@ -2,9 +2,9 @@
 
 This document is the plain-English technical guide to the current `linguistic-core` v2 pack (`linguistic_core@0.5.0`), the Jev-only SUMO `Merge.kif` top-down router, and the design decisions behind them.
 
-- For the project's broader historical goals, formal semantic contract, and v1 (`0.3.3`) construction lineage, see [docs/design/SEMANTIC_PREDICATE_VOCABULARY.md](design/SEMANTIC_PREDICATE_VOCABULARY.md).
+- For the project's broader goals, formal semantic contract, and v1 (`0.3.3`) construction lineage, see [docs/design/SEMANTIC_PREDICATE_VOCABULARY.md](design/SEMANTIC_PREDICATE_VOCABULARY.md).
 - For chronological history of overturned claims and milestone updates, see [docs/design/DESIGN_LOG.md](design/DESIGN_LOG.md).
-- For SUMO module licensing rules, see [docs/adr/0040-sumo-module-licensing-publish-under-open-terms.md](adr/0040-sumo-module-licensing-publish-under-open-terms.md).
+- For SUMO module licensing rules, see [docs/adr/0040-sumo-module-licensing-publish-under-open-terms.md](adr/0040-sumo-module-licensing-publish-under-open-terms.md). **Licensing reminder:** although individual rows carry `CC0-1.0` (Wikidata) or `IEEE-SUMO` (`Merge.kif`) source tags, the combined `0.5.0` pack derives from PropBank (`CC BY-SA 4.0`) and GPL SUMO modules and must be distributed under GPL-compatible open terms per ADR-0040.
 
 ---
 
@@ -12,94 +12,95 @@ This document is the plain-English technical guide to the current `linguistic-co
 
 | Path | What is in it |
 | --- | --- |
-| `ontology_packs/linguistic_core/0.5.0/` | **Current compiled v2 vocabulary pack** (JSONL + SHA-256 `manifest.yaml`). Earlier versions (`0.1.0`–`0.4.0`) stay alongside it for pinned consumers. |
-| `data/sumo_plus.db` | SQLite copy of SUMO's class hierarchy (`Merge.kif` + domain modules), relations, constraints, and FrameNet definitions. Raw upstream PropBank/FrameNet/VerbNet/WordNet downloads stay external to Git. |
-| `src/linguistic_core/v2_query.py` | Read-only loader (`LinguisticCoreV2`), SHA-256 verification, lookup by ID/lemma/alias/frame/SUMO/state, and specificity-bounded `roll_up()`. |
-| `src/linguistic_core/jev_sumo_router.py` | Jev-only top-down router over unmodified SUMO `Merge.kif` (`JevSumoRouter.from_pack()`), with bundled Call-1 scope and `(target, context)` span routing. |
+| `ontology_packs/linguistic_core/0.5.0/` | **Current compiled v2 vocabulary pack** (five JSONL files + SHA-256 `manifest.yaml`). Earlier versions (`0.1.0`–`0.4.0`) and `_candidates/` remain alongside it for pinned consumers. |
+| `data/sumo_plus.db` | SQLite copy of SUMO's class hierarchy (`Merge.kif` + domain modules), relations, constraints, and FrameNet 1.7 frame definitions. Raw upstream PropBank, FrameNet, VerbNet, and WordNet downloads stay external to Git. |
+| `src/linguistic_core/v2_query.py` | Read-only loader (`LinguisticCoreV2`), SHA-256 file verification, lookup by ID/lemma/alias/frame/SUMO/state, and `roll_up()`. |
+| `src/linguistic_core/jev_sumo_router.py` | Jev-only top-down router over unmodified SUMO `Merge.kif` (`JevSumoRouter.from_pack()`), with bundled Call-1 scope classification and `(target, context)` span routing. |
 | `src/linguistic_core/glazing_compiler_v1.py` | v2 pack compiler, ADR-0040 SUMO module allowlist (`load_approved_sumo_terms()`), and deterministic JSONL exporter. |
 | `src/linguistic_core/state_relations_v1.py` | Persistent state-relation schema (`StateRelationV1`) and the 35 curated CC0 Wikidata starter relations. |
-| `src/linguistic_core/relation_assertion_v1.py` | Formal objectification / reification contract (`RelationAssertionV1`, `FillerRefV1`) allowing one grouped event to fill a role inside another event. |
-| `scripts/build_pack_050.py` | Deterministic `0.5.0` pack builder combining `0.4.0` + Jev SUMO links + Jev FrameNet role maps + filtered `Merge.kif` state relations. |
+| `src/linguistic_core/relation_assertion_v1.py` | Candidate M4 validation contract (`RelationAssertionV1`, `FillerRefV1`) for treating one grouped event as an object that fills a role inside another event (reification / objectification). Not yet wired into `JevSumoRouter` or `0.5.0` pack serialization. |
+| `scripts/build_pack_050.py` | `0.5.0` pack builder combining `0.4.0` with three Jev-generated JSONL files (`predicate_sumo_map_full.jsonl`, `gap_role_maps.jsonl`, `merge_state_relations.jsonl`). Note: those three intermediate Jev checkpoint files live in gitignored `out/`, so rebuilding `0.5.0` from a fresh clone requires re-running the Jev build scripts unless the checkpoints are archived separately. |
 | `evaluation/` | Retained verification evidence (`jev_sumo_full_v1/`, `pack_050_verification/`, `semantic_construction/`, `propbank_examples/`, `m4_acquisition_mapping/`, `m4_role_definitions/`). |
 
 ---
 
 ## 2. What is inside `linguistic_core@0.5.0`
 
-The pack is five deterministic JSONL files verified at load time against SHA-256 hashes in `manifest.yaml`:
+The pack consists of five deterministic JSONL files verified at load time against SHA-256 hashes in `manifest.yaml`:
 
-1. **`predicates.jsonl` (`9,435` rows):** Every PropBank 3.4 roleset (`7,682` with verb `:v` aliases, `1,753` non-verbal—nouns, adjectives, numbers), with lemma, sense gloss, nominalization/POS aliases (`acquisition:n -> acquire.01`), and WordNet sense keys.
-2. **`roles.jsonl` (`24,353` rows):** Predicate-local role definitions (`lc.roledef.<roleset>.<local_name>`, e.g., `lc.roledef.buy.01.buyer`) with PropBank argument position, description, and native VerbNet/FrameNet role links. Role identity is local to each predicate—argument numbers (`ARG0`, `ARG1`) are never treated as global equivalence across predicates.
+1. **`predicates.jsonl` (`9,435` rows):** Every PropBank 3.4 roleset—`7,682` with a verb (`:v`) alias and `1,753` non-verbal rolesets (adjectives, nouns, numbers, adverbs, and prepositions)—with lemma, sense gloss, part-of-speech / noun-form aliases (for example, `acquisition:n -> acquire.01`), and WordNet sense keys.
+2. **`roles.jsonl` (`24,353` rows):** Predicate-local role definitions (`lc.roledef.<roleset>.<local_name>`, for example `lc.roledef.buy.01.buyer`) with PropBank argument slot (`ARG0`, `ARG1`, ...), description, and native VerbNet/FrameNet role links. Role identity is local to each predicate: numbered argument slots are never treated as equivalent across different predicates.
 3. **`external_links.jsonl` (`35,068` rows):** Typed, provenance-tagged links from each predicate to external resources:
-   - **FrameNet 1.7 (`7,401` rows):** `6,024` multi-model-verified links across `5,316` predicates (`3,768` audited native + `2,256` gap-filled; `1,349` noisy native links explicitly marked `rejected_by_*` and excluded from queries). **`3,856 / 6,024` (`64.0%`) carry explicit `role_map` entries** (`1,662` native + `2,194` Jev-aligned gap role maps).
-   - **SUMO (`21,054` rows — `9,435 / 9,435` = `100%` coverage):** `3,087` `linguist_native` WordNet-bridged links (`1,943` predicates) + `17,967` `jev_sumo_classified` multi-label `Merge.kif` links. Native and Jev links keep distinct `provenance` values and are 100% verified against the 46 ADR-0040-approved SUMO modules by automated test.
-   - **VerbNet 3.4 (`6,613` rows across `4,809` predicates):** `linguist_native` links.
-4. **`hierarchy_edges.jsonl` (`1,595` rows):** FrameNet specificity edges (`781` `Inherits from`, `556` `Uses`, `131` `Subframe of`, `127` `Perspective on`) with exact Frame Element role transforms (`1,589 / 1,595` non-empty).
-5. **`state_relations.jsonl` (`138` rows):** Persistent standing relations—`35` CC0 Wikidata properties (`employer`, `headquarters_location`, `owned_by`, `country_of_citizenship`, `chief_executive_officer`, ...) plus `103` Jev-filtered factual binary relations from SUMO `Merge.kif` (`spouse`, `inhabits`, `contains`, `connected`, `material`, `weight`, `believes`, `knows`, `wears`, `holdsObligation`, ...). Formal logic plumbing (`subclass`, `valence`, `trichotomizingOn`) and event case roles (`agent`, `patient`) are excluded.
+   - **FrameNet 1.7 (`7,401` rows):** `6,024` multi-model-verified links across `5,316` predicates (`3,768` audited native + `2,256` gap-filled), `1,349` noisy native links explicitly marked `rejected_by_*`, and `28` `three_model_disagreed` links. **`3,856 / 6,024` (`64.0%`) verified links carry explicit `role_map` entries** (`1,662` native + `2,194` Jev-aligned gap-fill role maps).
+   - **SUMO (`21,054` rows — `9,435 / 9,435` = `100%` coverage):** `3,087` `linguist_native` WordNet-bridged links (`1,943` predicates) plus `17,967` `jev_sumo_classified` multi-category `Merge.kif` links (`150` unique `jev_sumo_classified` classes; `426` unique SUMO classes overall in `0.5.0`). Native and Jev links carry separate `provenance` values. Because Jev links stack onto native links, predicates carry `1` to `10` combined SUMO links (`118` predicates added `0` new Jev links because their Jev-chosen classes already existed as native links). Every SUMO term in `0.5.0` (both `external_links.jsonl` and `state_relations.jsonl`) is verified by automated test against the 46 ADR-0040-approved SUMO modules.
+   - **VerbNet 3.4 (`6,613` rows across `4,809` predicates):** `linguist_native` links spanning `102` numeric top-level verb classes (`580` full subclass IDs).
+4. **`hierarchy_edges.jsonl` (`1,595` rows):** FrameNet frame-to-frame edges (`781` `Inherits from`, `556` `Uses`, `131` `Subframe of`, `127` `Perspective on`) with Frame Element role transforms (`1,589 / 1,595` non-empty).
+5. **`state_relations.jsonl` (`138` rows):** Persistent standing relations—`35` CC0 Wikidata properties (`lc.state:employer`, `lc.state:headquarters_location`, `lc.state:owned_by`, `lc.state:country_of_citizenship`, `lc.state:chief_executive_officer`, ...) plus `103` Jev-filtered factual binary relations from SUMO `Merge.kif` (`lc.state:spouse`, `lc.state:inhabits`, `lc.state:contains`, `lc.state:connected`, `lc.state:material`, `lc.state:weight`, `lc.state:believes`, `lc.state:knows`, `lc.state:wears`, `lc.state:holds_obligation`, ...). Formal logic and math relations (`subclass`, `valence`, `trichotomizingOn`) and event case roles (`agent`, `patient`) were excluded from the `Merge.kif` Jev-filtered pass (3 of the 35 Wikidata starter relations—`founded_by`, `operator`, `performer`—still reference `sumo_relation="agent"`).
 
 ---
 
-## 3. Safe coarse-to-fine roll-up (`LinguisticCoreV2.roll_up()`)
+## 3. Safe coarse-to-fine comparison (`LinguisticCoreV2.roll_up()`)
 
-`roll_up()` lets downstream systems compare near-synonymous or more-specific predicates (`buy.01` -> `Getting` <- `acquire.01`, `kill.01` & `murder.01` -> `Killing`) without silently collapsing opposites (`hire.01` vs `fire.02`) or violating directionality:
+`LinguisticCoreV2` lets downstream systems compare related predicates across FrameNet frames—for example, `find_by_frame("Getting", include_subframes=True)` unites `buy.01` (which rolls up from `Commerce_buy` to `Getting`) with `acquire.01` (mapped directly to `Getting`), while `kill.01` and `murder.01` share `Killing` directly—without silently collapsing opposites (`hire.01` vs. `fire.02`) or violating mapping direction:
 
-- **Directionality enforced by default:** `broaderThan` links (`384` verified links) are excluded from upward roll-up unless `include_broader_links=True`. Rejected links are never returned, even when `include_unverified=True`.
-- **Inheritance separated from converse perspective:** `Inherits from` is walked by default; `Perspective on` (e.g., `Commerce_buy` and `Commerce_sell` both pointing to `Commerce_goods-transfer`) is opt-in via `include_perspectives=True`, preserving Brian's ruling that converse predicates stay distinct unless explicitly aligned.
-- **Multi-FE role preservation:** When multiple FrameNet elements map to the same predicate-local role (e.g., `kill.01` maps both `Killer` and `Cause` to `killer`), `roll_up()` retains all of them through transforms instead of overwriting earlier keys.
-- **Specificity cap (`max_target_fanout`), not a hardcoded frame stoplist:** Ultra-generic hub frames (`Transitive_action`: 1,412 predicates; `Intentionally_act`: 1,121; `Intentionally_affect`: 589—where `hire.01` and `fire.02` collide at depth 1) are suppressed by measured predicate fan-out (`max_target_fanout=100`) rather than an ad-hoc list of frame names.
+- **Directionality enforced by default:** `broaderThan` links (`384` verified links) are excluded from upward `roll_up()` unless `include_broader_links=True`. Rejected links (`1,349` rows) are never returned, even when `include_unverified=True` (which adds only the `28` `three_model_disagreed` links).
+- **Inheritance separated from converse perspective:** `Inherits from` is walked by default. `Perspective on` (for example, `Commerce_buy` and `Commerce_sell` both pointing to `Commerce_goods-transfer`) is opt-in via `include_perspectives=True`, preserving Brian's ruling that converse predicates stay distinct unless explicitly aligned.
+- **Multiple Frame Elements per local role:** When multiple FrameNet Frame Elements map to the same predicate-local role (for example, `kill.01` maps both lowercase `cause` and `killer` to `killer`), `roll_up()` keeps all of them internally while composing transform steps so one does not erase another before checking `role_transforms`. The returned `RollUpStepV2.mapped_roles` dictionary records the first surviving super-frame element per local role.
+- **Specificity cap (`max_target_fanout`), not a hardcoded frame stoplist:** Overly broad parent frames—measured at `frame_predicate_count()`'s default `max_depth=4` as `Transitive_action` (`1,718` predicates), `Intentionally_act` (`1,406`), and `Intentionally_affect` (`725`)—can collapse unrelated or opposite actions (`hire.01` and `fire.02` collide at depth 1 on `Intentionally_affect` and at depth 2 on `Intentionally_act` and `Transitive_action`). `roll_up()` defaults to `max_target_fanout=None`; callers performing paraphrase matching pass an explicit cap such as `max_target_fanout=100` to suppress overly broad parent frames by measured size rather than a hardcoded stoplist.
 
 ---
 
 ## 4. Jev-only top-down routing over unmodified SUMO `Merge.kif`
 
-### Why pure SUMO + Jev (and why we did not redesign SUMO or use raw embeddings)
+### Why unmodified SUMO `Merge.kif` + Jev (and why we set embeddings aside for now)
 
-1. **Why we kept unmodified SUMO `Merge.kif`:** Among our three expert hierarchies, FrameNet 1.7 has `363` disconnected roots (`281` standalone frames) and VerbNet 3.4 covers verbs only (`103` Levin classes). SUMO `Merge.kif` is the only unified, single-root ontology covering **events (`Process`: 226 nodes), persistent states (`Relation`), and qualities (`Attribute`: 54 nodes)**. Inventing custom top-level categories would be arbitrary; instead, we kept `Merge.kif` unmodified and solved both the original 79% unmapped gap and overlapping categories by attaching all `9,435` predicates **multi-label** (1–3 SUMO classes per predicate).
-2. **Why Jev fits top-down routing:** TypeSafe AI's System One model Jev (hosted on OpenRouter at `POST /api/v1/decisions`, `~typesafe/jev-latest`) evaluates up to `255` discrete `choice` options—and multiple parallel questions over the same input—in a single non-autoregressive pass at `$0.042/1M` input tokens and `$0` output tokens (`~0.3s`/call).
-3. **Why we put embeddings aside for now:** A direct test of raw sentence-to-dictionary embeddings (`openai/text-embedding-3-small`) on 12 idioms scored only `3/12` (`25%`), partly because proper nouns polluted vector similarity (`"Acme"` matched `accrete.01` and `ace.01`). Standalone Jev over unmodified SUMO beat both lexical lookup and raw embeddings cleanly while staying simpler (`0.851 F1`, `0.909` precision on the clean 62-pair key; `$0.00019`–`$0.00041`/sentence). A hybrid embedding + Jev approach remains an option later if standalone Jev hits a ceiling.
+1. **Why we kept unmodified SUMO `Merge.kif`:** Among our three expert-authored hierarchies, FrameNet 1.7 in `data/sumo_plus.db` has `480` roots (`398` standalone frames under `Inheritance` across `1,221` frames), and VerbNet 3.4 covers verbs only (`102` numeric top-level classes). SUMO `Merge.kif` is the only unified, single-root ontology covering **events (`Process`: `226` nodes), persistent states (`Relation`), and qualities (`Attribute`: `54` nodes)**. Inventing custom top-level domains would be arbitrary; instead, we kept `Merge.kif` unmodified and solved both the original 79% unmapped gap and overlapping categories by attaching each predicate to 1–3 Jev-classified SUMO classes (so an action like `buy.01` can appear under every branch where it belongs).
+2. **Why Jev fits top-down routing:** TypeSafe AI's Jev decision model (hosted on OpenRouter at `POST /api/v1/decisions`, `~typesafe/jev-latest`) evaluates up to `255` discrete `choice` options—and multiple parallel questions over the same text—in a single forward pass without generating prose tokens. Published pricing as of 2026-12-21 is `$0.042/1M` input tokens and `$0` output tokens; measured per-call latency in `evaluation/jev_sumo_full_v1/summary.json` was `~0.10–0.15s` typical (`0.27s` mean including a `1.93s` outlier).
+3. **Why we put embeddings aside for now:** In an unretained exploratory check of raw sentence-to-dictionary embeddings (`openai/text-embedding-3-small`) on 12 idioms, recall was `3/12` (`25%`), partly because proper nouns distorted vector similarity (`"Acme"` matched `accrete.01` and `ace.01`). By contrast, on the clean 62-pair canonicalization benchmark (`evaluation/jev_sumo_full_v1/REPORT.md`), **pure Jev top-1 predicate routing over unmodified SUMO `Merge.kif`** (`$0.00019`–`$0.00041`/sentence for Jev routing), paired with `claude-haiku-5.5` for role/entity/scope extraction (`$0.0299` total for 66 pairs), scored **`0.851 F1` (`0.909` precision, `2` false positives)**—beating the lexical baseline without keyword lookup or embeddings. A hybrid embedding + Jev approach remains an option later if standalone Jev hits a ceiling.
 
 ### How `JevSumoRouter.route()` works step by step
 
 ```mermaid
 flowchart TD
-    In["Input: context + optional target span"] --> C1["Call 1 (1 Jev pass): top_kind + polarity + modality + aspect"]
-    C1 -->|"Relation (p >= 0.55)"| Rel["1 Jev choice over 138 state relations"]
-    C1 -->|"Process or Attribute"| Walk["Top-k beam walk down SUMO Merge.kif (depth-1 beam=3, deeper beam=2)"]
-    Walk -->|"Leaf pool <= 150"| Final["Final Jev choice over candidate PropBank cards (+ FrameNet gloss)"]
-    Walk -->|"Dense leaf > 150"| Narrow["Zero-truncation narrowing: FrameNet sub-tier -> parallel chunked Jev tournament"]
+    In["Input: sentence + optional target and context"] --> C1["Call 1 (1 Jev pass): top_kind + polarity + modality + aspect"]
+    C1 -->|"Relation (p >= 0.55, <= 250 states)"| Rel["1 Jev choice over 138 state relations"]
+    C1 -->|"Process or Attribute (adds states if 0.20 <= p < 0.55)"| Walk["Top-k multi-branch walk down SUMO Merge.kif (depth-1 width=3, deeper width=2)"]
+    Walk -->|"Leaf pool <= 150"| Final["Final Jev choice over candidate PropBank cards (+ FrameNet frame names)"]
+    Walk -->|"Dense leaf > 150"| Narrow["No-truncation narrowing: FrameNet frame choice -> parallel chunked Jev rounds"]
     Narrow --> Final
-    Rel --> Out["SumoRouteResultV1: selected_id + calibrated probs + scope + SUMO path trace"]
+    Rel --> Out["SumoRouteResultV1: selected_id + raw model probabilities + scope + SUMO path trace"]
     Final --> Out
 ```
 
-- **Bundled Call-1 scope:** Call 1 evaluates `top_kind`, `polarity` (`affirmed`/`negated`), `modality` (`actual`/`agreed`/`planned`/`possible`/`attempted`/`required`), and `aspect` (`completed`/`ongoing`/`prospective`) in parallel in one request (`6/6` on flagship scope contrasts in `evaluation/pack_050_verification/REPORT.md`).
-- **Zero-truncation dense leaves:** Dense `Merge.kif` leaves (e.g., `Stating` = 785 predicates, `Managing` = 709) are never truncated alphabetically. `JevSumoRouter` narrows pools `> 150` via verified FrameNet frames first and parallel chunked Jev tournaments second.
-- **Tiny-leaf parent fallback:** If a winning SUMO leaf has `< 5` predicates, the router includes its immediate SUMO parent's predicates so overly narrow leaves do not starve the final choice.
+- **Bundled Call-1 scope:** Call 1 evaluates `top_kind`, `polarity` (`affirmed`/`negated`), `modality` (`actual`/`agreed`/`planned`/`possible`/`attempted`/`required`), and `aspect` (`completed`/`ongoing`/`prospective`) in parallel in one request (`6/6` on flagship scope contrasts in [evaluation/pack_050_verification/REPORT.md](../evaluation/pack_050_verification/REPORT.md)).
+- **No alphabetical truncation on dense leaves:** Dense `Merge.kif` leaves (for example, `Stating` has `785` direct predicates, `Managing` has `709`) are never cut off alphabetically. Whenever winning leaves collect `> 150` predicates, `JevSumoRouter` narrows by verified FrameNet frames first and splits any remaining large set into parallel chunks of `<= 150` scored by Jev so every predicate is evaluated.
+- **Tiny-leaf parent fallback:** If a winning SUMO leaf has `< 5` predicates, the router adds its immediate SUMO parent's predicates so overly narrow leaves do not leave the final choice with too few options.
 
 ---
 
 ## 5. Context + target spans and multi-event reification
 
-Bare isolated sentences can be genuinely ambiguous (`"Acme gave Jane the ax."` without context can literally mean handing over a tool), and single sentences often contain **multiple nested events** where one reified event fills a role inside another.
+Bare isolated sentences can be genuinely ambiguous (`"Acme gave Jane the ax."` without context can literally mean handing over a tool), and single sentences often contain **multiple nested events** where one event acts as an object filling a slot inside another event (reification / objectification).
 
-`JevSumoRouter.route(context, target=...)` therefore separates the **surrounding context** (used to resolve idioms and scope) from the **specific target mention** being classified:
+`JevSumoRouter.route(sentence, *, target=None, context=None, ...)` therefore lets callers pass the **surrounding context** (either as the first `sentence` argument alongside `target="..."`, or via both `context=` and `target=`) so Jev uses the full context to resolve idioms while classifying specifically the `target` mention:
 
-- **Contextual disambiguation (`evaluation/pack_050_verification/REPORT.md`, `CI01`–`CI02`):**
-  - `route("After Q3 budget cuts, Acme gave Jane the ax on Friday.", target="gave Jane the ax")` -> **`fire.02`**
-  - `route("Before heading into the woods to chop firewood, Acme gave Jane the ax and a rope.", target="gave Jane the ax")` -> **`give.01`**
-- **Multi-event reification (`CI04`–`CI07`):**
-  - `"Under antitrust pressure, Acme called off the merger with Beta."` routes into **two linked assertions**:
-    - `e1` (`target="the merger"`): `lc:merge.01` with `scope=(negated, planned, prospective)` (embedded/reified—not asserted as completed).
-    - `e2` (`target="called off"`): `lc:abort.01` / `lc:cancel.01` with `ARG1` (`cancelled`) pointing to `e1` via `FillerRefV1(filler_kind="relation_assertion", filler_id="e1")`.
-  - `"In a press release today, Acme announced the acquisition of Beta."` routes into:
-    - `e1` (`target="the acquisition"`): `lc:acquire.01` (embedded content of the announcement).
-    - `e2` (`target="announced"`): `lc:announce.01` with `ARG1` (`utterance`) pointing to `e1`.
+- **Contextual disambiguation ([evaluation/pack_050_verification/REPORT.md](../evaluation/pack_050_verification/REPORT.md)):**
+  - `router.route("After Q3 budget cuts, Acme gave Jane the ax on Friday.", target="gave Jane the ax")` -> **`fire.02`**
+  - `router.route("Before heading into the woods to chop firewood, Acme gave Jane the ax and a rope.", target="gave Jane the ax")` -> **`give.01`**
+- **Manual two-call multi-event reification examples:** `JevSumoRouter.route()` classifies one mention per call—it does **not** automatically split sentences or construct `RelationAssertionV1` objects yet. The two examples below show the verified two-call `route()` outputs from `scripts/eval_pack_050.py` and how a future consumer wrapper links them using the candidate `RelationAssertionV1` / `FillerRefV1` schema:
+  - `"Under antitrust pressure, Acme called off the merger with Beta."`
+    - Span 1 (`target="the merger"`): routed to `lc:merge.01` with `scope=(negated, planned, prospective)` (embedded event `e1`, not asserted as completed).
+    - Span 2 (`target="called off"`): routed to `lc:abort.01` (outer event `e2`, whose `entity_aborted` slot—or `cancelled` if `lc:cancel.01` is selected—would point to `e1` via `FillerRefV1(filler_kind="relation_assertion", filler_id="e1")`). *Known caveat:* Jev's bundled Call-1 scope pass marked `"called off"` with `polarity="negated"` (`0.87`), double-marking negation on an already-negative verb (`abort.01`).
+  - `"In a press release today, Acme announced the acquisition of Beta."`
+    - Span 1 (`target="the acquisition"`): routed to `lc:acquire.01` (embedded event `e1`).
+    - Span 2 (`target="announced"`): routed to `lc:announce.01` (outer event `e2`, whose `utterance` slot would point to `e1`).
 
 ---
 
 ## 6. Known gaps and open work
 
-- **Multi-event decomposition wrapper (consumer/extraction layer):** `JevSumoRouter` routes one `(target, context)` mention at a time. Splitting a sentence into its constituent mentions and assembling linked `RelationAssertionV1` graphs (plus filling entity/value roles) is the next consumer-side step.
-- **Unlinked FrameNet predicates:** `4,119 / 9,435` predicates (`~2,366` verbs + `~1,753` non-verbs) still have no verified FrameNet link, and `36` gap-filled links lacked Frame Elements in `0.4.0` for Jev role alignment.
-- **State relations beyond `Merge.kif`:** `0.5.0` carries `138` persistent state relations (`35` Wikidata + `103` `Merge.kif`). The other 45 ADR-0040-approved SUMO modules contain `~800+` additional domain binary relations if broader domain state coverage is needed later.
-- **Verb-expressed states vs. `Relation`:** Sentences using everyday verbs for states (`"Alice wears a blue wool coat"`, `"Alice believes the deal will close"`) naturally route to PropBank `wear.01` / `believe.01` (`Process`) rather than `lc.state:wears` / `lc.state:believes` (`Relation`). Cross-linking equivalent PropBank rolesets and `lc.state:*` relations is an explicit future cleanup item.
+- **Multi-event decomposition wrapper (consumer/extraction layer):** `JevSumoRouter` routes one `(target, context)` mention at a time. Splitting a sentence into mentions, extracting entity/value role fillers, and assembling linked `RelationAssertionV1` graphs is the next consumer-side step.
+- **Unlinked FrameNet predicates and remaining missing role maps:** `4,119 / 9,435` predicates (`3,091` verbs + `1,028` non-verbal) still have no verified FrameNet link, and `62` gap-filled links still have no `role_map` (`36` lacked Frame Elements in `0.4.0`, `2` lacked roles, `24` returned empty Jev alignments).
+- **State relations beyond `Merge.kif`:** `0.5.0` carries `138` persistent state relations (`35` Wikidata + `103` `Merge.kif`). The other 45 ADR-0040-approved SUMO modules contain `806` additional non-function binary relations (`993` total `arity=2`) if broader domain state coverage is needed later.
+- **Verb-expressed states vs. `Relation`:** Sentences using everyday verbs for states (`"Alice wears a blue wool coat"`, `"Alice believes the deal will close"`) route to PropBank `wear.01` / `believe.01` (`Process`) rather than `lc.state:wears` / `lc.state:believes` (`Relation`). Cross-linking equivalent PropBank rolesets and `lc.state:*` relations is an open follow-up item.
+- **Scope double-negation on negative verbs:** Fixing Call 1 so inherently negative predicates (`abort.01`, `cancel.01`) report `polarity="affirmed"` for the cancellation act itself while marking the embedded target event as negated/unoccurred.

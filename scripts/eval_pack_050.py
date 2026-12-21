@@ -2,7 +2,7 @@
 
 Tests four capabilities over the self-contained 0.5.0 pack (9,435 predicates + 138 state relations):
 1. Bundled Call-1 Jev scope (`polarity`, `modality`, `aspect`) on 6 flagship contrast sentences.
-2. Contextualized idiom disambiguation (`route(target, context=...)`) on contrasting contexts.
+2. Contextualized idiom disambiguation (`route(sentence, *, target=...)`) on contrasting contexts.
 3. Multi-event reification / nesting (`called off` + `the merger`; `announced` + `the acquisition`).
 4. Expanded 138 persistent state relations (Wikidata + newly added Merge.kif factual states).
 """

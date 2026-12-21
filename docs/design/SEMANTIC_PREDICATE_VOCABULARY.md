@@ -150,17 +150,21 @@ internal-only source.
   by `onto-canon6` (5,995 predicates / 908 roles plus explicit predicate
   relations, role correspondences, and symmetric role pairs) and tested by the
   M1/M3/M4 construction probes.
-- `linguistic_core@0.4.0` (`linguistic-core-v2` schema, read via
-  `LinguisticCoreV2`) now ships alongside `0.3.3` with 9,435 PropBank 3.4
-  rolesets (`7,682` with verb aliases, `1,753` non-verbal), 24,353
-  predicate-local role definitions, 6,024 multi-model-verified FrameNet links
-  across 5,316 unique predicates (`3,768` native + `2,256` gap-fill; `1,349`
-  noisy native links rejected), 6,613 VerbNet 3.4 links (`4,809` predicates),
-  3,087 ADR-0040-approved SUMO links (`1,943` predicates), 1,595 FrameNet
-  hierarchy edges, and 35 CC0 Wikidata + SUMO state relations. Known `0.4.0`
-  gaps remain explicit: 4,119 predicates have no verified FrameNet link, 0 of
-  2,256 gap-filled links carry role maps (1,662 of 6,024 verified links have
-  non-empty role maps), and 7,492 predicates have no SUMO link.
+- `linguistic_core@0.5.0` (`linguistic-core-v2` schema, read via
+  `LinguisticCoreV2` and `JevSumoRouter.from_pack()`) is now the current v2
+  pack alongside `0.3.3` and `0.4.0`, with 9,435 PropBank 3.4 rolesets
+  (`7,682` with verb aliases, `1,753` non-verbal), 24,353 predicate-local role
+  definitions, 6,024 multi-model-verified FrameNet links across 5,316 unique
+  predicates (`3,768` native + `2,256` gap-fill; `1,349` noisy native links
+  rejected; `28` `three_model_disagreed`; `3,856 / 6,024` carry `role_map`
+  entries including `+2,194` Jev gap-fill alignments), 6,613 VerbNet 3.4 links
+  (`4,809` predicates), 100% SUMO `Merge.kif` coverage (`3,087`
+  `linguist_native` + `17,967` `jev_sumo_classified` links, 100% ADR-0040
+  verified), 1,595 FrameNet hierarchy edges, and 138 persistent state relations
+  (`35` CC0 Wikidata + `103` Jev-filtered factual `Merge.kif` relations). Known
+  `0.5.0` gaps remain explicit: 4,119 predicates (`3,091` verbs + `1,028`
+  non-verbal) have no verified FrameNet link, and 62 gap-filled links still
+  lack a `role_map`.
 - Plan 0147 governance/inventory scaffolding (`config/first_release_inventory_v1.yaml`
   and `evaluation/first_release_inventory/`) was removed in commit `7ce4312`;
   M1 (`evaluation/semantic_construction/`), M3 (`evaluation/propbank_examples/`),
@@ -939,14 +943,14 @@ encountered if a later milestone proposes selecting restricted NomBank
 components, publishing an integrated release, or materially changing a consumer
 contract.
 
-**Exact next action:** return the generic machinery to Linguistic Core's own M4
-integration path. Extend the acquisition-family directional mapping report to
-identify the predicate-local source and target role definitions used by each
-role transform, while retaining the existing reusable `lc.role.*` concepts and
-exact donor evidence. This tests the new role grammar in LC's real mapping
-construction rather than only consumer conformance fixtures. Do not change the
-published 0.3.3 pack until that additive M4 report passes its existing negative
-cases and exact-source checks.
+**Exact next action:** keep `0.3.3` pinned and unchanged for existing v1
+consumers (`onto-canon6`) and M1/M3/M4 probes, while advancing the `0.5.0` v2
+track on two concrete items documented in [ARCHITECTURE_V2.md](../ARCHITECTURE_V2.md):
+(1) build a multi-event `(target, context)` decomposition wrapper that turns
+nested sentences into linked `RelationAssertionV1` graphs (and fixes Call-1
+double-negation on inherently negative verbs like `abort.01`), and (2) close
+remaining `0.5.0` vocabulary gaps (`4,119` predicates without verified FrameNet
+links and cross-links between verb-expressed states and `lc.state:*`).
 
 ## The sibling project, and why it is not a competitor
 
