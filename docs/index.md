@@ -1,0 +1,36 @@
+# `linguistic-core` Documentation Index
+
+Entry point for all technical guides, architecture decisions, diagrams, evaluation scoreboards, and historical design records in `linguistic-core` (`v0.5.0`).
+
+---
+
+## Core v2 Guides (Start Here)
+
+| Document | What it covers |
+| --- | --- |
+| [ARCHITECTURE_V2.md](ARCHITECTURE_V2.md) | Plain-English overview of `linguistic_core@0.5.0`, `LinguisticCoreV2.roll_up()`, the Jev SUMO `Merge.kif` router, `MultiEventExtractor`, milestones A–D, and known gaps. |
+| [USAGE_AND_API.md](USAGE_AND_API.md) | Installation (wheel & checkout), CLI (`linguistic-core`), and Python API reference with exact signatures and runnable examples for `LinguisticCoreV2`, `JevSumoRouter`, `MultiEventExtractor`, and `compare_graphs()`. |
+| [PACK_SCHEMA_V2.md](PACK_SCHEMA_V2.md) | Exact file schemas for `manifest.yaml` and the 5 JSONL files in `0.5.0`, provenance tags, `StateRelationV1` conventions, and the Jev build/rebuild pipeline. |
+| [EVALUATION_SUMMARY.md](EVALUATION_SUMMARY.md) | Consolidated scoreboard, costs, and lessons learned across all 6 v2 evaluations (including Milestone C, wild multi-paragraph text, and live Wikipedia articles). |
+| [diagrams/architecture_v2_explorer.html](diagrams/architecture_v2_explorer.html) | Self-contained interactive visual explorer (open directly in any desktop browser; blue/orange/grey colorblind-safe palette). |
+
+---
+
+## Architecture Decision Records (`docs/adr/`)
+
+| ADR | Status | Decision |
+| --- | --- | --- |
+| [ADR-0040](adr/0040-sumo-module-licensing-publish-under-open-terms.md) | Accepted | SUMO module allowlist (46 approved modules) and GPL-compatible open publication terms. |
+| [ADR-0041](adr/0041-jev-sumo-merge-kif-routing.md) | Accepted | Jev-only top-down routing over unmodified SUMO `Merge.kif` (and why raw embeddings / custom top-level domain redesign were set aside). |
+| [ADR-0042](adr/0042-multi-event-decomposition-and-reification.md) | Accepted | Three-stage `MultiEventExtractor` separating LLM surface span decomposition from Jev canonical predicate/scope/role grounding and `RelationAssertionV1` projection. |
+| [ADR-0043](adr/0043-deterministic-graph-comparison.md) | Accepted | Zero-LLM cross-passage `compare_assertions()` / `compare_graphs()` combining exact IDs, state cross-links, bounded `roll_up()`, FrameNet role alignment, `ScopeJudgmentV1`, and whole-token participant matching. |
+
+---
+
+## Living Design Specification & Historical Lineage (`docs/design/`)
+
+| Document | Purpose |
+| --- | --- |
+| [design/SEMANTIC_PREDICATE_VOCABULARY.md](design/SEMANTIC_PREDICATE_VOCABULARY.md) | Declared repository wiki equivalent: formal semantic contract, settled user rulings, v1 (`0.3.3`) construction lineage (`M1`–`M4`), and cross-project boundaries. |
+| [design/DESIGN_LOG.md](design/DESIGN_LOG.md) | Reverse-chronological log of overturned claims, empirical discoveries, and milestone updates. |
+| [retired/FACT_ORIENTED_HYPERGRAPH_COMPILER_BRIEF.md](retired/FACT_ORIENTED_HYPERGRAPH_COMPILER_BRIEF.md) | Retired historical brief whose settled commitments were incorporated into the living design. |

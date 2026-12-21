@@ -5,7 +5,8 @@ This document is the plain-English technical guide to the current `linguistic-co
 - For the project's broader goals, formal semantic contract, and v1 (`0.3.3`) construction lineage, see [docs/design/SEMANTIC_PREDICATE_VOCABULARY.md](design/SEMANTIC_PREDICATE_VOCABULARY.md).
 - For chronological history of overturned claims and milestone updates, see [docs/design/DESIGN_LOG.md](design/DESIGN_LOG.md).
 - For SUMO module licensing rules, see [docs/adr/0040-sumo-module-licensing-publish-under-open-terms.md](adr/0040-sumo-module-licensing-publish-under-open-terms.md). **Licensing reminder:** although individual rows carry `CC0-1.0` (Wikidata) or `IEEE-SUMO` (`Merge.kif`) source tags, the combined `0.5.0` pack derives from PropBank (`CC BY-SA 4.0`) and GPL SUMO modules and must be distributed under GPL-compatible open terms per ADR-0040.
-- For architectural decisions behind the v2 router and multi-event wrapper, see [ADR-0041 (Jev-only SUMO `Merge.kif` routing)](adr/0041-jev-sumo-merge-kif-routing.md) and [ADR-0042 (Three-stage multi-event extraction & reification)](adr/0042-multi-event-decomposition-and-reification.md).
+- For the full documentation index, API reference, pack schema, and consolidated evaluation scoreboard, see [docs/index.md](index.md), [USAGE_AND_API.md](USAGE_AND_API.md), [PACK_SCHEMA_V2.md](PACK_SCHEMA_V2.md), and [EVALUATION_SUMMARY.md](EVALUATION_SUMMARY.md).
+- For architectural decisions behind the v2 stack, see [ADR-0041 (Jev-only SUMO `Merge.kif` routing)](adr/0041-jev-sumo-merge-kif-routing.md), [ADR-0042 (Three-stage multi-event extraction & reification)](adr/0042-multi-event-decomposition-and-reification.md), and [ADR-0043 (Deterministic cross-passage graph comparison)](adr/0043-deterministic-graph-comparison.md).
 - For an interactive browser-viewable visual diagram explorer, open [docs/diagrams/architecture_v2_explorer.html](diagrams/architecture_v2_explorer.html).
 
 ---

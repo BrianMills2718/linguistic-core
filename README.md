@@ -56,27 +56,20 @@ The roadmap declares and justifies its machine-checkable `durable_solo`
 
 ## What's here
 
-- `docs/design/` — the living design (`SEMANTIC_PREDICATE_VOCABULARY.md`) and
-  its decision log (`DESIGN_LOG.md`).
-- `ontology_packs/linguistic_core/` — the versioned, compiled vocabulary
-  pack (predicates, roles, entity types, hierarchy, constraints) as
-  JSONL + a manifest per version.
-- `src/linguistic_core/` — the pack compiler, source projection loaders
-  (PropBank, FrameNet, SUMO), semantic-construction contract, role/relation
-  contracts, `LinguisticCoreV2` query API, and the Jev-only SUMO `Merge.kif`
-  top-down router (`jev_sumo_router.py`).
-- `evaluation/` — active construction, M4 integration, and full-scale Jev SUMO
-  routing evidence (`evaluation/jev_sumo_full_v1/`; superseded probes live
-  under `evaluation/_archive/`).
-- `experimental_grounding/` — separate, deferred grounded-word-meaning overview
-  and probes (zero imports from `src/linguistic_core/`).
-- `scripts/` — CLI entry points for compiling, auditing, and verifying
-  the pack against its donor sources (historical derivation scripts live under
-  `scripts/_archive/`).
-- `tests/` — the pack's own standalone test suite (schema/compiler
-  correctness; does not depend on onto-canon6's runtime).
-- `docs/adr/0040-...` — the licensing decision this pack's publication
-  terms rely on.
+- [`docs/index.md`](docs/index.md) — full documentation index:
+  - [`docs/ARCHITECTURE_V2.md`](docs/ARCHITECTURE_V2.md) — plain-English architecture & design guide (`0.5.0`).
+  - [`docs/USAGE_AND_API.md`](docs/USAGE_AND_API.md) — wheel installation, `linguistic-core` CLI, and Python API reference.
+  - [`docs/PACK_SCHEMA_V2.md`](docs/PACK_SCHEMA_V2.md) — exact JSONL pack schemas, provenance tags, and Jev build pipeline.
+  - [`docs/EVALUATION_SUMMARY.md`](docs/EVALUATION_SUMMARY.md) — consolidated scoreboard across all 6 v2 evaluations.
+  - [`docs/diagrams/architecture_v2_explorer.html`](docs/diagrams/architecture_v2_explorer.html) — interactive browser-viewable architecture diagram.
+  - `docs/adr/` — accepted decisions (`ADR-0040` licensing, `ADR-0041` Jev SUMO routing, `ADR-0042` multi-event extraction, `ADR-0043` deterministic graph comparison).
+  - `docs/design/` — the living design (`SEMANTIC_PREDICATE_VOCABULARY.md`) and chronological decision log (`DESIGN_LOG.md`).
+- `ontology_packs/linguistic_core/` — versioned, SHA-256-verified compiled vocabulary packs (`0.1.0`–`0.5.0`).
+- `src/linguistic_core/` — `LinguisticCoreV2` query/roll-up API, `JevSumoRouter` (`jev_sumo_router.py`), `MultiEventExtractor` (`multi_event_extractor.py`), deterministic `compare_graphs()` (`graph_compare.py`), pack compiler, and donor projection contracts.
+- `evaluation/` — retained v1 construction and v2 evaluation evidence (`jev_sumo_full_v1/`, `pack_050_verification/`, `milestone_b_multi_event/`, `milestone_c_poc/`, `milestone_d_wild_text/`, `real_wikipedia_eval/`).
+- `experimental_grounding/` — separate, deferred grounded-word-meaning overview and probes (zero imports from `src/linguistic_core/`).
+- `scripts/` — CLI scripts for compiling, aligning, verifying, and benchmarking the pack.
+- `tests/` — standalone test suite (`196 passed, 8 skipped`).
 
 ## Licensing and attribution
 
