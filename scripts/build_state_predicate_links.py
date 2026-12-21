@@ -186,12 +186,15 @@ def main(argv: list[str] | None = None) -> int:
 
     criteria = {
         "EQUIVALENT_STATE": (
-            "YES — this PropBank roleset directly expresses the same standing state, relation, or property "
-            "(or its converse/active verbal form, e.g., employer <-> employ.01 / work.01, wears <-> wear.01, "
-            "believes <-> believe.01, inhabits <-> live.01 / inhabit.01, weight <-> weigh.01 / heavy.01)."
+            "YES — this PropBank roleset directly expresses the SAME persistent state/relationship at the SAME "
+            "domain generality (e.g., employer <-> employ.01 / work.01, wears <-> wear.01, believes <-> believe.01, "
+            "inhabits <-> inhabit.01, owned_by <-> own.01 / possess.01, contains <-> contain.01). "
+            "Reject if the state relation is strictly narrower in domain than the general verb "
+            "(for example, head.01 leads ANY organization, NOT specifically head_of_government; "
+            "own.01 owns ANY thing, NOT specifically parent_organization)."
         ),
         "NOT_EQUIVALENT": (
-            "NO — this PropBank roleset is a different sense, an unrelated action, or only loosely related."
+            "NO — different sense, unrelated action, or domain-scope mismatch (one is strictly narrower than the other)."
         ),
     }
 

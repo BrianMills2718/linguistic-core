@@ -161,8 +161,8 @@ internal-only source.
   (`4,809` predicates), 100% SUMO `Merge.kif` coverage (`3,087`
   `linguist_native` + `17,967` `jev_sumo_classified` links, 100% ADR-0040
   verified), 1,595 FrameNet hierarchy edges, and 138 persistent state relations
-  (`35` CC0 Wikidata + `103` Jev-filtered factual `Merge.kif` relations; `33`
-  cross-linked to `52` equivalent PropBank predicates). Known `0.5.0` gaps remain
+  (`35` CC0 Wikidata + `103` Jev-filtered factual `Merge.kif` relations; `21`
+  cross-linked to `28` equivalent PropBank predicates). Known `0.5.0` gaps remain
   explicit: 4,119 predicates (`3,091` verbs + `1,028` non-verbal) have no
   verified FrameNet link, and 92 verified links still lack a `role_map`.
 - Plan 0147 governance/inventory scaffolding (`config/first_release_inventory_v1.yaml`
@@ -791,7 +791,7 @@ Two pack schemas currently coexist in `ontology_packs/linguistic_core/`:
   links, 100% SUMO `Merge.kif` reachability (`3,087` `linguist_native` + `17,967`
   `jev_sumo_classified` links, 100% ADR-0040 verified), 1,595 FrameNet hierarchy
   edges, and 138 persistent state relations (`35` CC0 Wikidata + `103` factual
-  `Merge.kif` SUMO relations; `33` cross-linked to `52` PropBank predicates). `0.4.0` remains retained alongside `0.5.0`.
+  `Merge.kif` SUMO relations; `21` cross-linked to `28` PropBank predicates). `0.4.0` remains retained alongside `0.5.0`.
 
 Shipping `0.5.0` closes the 79% SUMO routing gap, raises verified FrameNet
 role-map coverage from `27.6%` to `98.5%`, and expands persistent state

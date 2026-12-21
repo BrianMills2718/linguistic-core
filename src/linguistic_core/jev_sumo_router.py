@@ -598,6 +598,7 @@ class JevSumoRouter:
         *,
         state_text: str,
         candidate_ids: list[str],
+        focus_phrase: str = "the main action in this sentence",
         max_direct: int = 150,
     ) -> tuple[list[str], int, float]:
         """Zero-truncation narrowing for dense SUMO leaves (> max_direct candidates).
@@ -637,7 +638,8 @@ class JevSumoRouter:
                 fn_res = self.client.choose(
                     state=state_text,
                     instructions=(
-                        "Which FrameNet semantic frame best matches the main action in this sentence?"
+                        f"Which FrameNet semantic frame best matches {focus_phrase}? "
+                        "Classify ONLY that target mention itself, not an outer governing verb."
                     ),
                     criteria=frame_criteria,
                 )
@@ -667,8 +669,8 @@ class JevSumoRouter:
                 return self.client.choose(
                     state=state_text,
                     instructions=(
-                        "Select the closest canonical PropBank predicate (or state relation) "
-                        "for the main event or claim in this sentence."
+                        f"Select the closest canonical PropBank predicate (or state relation) for {focus_phrase}. "
+                        "Classify ONLY that target mention itself, not an outer governing verb."
                     ),
                     criteria=crit,
                 )
@@ -814,6 +816,7 @@ class JevSumoRouter:
                 narrowed_states, extra_c, extra_usd = self._narrow_large_pool(
                     state_text=state_text,
                     candidate_ids=sorted(state_criteria),
+                    focus_phrase=focus_phrase,
                     max_direct=max_final_candidates,
                 )
                 jev_calls += extra_c
@@ -875,7 +878,8 @@ class JevSumoRouter:
                     state=state_text,
                     instructions=(
                         f"Which SUMO Merge.kif subclass of {node} best describes {focus_phrase}? "
-                        "Use the full surrounding context to interpret idioms and business phrasings by their true meaning."
+                        "Use the full surrounding context to interpret idioms by their true meaning, "
+                        "but classify ONLY the target mention itself (not an outer governing verb)."
                     ),
                     criteria=criteria,
                 )
@@ -961,6 +965,7 @@ class JevSumoRouter:
             candidate_ids, extra_calls, extra_cost = self._narrow_large_pool(
                 state_text=state_text,
                 candidate_ids=candidate_ids,
+                focus_phrase=focus_phrase,
                 max_direct=max_final_candidates,
             )
             jev_calls += extra_calls
@@ -973,7 +978,8 @@ class JevSumoRouter:
             state=state_text,
             instructions=(
                 f"Select the single most accurate canonical PropBank predicate (or state relation) for {focus_phrase}. "
-                "Interpret idioms and nominalizations using the full surrounding context."
+                "Interpret idioms and nominalizations using the full surrounding context, "
+                "but classify ONLY the target mention itself (not an outer governing verb)."
             ),
             criteria=final_criteria,
         )

@@ -1,5 +1,14 @@
 # Design log
 
+## 2026-12-21 — Milestone D (Phase 1) wild-text stress test & 3 systemic fixes (`evaluation/milestone_d_wild_text/`)
+
+Stress-tested `MultiEventExtractor` on 6 realistic messy multi-paragraph passages (Slack engineering incident thread, dense SEC M&A filing, two-paragraph investigative news with conflicting claims, clinical trial abstract, regulatory compliance clause, and biographical Wikipedia-style passage) and fixed three systemic root causes exposed by full-trace inspection:
+
+1. **Dense-leaf target-span focus bug (`jev_sumo_router.py`):** `_narrow_large_pool()` previously asked Jev for `"the main action in this sentence"` even when `target` was set, causing embedded spans (`"v4 migration"`, `"hit quarterly targets"`) to bleed into outer verbs (`defer.01`, `miss.02`). Passing `focus_phrase` into both FrameNet narrowing and chunked tournament rounds fixed both (`v4 migration -> overhaul.01`, `hit -> achieve.01`) and is now covered by a regression test in `test_jev_sumo_router.py`.
+2. **Chained control verbs & modal auxiliaries (`multi_event_extractor.py`):** Tightened Stage 1's prompt to split control verb chains (`agreed to acquire -> agree.01 + acquire.01`, `threatened to block -> threaten.01 + block.01`, `voted to walk away -> vote.01 + bail_out.01`), keep modal auxiliaries (`must report -> report.01` with `modality=required`) in scope, and keep `target_span` concise.
+3. **State-predicate domain-scope specialization (`build_state_predicate_links.py`):** Tightened `EQUIVALENT_STATE` to reject narrow-domain false equivalences (`head.01` != `head_of_government`, `own.01` != `parent_organization`), cleaning `0.5.0` state cross-links from `33 -> 21` high-precision state relations (`28` links).
+4. **Re-verified live (`evaluation/milestone_d_wild_text/REPORT.md`):** `60` assertions, `21` nested `relation_assertion` links, `0` `NONE` routes, `49/53` (`92.5%`) extracted predicates already FrameNet-linked, `$0.02756` total across all 6 long passages (`18.38s`).
+
 ## 2026-12-21 — Milestone C multi-sentence PoC benchmark complete (`evaluation/milestone_c_poc/`)
 
 Evaluated `MultiEventExtractor` + `JevSumoRouter` + `LinguisticCoreV2.roll_up(max_target_fanout=100)` independently across `32` unique multi-sentence passages (`scripts/eval_milestone_c_poc.py`, `29.15s` wall time, `$0.06211` total):
