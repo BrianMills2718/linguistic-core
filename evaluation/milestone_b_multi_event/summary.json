@@ -1,0 +1,653 @@
+{
+  "pack_version": "0.5.0",
+  "decomposer_model": "anthropic/claude-haiku-5.5",
+  "cases_run": 6,
+  "total_assertions": 16,
+  "total_nested_links": 4,
+  "total_cost_usd": 0.00867,
+  "wall_s": 20.03,
+  "cases": [
+    {
+      "id": "ME01_multi_sentence_idiom_fire",
+      "label": "Multi-sentence idiom (firing context)",
+      "text": "Q3 earnings missed badly and leadership ordered 15% layoffs. On Friday, Acme gave Jane the ax.",
+      "decomposer_cost_usd": 0.000453,
+      "jev_cost_usd": 0.003895,
+      "total_cost_usd": 0.004348,
+      "latency_s": 5.0889,
+      "nested_links": 1,
+      "projection_count": 3,
+      "omitted_assertion_ids": [
+        "e3"
+      ],
+      "assertions": [
+        {
+          "assertion_id": "e1",
+          "target_span": "missed badly",
+          "canonical_id": "lc:shortfall.01",
+          "canonical_kind": "predicate",
+          "top_kind": "Process",
+          "scope": {
+            "polarity": "affirmed",
+            "modality": "actual",
+            "aspect": "completed",
+            "polarity_prob": 0.97,
+            "modality_prob": 1.0,
+            "aspect_prob": 1.0
+          },
+          "related_state_ids": [],
+          "bindings": [
+            {
+              "role_definition_id": "lc.roledef.shortfall.01.entity_falling_short",
+              "filler": {
+                "filler_kind": "reference",
+                "filler_id": "Q3 earnings"
+              }
+            }
+          ],
+          "unmapped_modifiers": [
+            {
+              "role_hint": "manner",
+              "text": "badly",
+              "ref_mention_id": null,
+              "reason": "unmapped_modifier"
+            }
+          ]
+        },
+        {
+          "assertion_id": "e2",
+          "target_span": "ordered",
+          "canonical_id": "lc:order.01",
+          "canonical_kind": "predicate",
+          "top_kind": "Process",
+          "scope": {
+            "polarity": "affirmed",
+            "modality": "actual",
+            "aspect": "completed",
+            "polarity_prob": 1.0,
+            "modality_prob": 0.83,
+            "aspect_prob": 0.95
+          },
+          "related_state_ids": [],
+          "bindings": [
+            {
+              "role_definition_id": "lc.roledef.order.01.forcer",
+              "filler": {
+                "filler_kind": "reference",
+                "filler_id": "leadership"
+              }
+            },
+            {
+              "role_definition_id": "lc.roledef.order.01.impelled_action",
+              "filler": {
+                "filler_kind": "relation_assertion",
+                "filler_id": "e3"
+              }
+            }
+          ],
+          "unmapped_modifiers": []
+        },
+        {
+          "assertion_id": "e3",
+          "target_span": "layoffs",
+          "canonical_id": "lc:furlough.01",
+          "canonical_kind": "predicate",
+          "top_kind": "Process",
+          "scope": {
+            "polarity": "affirmed",
+            "modality": "actual",
+            "aspect": "prospective",
+            "polarity_prob": 1.0,
+            "modality_prob": 0.57,
+            "aspect_prob": 0.53
+          },
+          "related_state_ids": [],
+          "bindings": [],
+          "unmapped_modifiers": [
+            {
+              "role_hint": "quantity",
+              "text": "15%",
+              "ref_mention_id": null,
+              "reason": "unmapped_modifier"
+            }
+          ]
+        },
+        {
+          "assertion_id": "e4",
+          "target_span": "gave Jane the ax",
+          "canonical_id": "lc:fire.02",
+          "canonical_kind": "predicate",
+          "top_kind": "Process",
+          "scope": {
+            "polarity": "affirmed",
+            "modality": "actual",
+            "aspect": "completed",
+            "polarity_prob": 1.0,
+            "modality_prob": 1.0,
+            "aspect_prob": 1.0
+          },
+          "related_state_ids": [],
+          "bindings": [
+            {
+              "role_definition_id": "lc.roledef.fire.02.employer",
+              "filler": {
+                "filler_kind": "reference",
+                "filler_id": "Acme"
+              }
+            },
+            {
+              "role_definition_id": "lc.roledef.fire.02.ex_employee",
+              "filler": {
+                "filler_kind": "reference",
+                "filler_id": "Jane"
+              }
+            }
+          ],
+          "unmapped_modifiers": [
+            {
+              "role_hint": "time",
+              "text": "On Friday",
+              "ref_mention_id": null,
+              "reason": "unmapped_modifier"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ME02_multi_sentence_idiom_give",
+      "label": "Multi-sentence idiom (literal woodcutting context)",
+      "text": "The cabin was running low on firewood before the storm. On Friday, Acme gave Jane the ax and a rope.",
+      "decomposer_cost_usd": 0.000465,
+      "jev_cost_usd": 0.000603,
+      "total_cost_usd": 0.001068,
+      "latency_s": 4.6744,
+      "nested_links": 0,
+      "projection_count": 2,
+      "omitted_assertion_ids": [
+        "e2"
+      ],
+      "assertions": [
+        {
+          "assertion_id": "e1",
+          "target_span": "running low",
+          "canonical_id": "lc:spend.04",
+          "canonical_kind": "predicate",
+          "top_kind": "Process",
+          "scope": {
+            "polarity": "affirmed",
+            "modality": "actual",
+            "aspect": "ongoing",
+            "polarity_prob": 1.0,
+            "modality_prob": 1.0,
+            "aspect_prob": 1.0
+          },
+          "related_state_ids": [],
+          "bindings": [
+            {
+              "role_definition_id": "lc.roledef.spend.04.thing_used_up",
+              "filler": {
+                "filler_kind": "reference",
+                "filler_id": "firewood"
+              }
+            }
+          ],
+          "unmapped_modifiers": [
+            {
+              "role_hint": "undergoer",
+              "text": "The cabin",
+              "ref_mention_id": null,
+              "reason": "unmapped_modifier"
+            },
+            {
+              "role_hint": "time",
+              "text": "before the storm",
+              "ref_mention_id": "e2",
+              "reason": "unmapped_modifier"
+            }
+          ]
+        },
+        {
+          "assertion_id": "e2",
+          "target_span": "storm",
+          "canonical_id": "lc:storm.01",
+          "canonical_kind": "predicate",
+          "top_kind": "Process",
+          "scope": {
+            "polarity": "affirmed",
+            "modality": "actual",
+            "aspect": "prospective",
+            "polarity_prob": 0.98,
+            "modality_prob": 0.89,
+            "aspect_prob": 0.93
+          },
+          "related_state_ids": [],
+          "bindings": [],
+          "unmapped_modifiers": []
+        },
+        {
+          "assertion_id": "e3",
+          "target_span": "gave",
+          "canonical_id": "lc:give.01",
+          "canonical_kind": "predicate",
+          "top_kind": "Process",
+          "scope": {
+            "polarity": "affirmed",
+            "modality": "actual",
+            "aspect": "completed",
+            "polarity_prob": 1.0,
+            "modality_prob": 1.0,
+            "aspect_prob": 1.0
+          },
+          "related_state_ids": [],
+          "bindings": [
+            {
+              "role_definition_id": "lc.roledef.give.01.giver",
+              "filler": {
+                "filler_kind": "reference",
+                "filler_id": "Acme"
+              }
+            },
+            {
+              "role_definition_id": "lc.roledef.give.01.entity_given_to",
+              "filler": {
+                "filler_kind": "reference",
+                "filler_id": "Jane"
+              }
+            },
+            {
+              "role_definition_id": "lc.roledef.give.01.thing_given",
+              "filler": {
+                "filler_kind": "reference",
+                "filler_id": "the ax and a rope"
+              }
+            }
+          ],
+          "unmapped_modifiers": [
+            {
+              "role_hint": "time",
+              "text": "On Friday",
+              "ref_mention_id": null,
+              "reason": "unmapped_modifier"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ME03_nested_cancel",
+      "label": "Nested cancellation (reified merger)",
+      "text": "Under antitrust pressure, Acme called off the merger with Beta.",
+      "decomposer_cost_usd": 0.000198,
+      "jev_cost_usd": 0.000766,
+      "total_cost_usd": 0.000964,
+      "latency_s": 2.4524,
+      "nested_links": 1,
+      "projection_count": 2,
+      "omitted_assertion_ids": [],
+      "assertions": [
+        {
+          "assertion_id": "e1",
+          "target_span": "called off",
+          "canonical_id": "lc:abort.01",
+          "canonical_kind": "predicate",
+          "top_kind": "Process",
+          "scope": {
+            "polarity": "affirmed",
+            "modality": "actual",
+            "aspect": "completed",
+            "polarity_prob": 1.0,
+            "modality_prob": 1.0,
+            "aspect_prob": 1.0
+          },
+          "related_state_ids": [],
+          "bindings": [
+            {
+              "role_definition_id": "lc.roledef.abort.01.causer_agent",
+              "filler": {
+                "filler_kind": "reference",
+                "filler_id": "Acme"
+              }
+            },
+            {
+              "role_definition_id": "lc.roledef.abort.01.entity_aborted",
+              "filler": {
+                "filler_kind": "relation_assertion",
+                "filler_id": "e2"
+              }
+            }
+          ],
+          "unmapped_modifiers": [
+            {
+              "role_hint": "cause",
+              "text": "Under antitrust pressure",
+              "ref_mention_id": null,
+              "reason": "unmapped_modifier"
+            }
+          ]
+        },
+        {
+          "assertion_id": "e2",
+          "target_span": "the merger",
+          "canonical_id": "lc:merge.01",
+          "canonical_kind": "predicate",
+          "top_kind": "Process",
+          "scope": {
+            "polarity": "negated",
+            "modality": "planned",
+            "aspect": "prospective",
+            "polarity_prob": 1.0,
+            "modality_prob": 0.77,
+            "aspect_prob": 0.98
+          },
+          "related_state_ids": [],
+          "bindings": [
+            {
+              "role_definition_id": "lc.roledef.merge.01.agent_mixer",
+              "filler": {
+                "filler_kind": "reference",
+                "filler_id": "Acme"
+              }
+            },
+            {
+              "role_definition_id": "lc.roledef.merge.01.ingredient_two",
+              "filler": {
+                "filler_kind": "reference",
+                "filler_id": "Beta"
+              }
+            }
+          ],
+          "unmapped_modifiers": []
+        }
+      ]
+    },
+    {
+      "id": "ME04_nested_announce",
+      "label": "Nested announcement (reified acquisition)",
+      "text": "In a press release today, Acme announced the acquisition of Beta.",
+      "decomposer_cost_usd": 0.000215,
+      "jev_cost_usd": 0.000547,
+      "total_cost_usd": 0.000762,
+      "latency_s": 2.8878,
+      "nested_links": 1,
+      "projection_count": 2,
+      "omitted_assertion_ids": [],
+      "assertions": [
+        {
+          "assertion_id": "e1",
+          "target_span": "acquisition",
+          "canonical_id": "lc:acquire.01",
+          "canonical_kind": "predicate",
+          "top_kind": "Process",
+          "scope": {
+            "polarity": "affirmed",
+            "modality": "actual",
+            "aspect": "completed",
+            "polarity_prob": 1.0,
+            "modality_prob": 0.97,
+            "aspect_prob": 0.92
+          },
+          "related_state_ids": [],
+          "bindings": [
+            {
+              "role_definition_id": "lc.roledef.acquire.01.agent_entity_acquiring_something",
+              "filler": {
+                "filler_kind": "reference",
+                "filler_id": "Acme"
+              }
+            },
+            {
+              "role_definition_id": "lc.roledef.acquire.01.thing_acquired",
+              "filler": {
+                "filler_kind": "reference",
+                "filler_id": "Beta"
+              }
+            }
+          ],
+          "unmapped_modifiers": []
+        },
+        {
+          "assertion_id": "e2",
+          "target_span": "announced",
+          "canonical_id": "lc:announce.01",
+          "canonical_kind": "predicate",
+          "top_kind": "Process",
+          "scope": {
+            "polarity": "affirmed",
+            "modality": "actual",
+            "aspect": "completed",
+            "polarity_prob": 1.0,
+            "modality_prob": 1.0,
+            "aspect_prob": 1.0
+          },
+          "related_state_ids": [],
+          "bindings": [
+            {
+              "role_definition_id": "lc.roledef.announce.01.announcer",
+              "filler": {
+                "filler_kind": "reference",
+                "filler_id": "Acme"
+              }
+            },
+            {
+              "role_definition_id": "lc.roledef.announce.01.utterance",
+              "filler": {
+                "filler_kind": "relation_assertion",
+                "filler_id": "e1"
+              }
+            }
+          ],
+          "unmapped_modifiers": [
+            {
+              "role_hint": "time",
+              "text": "today",
+              "ref_mention_id": null,
+              "reason": "unmapped_modifier"
+            },
+            {
+              "role_hint": "medium",
+              "text": "In a press release",
+              "ref_mention_id": null,
+              "reason": "unmapped_modifier"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ME05_nested_denial",
+      "label": "Nested denial (reified acquisition)",
+      "text": "Acme denied that it acquired Beta.",
+      "decomposer_cost_usd": 0.000181,
+      "jev_cost_usd": 0.000444,
+      "total_cost_usd": 0.000625,
+      "latency_s": 2.5525,
+      "nested_links": 1,
+      "projection_count": 2,
+      "omitted_assertion_ids": [],
+      "assertions": [
+        {
+          "assertion_id": "e1",
+          "target_span": "acquired",
+          "canonical_id": "lc:acquire.01",
+          "canonical_kind": "predicate",
+          "top_kind": "Process",
+          "scope": {
+            "polarity": "negated",
+            "modality": "actual",
+            "aspect": "completed",
+            "polarity_prob": 0.99,
+            "modality_prob": 0.82,
+            "aspect_prob": 1.0
+          },
+          "related_state_ids": [],
+          "bindings": [
+            {
+              "role_definition_id": "lc.roledef.acquire.01.agent_entity_acquiring_something",
+              "filler": {
+                "filler_kind": "reference",
+                "filler_id": "it"
+              }
+            },
+            {
+              "role_definition_id": "lc.roledef.acquire.01.thing_acquired",
+              "filler": {
+                "filler_kind": "reference",
+                "filler_id": "Beta"
+              }
+            }
+          ],
+          "unmapped_modifiers": []
+        },
+        {
+          "assertion_id": "e2",
+          "target_span": "denied",
+          "canonical_id": "lc:naysay.01",
+          "canonical_kind": "predicate",
+          "top_kind": "Process",
+          "scope": {
+            "polarity": "affirmed",
+            "modality": "actual",
+            "aspect": "completed",
+            "polarity_prob": 1.0,
+            "modality_prob": 1.0,
+            "aspect_prob": 1.0
+          },
+          "related_state_ids": [],
+          "bindings": [
+            {
+              "role_definition_id": "lc.roledef.naysay.01.speaker_naysayer",
+              "filler": {
+                "filler_kind": "reference",
+                "filler_id": "Acme"
+              }
+            },
+            {
+              "role_definition_id": "lc.roledef.naysay.01.entity_position_opposed",
+              "filler": {
+                "filler_kind": "relation_assertion",
+                "filler_id": "e1"
+              }
+            }
+          ],
+          "unmapped_modifiers": []
+        }
+      ]
+    },
+    {
+      "id": "ME06_multi_state_and_verb_state",
+      "label": "Multiple persistent states + verb-expressed state cross-link",
+      "text": "Alice works for Acme, which is headquartered in Austin, and she wears a blue wool coat.",
+      "decomposer_cost_usd": 0.000232,
+      "jev_cost_usd": 0.000671,
+      "total_cost_usd": 0.000903,
+      "latency_s": 2.3685,
+      "nested_links": 0,
+      "projection_count": 3,
+      "omitted_assertion_ids": [],
+      "assertions": [
+        {
+          "assertion_id": "e1",
+          "target_span": "works for",
+          "canonical_id": "lc.state:employer",
+          "canonical_kind": "state_relation",
+          "top_kind": "Relation",
+          "scope": {
+            "polarity": "affirmed",
+            "modality": "actual",
+            "aspect": "ongoing",
+            "polarity_prob": 1.0,
+            "modality_prob": 1.0,
+            "aspect_prob": 1.0
+          },
+          "related_state_ids": [],
+          "bindings": [
+            {
+              "role_definition_id": "lc.state.roledef.employer.employee",
+              "filler": {
+                "filler_kind": "reference",
+                "filler_id": "Alice"
+              }
+            },
+            {
+              "role_definition_id": "lc.state.roledef.employer.employer",
+              "filler": {
+                "filler_kind": "reference",
+                "filler_id": "Acme"
+              }
+            }
+          ],
+          "unmapped_modifiers": []
+        },
+        {
+          "assertion_id": "e2",
+          "target_span": "headquartered in",
+          "canonical_id": "lc.state:headquarters_location",
+          "canonical_kind": "state_relation",
+          "top_kind": "Relation",
+          "scope": {
+            "polarity": "affirmed",
+            "modality": "actual",
+            "aspect": "ongoing",
+            "polarity_prob": 1.0,
+            "modality_prob": 1.0,
+            "aspect_prob": 0.53
+          },
+          "related_state_ids": [],
+          "bindings": [
+            {
+              "role_definition_id": "lc.state.roledef.headquarters_location.organization",
+              "filler": {
+                "filler_kind": "reference",
+                "filler_id": "Acme"
+              }
+            },
+            {
+              "role_definition_id": "lc.state.roledef.headquarters_location.location",
+              "filler": {
+                "filler_kind": "reference",
+                "filler_id": "Austin"
+              }
+            }
+          ],
+          "unmapped_modifiers": []
+        },
+        {
+          "assertion_id": "e3",
+          "target_span": "wears",
+          "canonical_id": "lc:wear.01",
+          "canonical_kind": "predicate",
+          "top_kind": "Process",
+          "scope": {
+            "polarity": "affirmed",
+            "modality": "actual",
+            "aspect": "ongoing",
+            "polarity_prob": 1.0,
+            "modality_prob": 1.0,
+            "aspect_prob": 0.99
+          },
+          "related_state_ids": [
+            "lc.state:wears"
+          ],
+          "bindings": [
+            {
+              "role_definition_id": "lc.roledef.wear.01.wearer",
+              "filler": {
+                "filler_kind": "reference",
+                "filler_id": "she"
+              }
+            },
+            {
+              "role_definition_id": "lc.roledef.wear.01.clothing",
+              "filler": {
+                "filler_kind": "reference",
+                "filler_id": "a blue wool coat"
+              }
+            }
+          ],
+          "unmapped_modifiers": []
+        }
+      ]
+    }
+  ]
+}

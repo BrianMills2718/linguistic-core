@@ -5,6 +5,8 @@ This document is the plain-English technical guide to the current `linguistic-co
 - For the project's broader goals, formal semantic contract, and v1 (`0.3.3`) construction lineage, see [docs/design/SEMANTIC_PREDICATE_VOCABULARY.md](design/SEMANTIC_PREDICATE_VOCABULARY.md).
 - For chronological history of overturned claims and milestone updates, see [docs/design/DESIGN_LOG.md](design/DESIGN_LOG.md).
 - For SUMO module licensing rules, see [docs/adr/0040-sumo-module-licensing-publish-under-open-terms.md](adr/0040-sumo-module-licensing-publish-under-open-terms.md). **Licensing reminder:** although individual rows carry `CC0-1.0` (Wikidata) or `IEEE-SUMO` (`Merge.kif`) source tags, the combined `0.5.0` pack derives from PropBank (`CC BY-SA 4.0`) and GPL SUMO modules and must be distributed under GPL-compatible open terms per ADR-0040.
+- For architectural decisions behind the v2 router and multi-event wrapper, see [ADR-0041 (Jev-only SUMO `Merge.kif` routing)](adr/0041-jev-sumo-merge-kif-routing.md) and [ADR-0042 (Three-stage multi-event extraction & reification)](adr/0042-multi-event-decomposition-and-reification.md).
+- For an interactive browser-viewable visual diagram explorer, open [docs/diagrams/architecture_v2_explorer.html](diagrams/architecture_v2_explorer.html).
 
 ---
 
@@ -16,11 +18,12 @@ This document is the plain-English technical guide to the current `linguistic-co
 | `data/sumo_plus.db` | SQLite copy of SUMO's class hierarchy (`Merge.kif` + domain modules), relations, constraints, and FrameNet 1.7 frame definitions. Raw upstream PropBank, FrameNet, VerbNet, and WordNet downloads stay external to Git. |
 | `src/linguistic_core/v2_query.py` | Read-only loader (`LinguisticCoreV2`), SHA-256 file verification, lookup by ID/lemma/alias/frame/SUMO/state, and `roll_up()`. |
 | `src/linguistic_core/jev_sumo_router.py` | Jev-only top-down router over unmodified SUMO `Merge.kif` (`JevSumoRouter.from_pack()`), with bundled Call-1 scope classification and `(target, context)` span routing. |
+| `src/linguistic_core/multi_event_extractor.py` | Milestone B three-stage extraction wrapper (`MultiEventExtractor`): decomposes raw sentences or passages into mentions + nesting pointers, routes each span via `JevSumoRouter`, binds canonical role slots via Jev, validates graph acyclicity, and projects onto `RelationAssertionV1` / `FillerRefV1`. |
 | `src/linguistic_core/glazing_compiler_v1.py` | v2 pack compiler, ADR-0040 SUMO module allowlist (`load_approved_sumo_terms()`), and deterministic JSONL exporter. |
 | `src/linguistic_core/state_relations_v1.py` | Persistent state-relation schema (`StateRelationV1`) and the 35 curated CC0 Wikidata starter relations. |
 | `src/linguistic_core/relation_assertion_v1.py` | Candidate M4 validation contract (`RelationAssertionV1`, `FillerRefV1`) for treating one grouped event as an object that fills a role inside another event (reification / objectification). Not yet wired into `JevSumoRouter` or `0.5.0` pack serialization. |
 | `scripts/build_pack_050.py` | `0.5.0` pack builder combining `0.4.0` with three Jev-generated JSONL files (`predicate_sumo_map_full.jsonl`, `gap_role_maps.jsonl`, `merge_state_relations.jsonl`). Note: those three intermediate Jev checkpoint files live in gitignored `out/`, so rebuilding `0.5.0` from a fresh clone requires re-running the Jev build scripts unless the checkpoints are archived separately. |
-| `evaluation/` | Retained verification evidence (`jev_sumo_full_v1/`, `pack_050_verification/`, `semantic_construction/`, `propbank_examples/`, `m4_acquisition_mapping/`, `m4_role_definitions/`). |
+| `evaluation/` | Retained verification evidence (`jev_sumo_full_v1/`, `pack_050_verification/`, `milestone_b_multi_event/`, `semantic_construction/`, `propbank_examples/`, `m4_acquisition_mapping/`, `m4_role_definitions/`). |
 
 ---
 
@@ -87,13 +90,20 @@ Bare isolated sentences can be genuinely ambiguous (`"Acme gave Jane the ax."` w
 - **Contextual disambiguation ([evaluation/pack_050_verification/REPORT.md](../evaluation/pack_050_verification/REPORT.md)):**
   - `router.route("After Q3 budget cuts, Acme gave Jane the ax on Friday.", target="gave Jane the ax")` -> **`fire.02`**
   - `router.route("Before heading into the woods to chop firewood, Acme gave Jane the ax and a rope.", target="gave Jane the ax")` -> **`give.01`**
-- **Manual two-call multi-event reification examples:** `JevSumoRouter.route()` classifies one mention per call—it does **not** automatically split sentences or construct `RelationAssertionV1` objects yet. The two examples below show the verified two-call `route()` outputs from `scripts/eval_pack_050.py` and how a future consumer wrapper links them using the candidate `RelationAssertionV1` / `FillerRefV1` schema:
-  - `"Under antitrust pressure, Acme called off the merger with Beta."`
-    - Span 1 (`target="the merger"`): routed to `lc:merge.01` with `scope=(negated, planned, prospective)` (embedded event `e1`, not asserted as completed).
-    - Span 2 (`target="called off"`): routed to `lc:abort.01` with `scope=(affirmed, actual, completed)` (outer event `e2`, whose `entity_aborted` slot—or `cancelled` if `lc:cancel.01` is selected—would point to `e1` via `FillerRefV1(filler_kind="relation_assertion", filler_id="e1")`).
-  - `"In a press release today, Acme announced the acquisition of Beta."`
-    - Span 1 (`target="the acquisition"`): routed to `lc:acquire.01` (embedded event `e1`).
-    - Span 2 (`target="announced"`): routed to `lc:announce.01` (outer event `e2`, whose `utterance` slot would point to `e1`).
+- **Automated multi-event extraction (`MultiEventExtractor`, Milestone B):** `src/linguistic_core/multi_event_extractor.py` automates splitting raw sentences or multi-sentence passages into nested event/state graphs in three stages:
+  ```mermaid
+  flowchart LR
+      T["Raw sentence or passage"] --> S1["Stage 1 (LLM Decomposer): surface spans + participants + ref_mention_id (zero ontology IDs)"]
+      S1 --> S2["Stage 2 (Parallel JevSumoRouter): canonical lc:* / lc.state:* + bundled scope + cross-linked states"]
+      S2 --> S3["Stage 3 (Jev Role Binder): bind arguments to predicate/state role_definition_id + UNMAPPED_MODIFIER"]
+      S3 --> G["Validated ExtractedGraphV1 + lossy StructuralProjectionV1 (RelationAssertionV1 / FillerRefV1)"]
+  ```
+- **Verified live end-to-end results ([evaluation/milestone_b_multi_event/REPORT.md](../evaluation/milestone_b_multi_event/REPORT.md), `6` passages, `$0.00867` total):**
+  - Multi-sentence idiom disambiguation: `"Q3 earnings missed badly and leadership ordered 15% layoffs. On Friday, Acme gave Jane the ax."` -> `e4: lc:fire.02` (`employer=Acme`, `ex_employee=Jane`) plus nested `e2: lc:order.01 -> e3: lc:furlough.01`; contrasted with firewood context -> `e3: lc:give.01`.
+  - Nested cancellation: `"Under antitrust pressure, Acme called off the merger with Beta."` -> `e1: lc:abort.01` (`affirmed / actual / completed`, `entity_aborted -> event e2`) + `e2: lc:merge.01` (`negated / planned / prospective`).
+  - Nested announcement: `"In a press release today, Acme announced the acquisition of Beta."` -> `e2: lc:announce.01` (`utterance -> event e1`) + `e1: lc:acquire.01`.
+  - Nested denial: `"Acme denied that it acquired Beta."` -> `e2: lc:naysay.01` (`affirmed`, `entity_position_opposed -> event e1`) + `e1: lc:acquire.01` (`negated`).
+  - Multi-state + verb-state cross-link: `"Alice works for Acme, which is headquartered in Austin, and she wears a blue wool coat."` -> `lc.state:employer`, `lc.state:headquarters_location`, and `lc:wear.01` with `related_state_ids=["lc.state:wears"]`.
 
 ---
 
@@ -102,12 +112,12 @@ Bare isolated sentences can be genuinely ambiguous (`"Acme gave Jane the ax."` w
 | Milestone | Status | Scope |
 | --- | --- | --- |
 | **Milestone A — Quick `0.5.0` polish** | **Done** | Align remaining native verified FrameNet `role_map` entries (`5,932 / 6,024` = `98.5%`), fix Call-1 double-negation on inherently negative outer verbs (`called off` -> `affirmed`), and add Jev-verified `related_predicate_ids` cross-links (`33` state relations <-> `52` PropBank predicates). |
-| **Milestone B — Multi-event decomposition & extraction wrapper** | **Next** | Take a raw sentence or multi-sentence passage, split it into event/state spans, route each span through `JevSumoRouter` with surrounding context, fill entity/value role slots, and assemble linked `RelationAssertionV1` / `FillerRefV1` graphs. |
-| **Milestone C — End-to-end PoC evaluation on multi-sentence passages** | Planned | Benchmark the full Milestone B wrapper + `JevSumoRouter` + `LinguisticCoreV2.roll_up()` on multi-sentence idioms, nested events (cancellations, announcements, denials, agreements), state-vs-event contrasts, and paraphrase canonicalization. |
+| **Milestone B — Multi-event decomposition & extraction wrapper** | **Done** | Implemented `MultiEventExtractor` (`src/linguistic_core/multi_event_extractor.py`) splitting raw sentences/passages into mentions, routing via `JevSumoRouter`, binding canonical roles via Jev, validating acyclicity, and projecting onto `RelationAssertionV1` / `FillerRefV1`. Verified live on 6 passages (`evaluation/milestone_b_multi_event/REPORT.md`). |
+| **Milestone C — End-to-end PoC evaluation on multi-sentence passages** | **Next** | Benchmark `MultiEventExtractor` + `JevSumoRouter` + `LinguisticCoreV2.roll_up()` on a larger multi-sentence suite (idioms needing prior-sentence context, nested events, state-vs-event contrasts, and cross-passage paraphrase matching). |
 | **Milestone D — Targeted vocabulary expansion** | Planned | Fill remaining FrameNet links or add specialized SUMO domain state relations only where Milestone C's real text exposes misses. |
 
 ### Remaining known gaps
-- **Multi-event decomposition wrapper (Milestone B):** `JevSumoRouter` routes one `(target, context)` mention at a time (including multi-sentence `context` strings). Splitting passages into mentions, filling entity/value roles, and building linked `RelationAssertionV1` graphs is Milestone B.
+- **Larger multi-sentence benchmark (Milestone C):** Milestone B verified 6 flagship passages end to end; Milestone C scales evaluation across a broader scored multi-sentence suite.
 - **Unlinked FrameNet predicates and remaining `92` empty role maps:** `4,119 / 9,435` predicates (`3,091` verbs + `1,028` non-verbal) still have no verified FrameNet link (FrameNet 1.7 only defines `1,221` frames total, so 100% coverage is not expected without forcing poor matches), and `92` verified links still lack a `role_map` (`49` lacked Frame Elements in `0.4.0`, `2` lacked roles, `41` returned empty Jev alignments).
 - **State relations beyond `Merge.kif`:** `0.5.0` carries `138` persistent state relations (`35` Wikidata + `103` `Merge.kif`; `33` cross-linked to `52` PropBank predicates). The other 45 ADR-0040-approved SUMO modules contain `806` additional non-function binary relations (`993` total `arity=2`) if Milestone D needs broader domain coverage later.
 - **Attribute-expressed states:** While verb-expressed states like `wear.01` and `believe.01` now cross-link to `lc.state:wears` and `lc.state:believes`, numeric-measure adjective routes like `"The steel bridge weighs 500 tons."` -> `heavy.01` are not yet cross-linked to `lc.state:weight`.

@@ -946,10 +946,10 @@ contract.
 **Exact next action:** keep `0.3.3` pinned and unchanged for existing v1
 consumers (`onto-canon6`) and M1/M3/M4 probes, while advancing the `0.5.0` v2
 proof-of-concept roadmap in [ARCHITECTURE_V2.md](../ARCHITECTURE_V2.md)
-(Milestone A complete; Milestone B next: build a multi-event `(target, context)`
-decomposition wrapper turning sentences and passages into linked
-`RelationAssertionV1` graphs, then evaluate end-to-end in Milestone C before
-targeted Milestone D vocabulary expansion).
+(Milestones A and B complete; Milestone C next: run a broader multi-sentence
+end-to-end PoC benchmark of `MultiEventExtractor` + `JevSumoRouter` +
+`LinguisticCoreV2.roll_up()`, then do targeted Milestone D vocabulary expansion
+only where real text exposes misses).
 
 ## The sibling project, and why it is not a competitor
 
