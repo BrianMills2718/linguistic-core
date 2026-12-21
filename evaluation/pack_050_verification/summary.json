@@ -2,8 +2,8 @@
   "pack_version": "0.5.0",
   "predicates": 9435,
   "state_relations": 138,
-  "wall_s": 2.03,
-  "total_cost_usd": 0.010046,
+  "wall_s": 2.35,
+  "total_cost_usd": 0.011136,
   "scope_accuracy": "6/6",
   "context_and_reification_top1": "7/7",
   "state_138_top1": "5/8",
@@ -23,7 +23,7 @@
       ],
       "ok": true,
       "selected_id": "acquire.01",
-      "cost_usd": 0.000219
+      "cost_usd": 0.000221
     },
     {
       "id": "SC02",
@@ -40,7 +40,7 @@
       ],
       "ok": true,
       "selected_id": "acquire.01",
-      "cost_usd": 0.00022
+      "cost_usd": 0.000222
     },
     {
       "id": "SC03",
@@ -57,7 +57,7 @@
       ],
       "ok": true,
       "selected_id": "agree.01",
-      "cost_usd": 0.002509
+      "cost_usd": 0.003124
     },
     {
       "id": "SC04",
@@ -73,8 +73,8 @@
         "ongoing"
       ],
       "ok": true,
-      "selected_id": "acquire.01",
-      "cost_usd": 0.00022
+      "selected_id": "unite.01",
+      "cost_usd": 0.000211
     },
     {
       "id": "SC05",
@@ -91,7 +91,7 @@
       ],
       "ok": true,
       "selected_id": "acquire.01",
-      "cost_usd": 0.001973
+      "cost_usd": 0.001975
     },
     {
       "id": "SC06",
@@ -107,8 +107,8 @@
         "prospective"
       ],
       "ok": true,
-      "selected_id": "intend.01",
-      "cost_usd": 0.000234
+      "selected_id": "plan.01",
+      "cost_usd": 0.000333
     }
   ],
   "context_idiom_cases": [
@@ -138,7 +138,7 @@
         "modality_prob": 1.0,
         "aspect_prob": 1.0
       },
-      "cost_usd": 0.001847
+      "cost_usd": 0.002123
     },
     {
       "id": "CI02",
@@ -155,7 +155,7 @@
       "top3": [
         "give.01",
         "hand.01",
-        "allocate.01"
+        "equip.01"
       ],
       "ok": true,
       "scope": {
@@ -166,7 +166,7 @@
         "modality_prob": 1.0,
         "aspect_prob": 1.0
       },
-      "cost_usd": 0.00013
+      "cost_usd": 0.000207
     },
     {
       "id": "CI03",
@@ -194,7 +194,7 @@
         "modality_prob": 1.0,
         "aspect_prob": 1.0
       },
-      "cost_usd": 0.000153
+      "cost_usd": 0.000155
     },
     {
       "id": "CI04",
@@ -216,14 +216,14 @@
       ],
       "ok": true,
       "scope": {
-        "polarity": "negated",
+        "polarity": "affirmed",
         "modality": "actual",
         "aspect": "completed",
-        "polarity_prob": 0.87,
+        "polarity_prob": 1.0,
         "modality_prob": 1.0,
         "aspect_prob": 1.0
       },
-      "cost_usd": 0.000234
+      "cost_usd": 0.000236
     },
     {
       "id": "CI05",
@@ -239,18 +239,18 @@
       "top3": [
         "merge.01",
         "close.03",
-        "unify.01"
+        "contract.01"
       ],
       "ok": true,
       "scope": {
         "polarity": "negated",
         "modality": "planned",
         "aspect": "prospective",
-        "polarity_prob": 0.99,
-        "modality_prob": 0.68,
-        "aspect_prob": 0.97
+        "polarity_prob": 1.0,
+        "modality_prob": 0.76,
+        "aspect_prob": 0.98
       },
-      "cost_usd": 0.000487
+      "cost_usd": 0.000489
     },
     {
       "id": "CI06",
@@ -278,7 +278,7 @@
         "modality_prob": 1.0,
         "aspect_prob": 1.0
       },
-      "cost_usd": 0.000109
+      "cost_usd": 0.000111
     },
     {
       "id": "CI07",
@@ -293,8 +293,8 @@
       "selected_id": "acquire.01",
       "top3": [
         "acquire.01",
-        "purchase.01",
-        "buy.01"
+        "buy.01",
+        "purchase.01"
       ],
       "ok": true,
       "scope": {
@@ -302,10 +302,10 @@
         "modality": "actual",
         "aspect": "completed",
         "polarity_prob": 1.0,
-        "modality_prob": 0.95,
-        "aspect_prob": 0.88
+        "modality_prob": 0.91,
+        "aspect_prob": 0.82
       },
-      "cost_usd": 0.000228
+      "cost_usd": 0.00023
     }
   ],
   "state_cases": [
@@ -323,7 +323,7 @@
         "lc.state:age"
       ],
       "ok": true,
-      "cost_usd": 0.000198
+      "cost_usd": 0.0002
     },
     {
       "id": "ST02",
@@ -339,7 +339,7 @@
         "lc.state:age"
       ],
       "ok": true,
-      "cost_usd": 0.000198
+      "cost_usd": 0.0002
     },
     {
       "id": "ST03",
@@ -357,7 +357,7 @@
         "lc.state:acquaintance"
       ],
       "ok": true,
-      "cost_usd": 0.000198
+      "cost_usd": 0.0002
     },
     {
       "id": "ST04",
@@ -374,7 +374,7 @@
         "lc.state:age"
       ],
       "ok": true,
-      "cost_usd": 0.000198
+      "cost_usd": 0.0002
     },
     {
       "id": "ST05",
@@ -390,7 +390,7 @@
         "garb.01"
       ],
       "ok": false,
-      "cost_usd": 0.000211
+      "cost_usd": 0.000213
     },
     {
       "id": "ST06",
@@ -409,7 +409,7 @@
         "lc.state:located_in_administrative_entity"
       ],
       "ok": true,
-      "cost_usd": 0.000198
+      "cost_usd": 0.0002
     },
     {
       "id": "ST07",
@@ -426,7 +426,7 @@
         "abysmal.01"
       ],
       "ok": false,
-      "cost_usd": 0.000126
+      "cost_usd": 0.000128
     },
     {
       "id": "ST08",
@@ -444,7 +444,7 @@
         "cognize.01"
       ],
       "ok": false,
-      "cost_usd": 0.000156
+      "cost_usd": 0.000158
     }
   ]
 }

@@ -1,7 +1,8 @@
-"""Align PropBank roles to FrameNet Frame Elements on 0.4.0 gap-filled links via Jev.
+"""Align PropBank roles to FrameNet Frame Elements on verified 0.4.0 links via Jev.
 
 Uses `OpenRouterJevClient.choose_many()` so all roles of a predicate (`ARG0`, `ARG1`, ...)
 are aligned to the target FrameNet frame's elements in ONE single Jev call per link.
+Covers both gap-filled and native verified links that lack a `role_map`.
 Checkpointed to JSONL so runs resume cleanly with zero wasted spend.
 """
 
@@ -92,6 +93,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--max-workers", type=int, default=48)
     parser.add_argument("--max-total-cost", type=float, default=1.00)
     parser.add_argument("--progress-every", type=int, default=500)
+    parser.add_argument(
+        "--gap-fill-only",
+        action="store_true",
+        help="Only align multi_model_gap_fill links (default aligns all verified links missing role_map).",
+    )
     args = parser.parse_args(argv)
 
     args.checkpoint_path.parent.mkdir(parents=True, exist_ok=True)
@@ -111,7 +117,9 @@ def main(argv: list[str] | None = None) -> int:
     skipped_no_roles = 0
     for pred in lc.predicates:
         for link in pred.verified_framenet_links():
-            if link.source_detail != "multi_model_gap_fill" or link.role_map:
+            if link.role_map:
+                continue
+            if args.gap_fill_only and link.source_detail != "multi_model_gap_fill":
                 continue
             if (pred.predicate_id, link.target_id) in existing:
                 continue

@@ -302,11 +302,18 @@ def test_installed_050_pack_loads_verifies_hashes_coverage_and_adr0040() -> None
     sumo_covered = sum(1 for p in lc.predicates if p.sumo_links())
     assert sumo_covered == 9435
 
-    # Verified FrameNet links with non-empty role_map jumped from 1,662 -> 3,856
+    # Verified FrameNet links with non-empty role_map jumped from 1,662 -> 5,932 (98.5%)
     fn_with_rm = sum(
         1 for p in lc.predicates for l in p.verified_framenet_links() if l.role_map
     )
-    assert fn_with_rm >= 3800
+    assert fn_with_rm >= 5900
+
+    # State <-> PropBank predicate cross-links resolve verb-expressed states cleanly
+    assert {sr.relation_id for sr in lc.find_state_relations_for_predicate("lc:wear.01")} >= {"lc.state:wears"}
+    assert {sr.relation_id for sr in lc.find_state_relations_for_predicate("wear.01")} >= {"lc.state:wears"}
+    assert {sr.relation_id for sr in lc.find_state_relations_for_predicate("lc:believe.01")} >= {"lc.state:believes"}
+    assert {sr.relation_id for sr in lc.find_state_relations_for_predicate("lc:employ.01")} >= {"lc.state:employer"}
+    assert {sr.relation_id for sr in lc.find_state_relations_for_predicate("lc:own.01")} >= {"lc.state:owned_by"}
 
     # Every SUMO term in 0.5.0 (both external_links and state_relations) is positively verified
     # against the 46 ADR-0040 approved modules.

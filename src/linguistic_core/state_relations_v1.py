@@ -35,6 +35,7 @@ class StateRelationV1(_Strict):
     object_sumo_type: str = Field(min_length=1)
     sumo_relation: str | None = None
     inverse_relation_id: str | None = None
+    related_predicate_ids: tuple[str, ...] = ()
     aliases: tuple[str, ...] = ()
     example: str = ""
     source: str = "wikidata_cc0"
