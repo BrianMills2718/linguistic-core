@@ -1,0 +1,176 @@
+# Usage & Python API Reference (`linguistic-core` v0.5.0)
+
+Practical guide to installing `linguistic-core`, running the CLI, and calling the four core v2 Python components (`LinguisticCoreV2`, `JevSumoRouter`, `MultiEventExtractor`, and `compare_graphs`).
+
+---
+
+## 1. Installation & Environment
+
+### From the standalone `v0.5.0` wheel (no repo checkout required)
+
+```bash
+uv pip install https://github.com/BrianMills2718/linguistic-core/releases/download/v0.5.0/linguistic_core-0.5.0-py3-none-any.whl
+```
+
+Runtime dependencies are minimal: `pydantic>=2.8.0` and `PyYAML>=6.0.1` (Python `>=3.11`). Both `ontology_packs/linguistic_core/0.5.0/` (plus `0.1.0`–`0.4.0`) and `data/sumo_plus.db` are bundled directly inside the wheel.
+
+### From a local development checkout
+
+```bash
+uv sync --extra dev
+uv run --extra dev pytest -q
+```
+
+### API key for live Jev / Decomposer calls
+
+- Offline query & comparison (`LinguisticCoreV2`, `compare_assertions`, `compare_graphs`) require **zero API keys** and make **zero network calls**.
+- Live routing (`JevSumoRouter`) and extraction (`MultiEventExtractor`) read `OPENROUTER_API_KEY` from the environment or `~/.secrets/api_keys.env` (`load_openrouter_api_key()`).
+
+---
+
+## 2. Command-Line Interface (`linguistic-core`)
+
+Extract a multi-event/state semantic graph from any sentence or multi-sentence passage:
+
+```bash
+linguistic-core "Under antitrust pressure, Acme called off the merger with Beta."
+# Or inside a checkout:
+uv run python -m linguistic_core "Under antitrust pressure, Acme called off the merger with Beta."
+```
+
+Options:
+- `--json`: emit the full `ExtractedGraphV1` JSON (including `scope`, `bindings`, `unmapped_modifiers`, `related_state_ids`, and `route_result`).
+- `--model <openrouter-model>`: override the Stage 1 surface mention decomposer model (default: `anthropic/claude-haiku-5.5`).
+- `--pack-dir <path>` / `--sumo-db <path>`: override the bundled `0.5.0` pack or SUMO SQLite database paths.
+
+---
+
+## 3. Read-Only Vocabulary Query & Roll-Up (`LinguisticCoreV2`)
+
+Module: `src/linguistic_core/v2_query.py`
+
+```python
+from linguistic_core import LinguisticCoreV2
+
+lc = LinguisticCoreV2.load_default()           # loads bundled 0.5.0 pack + verifies SHA-256 hashes
+# Or explicit path:
+# lc = LinguisticCoreV2.load(Path("ontology_packs/linguistic_core/0.5.0"), verify_hashes=True)
+```
+
+### Key methods
+
+| Method | Signature / Behavior |
+| --- | --- |
+| `get_predicate(id)` | Accepts `"lc:acquire.01"` or `"acquire.01"`. Returns `PredicateRecordV2 \| None`. |
+| `find_by_lemma(lemma)` | All rolesets for a lemma (e.g., `"fire"` -> `fire.01`..`fire.05`). |
+| `find_by_alias(alias, *, pos=None)` | Lookup by lexical/nominal alias (e.g., `find_by_alias("acquisition", pos="n")` -> `[acquire.01]`). |
+| `find_by_frame(frame, *, include_subframes=False, include_perspectives=False, include_unverified=False)` | Reverse lookup by FrameNet frame. Rejected links (`1,349`) are never returned even if `include_unverified=True`. |
+| `find_by_sumo(sumo_class)` | Reverse lookup by SUMO `Merge.kif` class (e.g., `"Firing"`, `"Buying"`). |
+| `get_state_relation(key)` | Lookup by canonical ID (`"lc.state:employer"`) or Wikidata ID (`"P108"`). |
+| `find_state_relations_for_predicate(predicate_id)` | Returns persistent state relations cross-linked to a PropBank predicate (e.g., `"lc:wear.01"` -> `(lc.state:wears,)`). |
+| `frame_predicate_count(frame, *, include_subframes=True, include_perspectives=False, max_depth=4)` | Counts distinct verified predicates reachable under `frame` (used by `max_target_fanout`). |
+| `roll_up(predicate_id, *, max_depth=2, include_perspectives=False, include_broader_links=False, max_target_fanout=None)` | Walks FrameNet `Inherits from` edges upward, composing `role_map` + `role_transforms` and returning `tuple[RollUpStepV2, ...]` with `mapped_roles`, `dropped_roles`, and `lossy`. Pass `max_target_fanout=100` for paraphrase matching to block broad parent frames (`Intentionally_affect`: `725`, `Intentionally_act`: `1,406`, `Transitive_action`: `1,718`). |
+
+---
+
+## 4. Top-Down SUMO `Merge.kif` Router (`JevSumoRouter`)
+
+Module: `src/linguistic_core/jev_sumo_router.py`
+
+```python
+from linguistic_core import LinguisticCoreV2, JevSumoRouter
+
+lc = LinguisticCoreV2.load_default()
+router = JevSumoRouter.from_pack(lc)  # auto-loads bundled data/sumo_plus.db
+
+res = router.route(
+    "After Q3 budget cuts, Acme gave Jane the ax on Friday.",
+    target="gave Jane the ax",
+)
+print(res.selected_id)  # "fire.02"
+print(res.scope)        # ScopeJudgmentV1(polarity='affirmed', modality='actual', aspect='completed', ...)
+```
+
+### Signature & key parameters
+
+```python
+router.route(
+    sentence: str,
+    *,
+    target: str | None = None,
+    context: str | None = None,
+    beam_width: int = 2,
+    depth1_beam_width: int = 3,
+    min_branch_prob: float = 0.12,
+    relative_threshold: float = 0.30,
+    max_depth: int = 4,
+    max_leaf_predicates: int = 25,
+    min_leaf_fallback: int = 5,
+    max_final_candidates: int = 150,
+) -> SumoRouteResultV1
+```
+
+- Pass surrounding context as `sentence` alongside `target="..."` (or pass both `context=` and `target=`). Multi-sentence strings are supported directly.
+- `SumoRouteResultV1` returns `selected_id`, `selected_probs` (raw model probabilities), `top_kind`, `scope: ScopeJudgmentV1`, `winning_sumo_leaves`, `candidate_ids`, `jev_calls`, `latency_s`, and `cost_usd`.
+
+---
+
+## 5. Multi-Event Extraction Wrapper (`MultiEventExtractor`)
+
+Module: `src/linguistic_core/multi_event_extractor.py`
+
+```python
+from linguistic_core import LinguisticCoreV2, JevSumoRouter, MultiEventExtractor
+
+lc = LinguisticCoreV2.load_default()
+router = JevSumoRouter.from_pack(lc)
+extractor = MultiEventExtractor(
+    lc,
+    router,
+    context_prev_sentences=1,   # focused [prev_sentence, target_sentence] window on long passages
+    context_next_sentences=0,
+    min_role_prob=0.45,
+    max_workers=6,
+)
+
+graph = extractor.extract("Under antitrust pressure, Acme called off the merger with Beta.")
+for a in graph.assertions:
+    print(a.assertion_id, a.target_span, "->", a.canonical_id, a.scope.polarity, a.bindings)
+
+# Optional lossy structural projection onto native RelationAssertionV1 / FillerRefV1
+proj = graph.to_structural_projection()
+assert proj.scope_dropped is True  # callers needing truth/scope status read graph.assertions
+```
+
+- Pass a custom `decomposer=my_fn` (`Callable[[str], DecompositionResultV1]`) for offline tests or alternative Stage 1 parsers.
+- Helper functions `split_sentences(text)` and `select_local_context(text, target_span, prev_sentences=1, next_sentences=0)` are also exported from `linguistic_core`.
+
+---
+
+## 6. Deterministic Cross-Passage Comparison (`compare_assertions`, `compare_graphs`)
+
+Module: `src/linguistic_core/graph_compare.py`
+
+```python
+from linguistic_core import compare_graphs
+
+cmp = compare_graphs(
+    lc,
+    graph_a,
+    graph_b,
+    require_participant_overlap=True,
+    min_participant_overlap=0.5,
+    max_depth=2,
+    max_target_fanout=100,
+    include_perspectives=False,
+)
+print("Matches:", cmp.matches)
+print("Polarity contradictions:", cmp.polarity_contradictions)
+print("Modality divergences:", cmp.modality_divergences)
+```
+
+Each `AssertionComparisonV1` reports:
+- `relation`: `"match"` | `"polarity_contradiction"` | `"modality_divergence"` | `"distinct"`
+- `vocabulary_match_via`: `"exact_id:..."` | `"cross_linked_state:..."` | `"shared_framenet:..."` | `"rollup_frame:..."` | `"none"`
+- `aligned_roles`: tuple of `AlignedRolePairV1(shared_role, filler_a, filler_b, filler_match)` aligned via FrameNet `role_map` + `role_transforms`
+- `participant_overlap`: `0.0` to `1.0` computed with whole-token matching (bare pronouns never match named entities).
