@@ -33,6 +33,26 @@ _TOP_KIND_CRITERIA: dict[str, str] = {
     "Attribute": "A static quality, property, quantity, or adjectival description of an entity.",
 }
 
+_POLARITY_CRITERIA: dict[str, str] = {
+    "affirmed": "The claim is affirmed / stated as holding or occurring (not negated or failed).",
+    "negated": "The claim is negated, denied, refused, or explicitly stated as NOT occurring / failed (e.g., 'did not acquire', 'failed to acquire').",
+}
+
+_MODALITY_CRITERIA: dict[str, str] = {
+    "actual": "Stated as an actual event, completed action, or factual state.",
+    "agreed": "Committed or agreed to happen (e.g., 'agreed to acquire', 'signed an agreement to').",
+    "planned": "Intended, planned, proposed, offered, or in talks/negotiation (e.g., 'plans to', 'offered to', 'in talks to', 'considered').",
+    "possible": "Uncertain or epistemic possibility (e.g., 'may acquire', 'might', 'could').",
+    "attempted": "Tried or attempted without confirmed completion (e.g., 'attempted to', 'failed to').",
+    "required": "Obligated, mandated, or required to happen (e.g., 'must', 'required to').",
+}
+
+_ASPECT_CRITERIA: dict[str, str] = {
+    "completed": "Completed or culminated event (e.g., 'acquired', 'has acquired', 'bought', 'fired').",
+    "ongoing": "In progress, progressive, or started without culmination (e.g., 'was acquiring', 'began acquiring', 'is in talks').",
+    "prospective": "Future, planned, agreed, or not yet occurred (e.g., 'will acquire', 'agreed to acquire', 'may acquire', 'planned merger').",
+}
+
 # SUMO Merge.kif nodes with 0 subclasses and purely structural meaning
 _SKIP_EMPTY_PROCESS_BRANCHES = frozenset({"SingleAgentProcess"})
 
@@ -66,10 +86,21 @@ class SumoBeamLeafV1(_Strict):
     path: tuple[str, ...]
 
 
+class ScopeJudgmentV1(_Strict):
+    polarity: Literal["affirmed", "negated"] = "affirmed"
+    modality: Literal["actual", "agreed", "planned", "possible", "attempted", "required"] = "actual"
+    aspect: Literal["completed", "ongoing", "prospective"] = "completed"
+    polarity_prob: float = 1.0
+    modality_prob: float = 1.0
+    aspect_prob: float = 1.0
+
+
 class SumoRouteResultV1(_Strict):
     sentence: str
+    target: str = ""
     top_kind: str
     top_kind_probs: dict[str, float]
+    scope: ScopeJudgmentV1 = Field(default_factory=ScopeJudgmentV1)
     winning_sumo_leaves: tuple[SumoBeamLeafV1, ...]
     candidate_ids: tuple[str, ...]
     selected_id: str
@@ -134,31 +165,45 @@ class OpenRouterJevClient:
             except ImportError:
                 self._http_client = None
 
-    def choose(
+    def choose_many(
         self,
         *,
         state: str,
-        instructions: str,
-        criteria: dict[str, str],
-    ) -> JevChoiceResultV1:
-        """Run one Jev `choice` question over `criteria` (up to 255 discrete options)."""
+        questions: dict[str, tuple[str, dict[str, str]]],
+    ) -> tuple[dict[str, JevChoiceResultV1], float, float]:
+        """Evaluate multiple Jev `choice` questions in parallel in ONE single API call.
 
-        if not criteria:
-            raise ValueError("Jev choice requires at least one criterion")
-        if len(criteria) > 255:
-            raise ValueError(f"Jev choice supports at most 255 options; got {len(criteria)}")
+        `questions` maps `question_name -> (instructions, criteria_dict)`.
+        Returns `(results_by_name, total_cost_usd, latency_s)`.
+        """
+
+        if not questions:
+            raise ValueError("choose_many requires at least one question")
+        for qname, (_instr, crit) in questions.items():
+            if not crit:
+                raise ValueError(f"Jev choice '{qname}' requires at least one criterion")
+            if len(crit) > 255:
+                raise ValueError(f"Jev choice '{qname}' exceeds 255 options ({len(crit)})")
+
         if self._decide_fn is not None:
-            return self._decide_fn(state, instructions, criteria)
+            out: dict[str, JevChoiceResultV1] = {}
+            total_c = 0.0
+            for qname, (instr, crit) in questions.items():
+                r = self._decide_fn(state, instr, crit)
+                out[qname] = r
+                total_c += r.cost_usd
+            return out, total_c, 0.0
 
         payload = {
             "model": self.model,
             "state": state,
             "questions": {
-                "pick": {
+                qname: {
                     "type": "choice",
-                    "instructions": instructions,
-                    "criteria": criteria,
+                    "instructions": instr,
+                    "criteria": crit,
                 }
+                for qname, (instr, crit) in questions.items()
             },
         }
         last_err: Exception | None = None
@@ -187,18 +232,24 @@ class OpenRouterJevClient:
                     )
                     with urllib.request.urlopen(req, timeout=self.timeout_s) as uresp:
                         body = json.loads(uresp.read().decode("utf-8"))
-                ans = body["answers"]["pick"]
+                latency_s = round(time.perf_counter() - t0, 4)
                 usage = body.get("usage") or {}
-                cost = float(usage.get("cost") or 0.0)
-                probs = {str(k): float(v) for k, v in (ans.get("probabilities") or {}).items()}
-                return JevChoiceResultV1(
-                    choice=str(ans["choice"]),
-                    probabilities=probs,
-                    confidence=float(ans.get("confidence") or 0.0),
-                    cost_usd=cost,
-                    model=str(body.get("model") or self.model),
-                    latency_s=round(time.perf_counter() - t0, 4),
-                )
+                total_cost = float(usage.get("cost") or 0.0)
+                model_name = str(body.get("model") or self.model)
+                answers = body.get("answers") or {}
+                out = {}
+                for qname in questions:
+                    ans = answers[qname]
+                    probs = {str(k): float(v) for k, v in (ans.get("probabilities") or {}).items()}
+                    out[qname] = JevChoiceResultV1(
+                        choice=str(ans["choice"]),
+                        probabilities=probs,
+                        confidence=float(ans.get("confidence") or 0.0),
+                        cost_usd=0.0,
+                        model=model_name,
+                        latency_s=latency_s,
+                    )
+                return out, total_cost, latency_s
             except Exception as exc:
                 last_err = exc
                 if isinstance(exc, RuntimeError) and str(exc).startswith("JEV_HTTP_ERROR"):
@@ -209,6 +260,21 @@ class OpenRouterJevClient:
                 if attempt < self.max_retries:
                     time.sleep(0.5 * (attempt + 1))
         raise RuntimeError(f"JEV_REQUEST_FAILED after retries: {last_err}") from last_err
+
+    def choose(
+        self,
+        *,
+        state: str,
+        instructions: str,
+        criteria: dict[str, str],
+    ) -> JevChoiceResultV1:
+        """Run one Jev `choice` question over `criteria` (up to 255 discrete options)."""
+
+        results, total_cost, latency_s = self.choose_many(
+            state=state, questions={"pick": (instructions, criteria)}
+        )
+        res = results["pick"]
+        return res.model_copy(update={"cost_usd": total_cost, "latency_s": latency_s})
 
 
 class SumoMergeHierarchy:
@@ -287,12 +353,12 @@ def format_predicate_card(pred: PredicateRecordV2) -> str:
     """Compact semantic description of a PropBank roleset for Jev criteria or state."""
 
     roles = "; ".join(f"{r.arg_position}={r.description}" for r in pred.roles[:4] if r.description)
-    frames = ", ".join(l.target_id for l in pred.verified_framenet_links()[:2])
+    frames = ", ".join(l.target_id.replace("_", " ") for l in pred.verified_framenet_links()[:2])
     parts = [f"{pred.lemma}: {pred.name}"]
+    if frames:
+        parts.append(f"FrameNet={frames}")
     if roles:
         parts.append(f"roles({roles})")
-    if frames:
-        parts.append(f"FN({frames})")
     return " | ".join(parts)[:240]
 
 
@@ -473,6 +539,48 @@ class JevSumoRouter:
             if preds_in_sub:
                 self._subtree_preds[node] = frozenset(preds_in_sub)
 
+    @classmethod
+    def from_pack(
+        cls,
+        lc: LinguisticCoreV2,
+        sumo_db_path: Path,
+        *,
+        client: OpenRouterJevClient | None = None,
+    ) -> "JevSumoRouter":
+        """Build a router directly from a pack containing `jev_sumo_classified` / `linguist_native` SUMO links."""
+
+        hierarchy = SumoMergeHierarchy.load(sumo_db_path)
+        valid_nodes = hierarchy.process_nodes | hierarchy.attribute_nodes
+        mappings: list[PredicateSumoMappingV1] = []
+        for pred in lc.predicates:
+            sumo_classes: list[str] = []
+            native_classes: list[str] = []
+            top_kind: Literal["Process", "Attribute"] = "Process"
+            for link in pred.sumo_links():
+                if link.target_id in valid_nodes and link.target_id not in ("Process", "Attribute"):
+                    if link.target_id not in sumo_classes:
+                        sumo_classes.append(link.target_id)
+                    if link.provenance == "linguist_native" and link.target_id not in native_classes:
+                        native_classes.append(link.target_id)
+                    if link.provenance == "jev_sumo_classified" and link.target_id in hierarchy.attribute_nodes:
+                        top_kind = "Attribute"
+            if sumo_classes:
+                mappings.append(
+                    PredicateSumoMappingV1(
+                        propbank_id=pred.propbank_id,
+                        predicate_id=pred.predicate_id,
+                        top_kind=top_kind,
+                        sumo_classes=tuple(sumo_classes),
+                        native_sumo_classes=tuple(native_classes),
+                    )
+                )
+        return cls(
+            lc=lc,
+            hierarchy=hierarchy,
+            mappings=tuple(mappings),
+            client=client or OpenRouterJevClient(),
+        )
+
     def subtree_predicates(self, sumo_class: str) -> frozenset[str]:
         return self._subtree_preds.get(sumo_class, frozenset())
 
@@ -593,54 +701,130 @@ class JevSumoRouter:
         self,
         sentence: str,
         *,
+        target: str | None = None,
+        context: str | None = None,
         beam_width: int = 2,
-        min_branch_prob: float = 0.15,
-        relative_threshold: float = 0.35,
+        depth1_beam_width: int = 3,
+        min_branch_prob: float = 0.12,
+        relative_threshold: float = 0.30,
         max_depth: int = 4,
         max_leaf_predicates: int = 25,
+        min_leaf_fallback: int = 5,
         max_final_candidates: int = 150,
     ) -> SumoRouteResultV1:
-        """Route a sentence top-down through SUMO Merge.kif to an exact 0.4.0 predicate or state relation."""
+        """Route a sentence (or explicit `target` mention inside `context`) top-down through SUMO Merge.kif.
+
+        Call 1 bundles `top_kind` + `polarity` + `modality` + `aspect` in parallel in ONE Jev call.
+        When `target` and `context` are both provided (e.g., `target='called off'`,
+        `context='Acme called off the merger.'`), Jev uses the full context to disambiguate
+        idioms while classifying specifically the `target` mention (supporting multi-event
+        reification / objectification).
+        """
 
         t0 = time.perf_counter()
         total_cost = 0.0
         jev_calls = 0
-        state_text = f"Sentence: {sentence}"
+        if context is not None and target is not None:
+            full_text = context
+            target_span = target
+            state_text = f"Context: {context}\nTarget mention to classify: {target}"
+            focus_phrase = f"specifically the target mention '{target}' in this context"
+        elif target is not None:
+            full_text = sentence
+            target_span = target
+            state_text = f"Context: {sentence}\nTarget mention to classify: {target}"
+            focus_phrase = f"specifically the target mention '{target}' in this context"
+        elif context is not None:
+            full_text = context
+            target_span = sentence
+            state_text = f"Context: {context}\nTarget mention to classify: {sentence}"
+            focus_phrase = f"specifically the target mention '{sentence}' in this context"
+        else:
+            full_text = sentence
+            target_span = ""
+            state_text = f"Sentence: {sentence}"
+            focus_phrase = "the main event, action, or claim in this sentence"
 
-        # 1. Top-level Entity split: Process vs Relation vs Attribute
-        top_res = self.client.choose(
+        # 1. Bundled Call 1: top_kind + polarity + modality + aspect in ONE Jev GPU pass
+        call1_results, call1_cost, _ = self.client.choose_many(
             state=state_text,
-            instructions=(
-                "Classify the main claim in this sentence into its top-level SUMO category. "
-                "Use Process for events, actions, transactions, or nominalized events ('Acme's acquisition of Beta'). "
-                "Use Relation for persistent standing states ('works for', 'headquartered in', 'owned by', 'citizen of', 'CEO of', 'born in'). "
-                "Use Attribute for static qualities or adjectival properties ('is happy', 'is tall', 'consisting of 1500')."
-            ),
-            criteria=_TOP_KIND_CRITERIA,
+            questions={
+                "top_kind": (
+                    f"Classify {focus_phrase} into its top-level SUMO category. "
+                    "Use Process for events, actions, transactions, or nominalized events ('Acme's acquisition of Beta'). "
+                    "Use Relation for persistent standing states ('works for', 'headquartered in', 'owned by', 'citizen of', 'CEO of', 'born in'). "
+                    "Use Attribute for static qualities or adjectival properties.",
+                    _TOP_KIND_CRITERIA,
+                ),
+                "polarity": (
+                    f"Determine the polarity of {focus_phrase}: affirmed or negated?",
+                    _POLARITY_CRITERIA,
+                ),
+                "modality": (
+                    f"Determine the modality of {focus_phrase} (actual, agreed, planned, possible, attempted, or required).",
+                    _MODALITY_CRITERIA,
+                ),
+                "aspect": (
+                    f"Determine the aspect of {focus_phrase} (completed, ongoing, or prospective).",
+                    _ASPECT_CRITERIA,
+                ),
+            },
         )
         jev_calls += 1
-        total_cost += top_res.cost_usd
+        total_cost += call1_cost
+        top_res = call1_results["top_kind"]
+        pol_res = call1_results["polarity"]
+        mod_res = call1_results["modality"]
+        asp_res = call1_results["aspect"]
         top_kind = top_res.choice
+        scope = ScopeJudgmentV1(
+            polarity=pol_res.choice if pol_res.choice in _POLARITY_CRITERIA else "affirmed",  # type: ignore[arg-type]
+            modality=mod_res.choice if mod_res.choice in _MODALITY_CRITERIA else "actual",  # type: ignore[arg-type]
+            aspect=asp_res.choice if asp_res.choice in _ASPECT_CRITERIA else "completed",  # type: ignore[arg-type]
+            polarity_prob=round(pol_res.probabilities.get(pol_res.choice, 0.0), 4),
+            modality_prob=round(mod_res.probabilities.get(mod_res.choice, 0.0), 4),
+            aspect_prob=round(asp_res.probabilities.get(asp_res.choice, 0.0), 4),
+        )
 
-        # If Relation dominates cleanly, route directly over the 35 state relations (1 Jev choice)
+        # If Relation dominates cleanly, route directly over the state relations
         if top_kind == "Relation" and top_res.probabilities.get("Relation", 0.0) >= 0.55 and self.lc.state_relations:
             state_criteria = {
                 sr.relation_id: f"{sr.label}: {sr.description} (e.g. {', '.join(sr.aliases[:3])})"[:220]
                 for sr in self.lc.state_relations
             }
-            final_res = self.client.choose(
-                state=state_text,
-                instructions="Select the exact persistent state relation expressed by this sentence.",
-                criteria=state_criteria,
-            )
-            jev_calls += 1
-            total_cost += final_res.cost_usd
+            if len(state_criteria) <= 250:
+                final_res = self.client.choose(
+                    state=state_text,
+                    instructions=f"Select the exact persistent state relation expressed by {focus_phrase}.",
+                    criteria=state_criteria,
+                )
+                jev_calls += 1
+                total_cost += final_res.cost_usd
+                final_ids = tuple(sorted(state_criteria))
+            else:
+                narrowed_states, extra_c, extra_usd = self._narrow_large_pool(
+                    state_text=state_text,
+                    candidate_ids=sorted(state_criteria),
+                    max_direct=max_final_candidates,
+                )
+                jev_calls += extra_c
+                total_cost += extra_usd
+                final_res = self.client.choose(
+                    state=state_text,
+                    instructions=f"Select the exact persistent state relation expressed by {focus_phrase}.",
+                    criteria={k: state_criteria[k] for k in narrowed_states},
+                )
+                jev_calls += 1
+                total_cost += final_res.cost_usd
+                final_ids = tuple(narrowed_states)
             return SumoRouteResultV1(
-                sentence=sentence,
+                sentence=full_text,
+                target=target_span,
                 top_kind="Relation",
                 top_kind_probs=top_res.probabilities,
+                scope=scope,
                 winning_sumo_leaves=(SumoBeamLeafV1(sumo_class="Relation", score=1.0, path=("Entity", "Relation")),),
-                candidate_ids=tuple(sorted(state_criteria)),
+                candidate_ids=final_ids,
                 selected_id=final_res.choice,
                 selected_probs=final_res.probabilities,
                 confidence=final_res.confidence,
@@ -649,7 +833,7 @@ class JevSumoRouter:
                 cost_usd=round(total_cost, 6),
             )
 
-        # 2. Walk down SUMO Merge.kif Process (or Attribute) hierarchy with parallelized top-2 beam search
+        # 2. Walk down SUMO Merge.kif Process (or Attribute) hierarchy with parallelized beam search
         walk_root = (
             "Attribute"
             if top_kind == "Attribute" and self.subtree_predicates("Attribute")
@@ -658,11 +842,10 @@ class JevSumoRouter:
         frontier: list[tuple[str, float, tuple[str, ...]]] = [(walk_root, 1.0, (walk_root,))]
         leaves: list[tuple[str, float, tuple[str, ...]]] = []
 
-        for _depth in range(max_depth):
+        for depth in range(max_depth):
             expandable: list[tuple[str, float, tuple[str, ...], tuple[str, ...]]] = []
             for node, score, path in frontier:
                 sub_preds = self.subtree_predicates(node)
-                # Only offer SUMO children that actually have mapped predicates underneath
                 populated_children = tuple(
                     c for c in self.hierarchy.child_options(node) if self.subtree_predicates(c)
                 )
@@ -682,9 +865,8 @@ class JevSumoRouter:
                 res = self.client.choose(
                     state=state_text,
                     instructions=(
-                        f"Which SUMO Merge.kif subclass of {node} best describes the main event, action, or quality "
-                        "in this sentence? Interpret idioms and business phrasings by their actual meaning "
-                        "(e.g., 'let Jane go' means firing an employee; 'stepped down' means resigning)."
+                        f"Which SUMO Merge.kif subclass of {node} best describes {focus_phrase}? "
+                        "Use the full surrounding context to interpret idioms and business phrasings by their true meaning."
                     ),
                     criteria=criteria,
                 )
@@ -696,6 +878,7 @@ class JevSumoRouter:
                 with ThreadPoolExecutor(max_workers=min(4, len(expandable))) as pool:
                     step_results = list(pool.map(_walk_step, expandable))
 
+            cur_beam = depth1_beam_width if depth == 0 else beam_width
             next_frontier: list[tuple[str, float, tuple[str, ...]]] = []
             for (node, score, path), res in step_results:
                 jev_calls += 1
@@ -707,7 +890,7 @@ class JevSumoRouter:
                 top_p = ranked[0][1]
                 chosen = [
                     (k, p)
-                    for k, p in ranked[:beam_width]
+                    for k, p in ranked[:cur_beam]
                     if p >= max(min_branch_prob, top_p * relative_threshold)
                 ]
                 if not chosen:
@@ -721,14 +904,22 @@ class JevSumoRouter:
         leaves.extend(frontier)
         leaves.sort(key=lambda item: -item[1])
 
-        # 3. Collect ALL candidate predicates from winning SUMO leaves (no alphabetical truncation)
+        # 3. Collect ALL candidate predicates from winning SUMO leaves (with parent fallback for tiny leaves)
         candidate_ids: list[str] = []
         seen: set[str] = set()
         for node, _score, _path in leaves:
-            for pid in sorted(self.subtree_predicates(node)):
+            sub = self.subtree_predicates(node)
+            for pid in sorted(sub):
                 if pid not in seen:
                     seen.add(pid)
                     candidate_ids.append(pid)
+            if len(sub) < min_leaf_fallback:
+                for parent_cls in self.hierarchy.parents.get(node, ()):
+                    if parent_cls not in ("Process", "Attribute", "Entity", "Physical", "Abstract"):
+                        for pid in sorted(self.subtree_predicates(parent_cls)):
+                            if pid not in seen:
+                                seen.add(pid)
+                                candidate_ids.append(pid)
 
         # Also include state relations if Relation had non-trivial probability (> 0.2)
         if top_res.probabilities.get("Relation", 0.0) >= 0.20:
@@ -739,9 +930,11 @@ class JevSumoRouter:
 
         if not candidate_ids:
             return SumoRouteResultV1(
-                sentence=sentence,
+                sentence=full_text,
+                target=target_span,
                 top_kind=top_kind,
                 top_kind_probs=top_res.probabilities,
+                scope=scope,
                 winning_sumo_leaves=tuple(
                     SumoBeamLeafV1(sumo_class=n, score=s, path=p) for n, s, p in leaves
                 ),
@@ -770,8 +963,8 @@ class JevSumoRouter:
         final_res = self.client.choose(
             state=state_text,
             instructions=(
-                "Select the single most accurate canonical PropBank predicate (or state relation) for the "
-                "main event or claim in this sentence. Interpret idioms and nominalizations by their true meaning."
+                f"Select the single most accurate canonical PropBank predicate (or state relation) for {focus_phrase}. "
+                "Interpret idioms and nominalizations using the full surrounding context."
             ),
             criteria=final_criteria,
         )
@@ -779,9 +972,11 @@ class JevSumoRouter:
         total_cost += final_res.cost_usd
 
         return SumoRouteResultV1(
-            sentence=sentence,
+            sentence=full_text,
+            target=target_span,
             top_kind=top_kind,
             top_kind_probs=top_res.probabilities,
+            scope=scope,
             winning_sumo_leaves=tuple(
                 SumoBeamLeafV1(sumo_class=n, score=s, path=p) for n, s, p in leaves
             ),

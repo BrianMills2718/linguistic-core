@@ -2,7 +2,7 @@
 schema_version: "1.1"
 artifact_type: initiative_roadmap
 id: linguistic-core-semantic-vocabulary
-revision: linguistic-core-roadmap@15
+revision: linguistic-core-roadmap@16
 status: active
 owner: Brian Mills
 dependencies: []
@@ -36,12 +36,14 @@ without reopening the product thesis or inventing later-stage detail.
 M3 accepted after the last selected field, PropBank examples, was retained and
 reconciled against all 7,566 exact pinned source files. No published pack or
 consumer changed.
-**Last design review:** `linguistic-core-roadmap@15`, 2026-12-21; built and
-evaluated a Jev-only top-down semantic router over unmodified SUMO `Merge.kif`
-(`src/linguistic_core/jev_sumo_router.py`), mapped all `9,435` `0.4.0`
-predicates multi-label into `231` `Merge.kif` `Process`/`Attribute` classes
-(`0` errors, `$0.59`), and recorded full-scale routing evidence at
-`evaluation/jev_sumo_full_v1/REPORT.md`.
+**Last design review:** `linguistic-core-roadmap@16`, 2026-12-21; shipped
+`linguistic_core@0.5.0` (`linguistic-core-v2`) packaging 100% Jev multi-label
+SUMO `Merge.kif` coverage (`9,435/9,435` predicates, `jev_sumo_classified`
+provenance kept distinct from `linguist_native`), `+2,194` Jev-aligned FrameNet
+gap role maps (`3,856/6,024` verified links now carry role maps), and `138`
+persistent state relations (`35` CC0 Wikidata + `103` factual `Merge.kif`),
+plus bundled Call-1 Jev scope (`polarity`/`modality`/`aspect`) and
+`(target, context)` span routing in `JevSumoRouter`.
 
 ## Contents
 
@@ -775,20 +777,21 @@ Two pack schemas currently coexist in `ontology_packs/linguistic_core/`:
 - [`linguistic_core@0.3.3`](../../ontology_packs/linguistic_core/0.3.3/manifest.yaml)
   is the pinned v1 relation-layer closure consumed by `onto-canon6` and tested
   by the M1/M3/M4 construction probes.
-- [`linguistic_core@0.4.0`](../../ontology_packs/linguistic_core/0.4.0/manifest.yaml)
-  is the current `linguistic-core-v2` pack (loaded via `LinguisticCoreV2`),
-  carrying 9,435 PropBank 3.4 rolesets, 24,353 predicate-local roles, 6,024
-  multi-model-verified FrameNet links (5,316 unique predicates), 6,613 VerbNet
-  3.4 links, 3,087 ADR-0040-approved SUMO links (1,943 unique predicates),
-  1,595 FrameNet hierarchy edges, and 35 CC0 Wikidata state relations. Every
-  published SUMO term in `0.4.0` is enforced by automated test against the 46
-  ADR-0040-approved modules.
+- [`linguistic_core@0.5.0`](../../ontology_packs/linguistic_core/0.5.0/manifest.yaml)
+  is the current `linguistic-core-v2` pack (loaded via `LinguisticCoreV2` and
+  `JevSumoRouter.from_pack()`), carrying 9,435 PropBank 3.4 rolesets, 24,353
+  predicate-local roles, 6,024 multi-model-verified FrameNet links (`3,856` with
+  role maps, including `+2,194` Jev gap-fill role alignments), 6,613 VerbNet 3.4
+  links, 100% SUMO `Merge.kif` reachability (`3,087` `linguist_native` + `17,967`
+  `jev_sumo_classified` links, 100% ADR-0040 verified), 1,595 FrameNet hierarchy
+  edges, and 138 persistent state relations (`35` CC0 Wikidata + `103` factual
+  `Merge.kif` SUMO relations). `0.4.0` remains retained alongside `0.5.0`.
 
-Shipping `0.4.0` advances predicate-local role serialization and multi-model
-FrameNet auditing; it does **not** close gap-fill role alignment (0/2,256
-gap-filled links have role maps), full FrameNet coverage (4,119/9,435
-predicates remain unlinked), full SUMO coverage (7,492/9,435 predicates have no
-SUMO link), or v1 consumer migration.
+Shipping `0.5.0` closes the 79% SUMO routing gap, raises verified FrameNet
+role-map coverage from `27.6%` to `64.0%`, and expands persistent state
+relations from `35` to `138`; it does **not** close full FrameNet coverage
+(`4,119/9,435` predicates still have no verified FrameNet link) or v1 consumer
+migration.
 
 ### Known gaps in the current integration
 
@@ -971,6 +974,10 @@ they are now explicitly reconciled with the canonical role model above.
 
 ## Local construction and integration evidence
 
+- [`linguistic_core@0.5.0` verification report](../../evaluation/pack_050_verification/REPORT.md):
+  end-to-end live check of `JevSumoRouter.from_pack()` over `0.5.0` (`6/6`
+  bundled Call-1 scope, `7/7` contextualized idioms & multi-event reification,
+  `5/8` direct `Relation` hits across `138` state relations).
 - [Jev-only SUMO `Merge.kif` full-scale routing evaluation](../../evaluation/jev_sumo_full_v1/REPORT.md):
   full `9,435`-predicate + `35`-state benchmark using OpenRouter Jev
   (`~typesafe/jev-latest`) over unmodified SUMO `Merge.kif` (`0.851 F1` / `0.909`
