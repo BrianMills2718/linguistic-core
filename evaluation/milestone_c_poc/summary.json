@@ -1,0 +1,307 @@
+{
+  "pack_version": "0.5.0",
+  "decomposer_model": "anthropic/claude-haiku-5.5",
+  "unique_passages": 32,
+  "wall_s": 29.15,
+  "total_cost_usd": 0.06211,
+  "decomposer_cost_usd": 0.010524,
+  "jev_cost_usd": 0.051586,
+  "bare_pronoun_refs": 1,
+  "total_entity_refs": 140,
+  "slice1_idioms": "9/10",
+  "slice2_nested_links": "6/6",
+  "slice2_nested_scope": "6/6",
+  "slice3_states": "8/8",
+  "slice4_pairs": "8/8",
+  "slice4_f1": 1.0,
+  "slice4_precision": 1.0,
+  "slice4_recall": 1.0,
+  "idiom_rows": [
+    {
+      "id": "ID01_ax_fire",
+      "pair": "gave_the_ax",
+      "kind": "idiom",
+      "observed": "lc:fire.02",
+      "ok": true,
+      "diag": "ok",
+      "span": "gave Jane the ax"
+    },
+    {
+      "id": "ID02_ax_give",
+      "pair": "gave_the_ax",
+      "kind": "literal",
+      "observed": "lc:give.01",
+      "ok": true,
+      "diag": "ok",
+      "span": "gave"
+    },
+    {
+      "id": "ID03_letgo_fire",
+      "pair": "let_go",
+      "kind": "idiom",
+      "observed": "lc:fire.02",
+      "ok": true,
+      "diag": "ok",
+      "span": "let go"
+    },
+    {
+      "id": "ID04_letgo_release",
+      "pair": "let_go",
+      "kind": "literal",
+      "observed": "lc:release.01",
+      "ok": true,
+      "diag": "ok",
+      "span": "let Jane go"
+    },
+    {
+      "id": "ID05_plug_cancel",
+      "pair": "pulled_the_plug",
+      "kind": "idiom",
+      "observed": "lc:abort.01",
+      "ok": true,
+      "diag": "ok",
+      "span": "pulled the plug on"
+    },
+    {
+      "id": "ID06_plug_unplug",
+      "pair": "pulled_the_plug",
+      "kind": "literal",
+      "observed": "lc:unplug.01",
+      "ok": true,
+      "diag": "ok",
+      "span": "pulled the plug from the wall outlet"
+    },
+    {
+      "id": "ID07_walk_abandon",
+      "pair": "walked_away",
+      "kind": "idiom",
+      "observed": "lc:backpedal.01",
+      "ok": false,
+      "diag": "stage2_outside_expected",
+      "span": "walked away from"
+    },
+    {
+      "id": "ID08_walk_literal",
+      "pair": "walked_away",
+      "kind": "literal",
+      "observed": "lc:depart.01",
+      "ok": true,
+      "diag": "ok",
+      "span": "walked away from"
+    },
+    {
+      "id": "ID09_step_resign",
+      "pair": "stepped_down",
+      "kind": "idiom",
+      "observed": "lc:resign.01",
+      "ok": true,
+      "diag": "ok",
+      "span": "stepped down"
+    },
+    {
+      "id": "ID10_step_descend",
+      "pair": "stepped_down",
+      "kind": "literal",
+      "observed": "lc:descend.01",
+      "ok": true,
+      "diag": "ok",
+      "span": "stepped down"
+    }
+  ],
+  "nested_rows": [
+    {
+      "id": "NS01_cancel_merger",
+      "outer_id": "lc:abort.01",
+      "outer_scope": "affirmed/actual/completed",
+      "inner_id": "lc:merge.01",
+      "inner_scope": "negated/planned/prospective",
+      "linked": true,
+      "scope_ok": true
+    },
+    {
+      "id": "NS02_deny_acquire",
+      "outer_id": "lc:refute.01",
+      "outer_scope": "affirmed/actual/completed",
+      "inner_id": "lc:acquire.01",
+      "inner_scope": "negated/actual/completed",
+      "linked": true,
+      "scope_ok": true
+    },
+    {
+      "id": "NS03_announce_acquisition",
+      "outer_id": "lc:announce.01",
+      "outer_scope": "affirmed/actual/completed",
+      "inner_id": "lc:acquire.01",
+      "inner_scope": "affirmed/actual/completed",
+      "linked": true,
+      "scope_ok": true
+    },
+    {
+      "id": "NS04_agree_acquire",
+      "outer_id": "lc:agree.01",
+      "outer_scope": "affirmed/agreed/prospective",
+      "inner_id": "lc:acquire.01",
+      "inner_scope": "affirmed/agreed/prospective",
+      "linked": true,
+      "scope_ok": true
+    },
+    {
+      "id": "NS05_fail_acquire",
+      "outer_id": "lc:undertake.01",
+      "outer_scope": "negated/attempted/completed",
+      "inner_id": "lc:acquire.01",
+      "inner_scope": "negated/attempted/prospective",
+      "linked": true,
+      "scope_ok": true
+    },
+    {
+      "id": "NS06_suggest_may_acquire",
+      "outer_id": "lc:indicate.01",
+      "outer_scope": "affirmed/possible/completed",
+      "inner_id": "lc:acquire.01",
+      "inner_scope": "affirmed/possible/prospective",
+      "linked": true,
+      "scope_ok": true
+    }
+  ],
+  "state_rows": [
+    {
+      "id": "ST01_work_hq",
+      "expected_state": "lc.state:employer",
+      "ok": true,
+      "via": "direct"
+    },
+    {
+      "id": "ST01_work_hq",
+      "expected_state": "lc.state:headquarters_location",
+      "ok": true,
+      "via": "direct"
+    },
+    {
+      "id": "ST02_employ_own",
+      "expected_state": "lc.state:employer",
+      "ok": true,
+      "via": "direct"
+    },
+    {
+      "id": "ST02_employ_own",
+      "expected_state": "lc.state:owned_by",
+      "ok": true,
+      "via": "direct"
+    },
+    {
+      "id": "ST03_live_wear",
+      "expected_state": "lc.state:inhabits",
+      "ok": true,
+      "via": "direct"
+    },
+    {
+      "id": "ST03_live_wear",
+      "expected_state": "lc.state:wears",
+      "ok": true,
+      "via": "cross_link:lc:wear.01"
+    },
+    {
+      "id": "ST04_contain_believe",
+      "expected_state": "lc.state:contains",
+      "ok": true,
+      "via": "direct"
+    },
+    {
+      "id": "ST04_contain_believe",
+      "expected_state": "lc.state:believes",
+      "ok": true,
+      "via": "cross_link:lc:believe.01"
+    }
+  ],
+  "pair_rows": [
+    {
+      "id": "P01_bought_vs_acquisition",
+      "should_match": true,
+      "matched": true,
+      "ok": true,
+      "why": "shared_frame(Getting)",
+      "pred_a": "lc:buy.01",
+      "pred_b": "lc:acquire.01",
+      "scope_a": "affirmed/actual/completed",
+      "scope_b": "affirmed/actual/completed"
+    },
+    {
+      "id": "P02_ax_vs_fired",
+      "should_match": true,
+      "matched": true,
+      "ok": true,
+      "why": "shared_id(lc:fire.02)",
+      "pred_a": "lc:fire.02",
+      "pred_b": "lc:fire.02",
+      "scope_a": "affirmed/actual/completed",
+      "scope_b": "affirmed/actual/completed"
+    },
+    {
+      "id": "P03_works_for_vs_employs",
+      "should_match": true,
+      "matched": true,
+      "ok": true,
+      "why": "shared_id(lc.state:employer)",
+      "pred_a": "lc.state:employer",
+      "pred_b": "lc.state:employer",
+      "scope_a": "affirmed/actual/ongoing",
+      "scope_b": "affirmed/actual/ongoing"
+    },
+    {
+      "id": "P04_murdered_vs_killed",
+      "should_match": true,
+      "matched": true,
+      "ok": true,
+      "why": "shared_frame(Killing)",
+      "pred_a": "lc:murder.01",
+      "pred_b": "lc:kill.01",
+      "scope_a": "affirmed/actual/completed",
+      "scope_b": "affirmed/actual/completed"
+    },
+    {
+      "id": "N01_hired_vs_fired",
+      "should_match": false,
+      "matched": false,
+      "ok": true,
+      "why": "no_semantic_overlap",
+      "pred_a": "lc:hire.01",
+      "pred_b": "lc:fire.02",
+      "scope_a": "affirmed/actual/completed",
+      "scope_b": "affirmed/actual/completed"
+    },
+    {
+      "id": "N02_acquired_vs_not_acquired",
+      "should_match": false,
+      "matched": false,
+      "ok": true,
+      "why": "polarity_mismatch(affirmed!=negated)",
+      "pred_a": "lc:acquire.01",
+      "pred_b": "lc:acquire.01",
+      "scope_a": "affirmed/actual/completed",
+      "scope_b": "negated/actual/completed"
+    },
+    {
+      "id": "N03_acquired_vs_agreed",
+      "should_match": false,
+      "matched": false,
+      "ok": true,
+      "why": "modality_aspect_mismatch(actual/completed!=agreed/prospective)",
+      "pred_a": "lc:acquire.01",
+      "pred_b": "lc:agree.01",
+      "scope_a": "affirmed/actual/completed",
+      "scope_b": "affirmed/agreed/prospective"
+    },
+    {
+      "id": "N04_ax_fire_vs_ax_give",
+      "should_match": false,
+      "matched": false,
+      "ok": true,
+      "why": "no_semantic_overlap",
+      "pred_a": "lc:fire.02",
+      "pred_b": "lc:give.01",
+      "scope_a": "affirmed/actual/completed",
+      "scope_b": "affirmed/actual/completed"
+    }
+  ]
+}
