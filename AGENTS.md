@@ -19,6 +19,9 @@ linked from the design rather than copied into it.
 ## Read first
 
 - `README.md` — what is here and how to build it.
+- **`docs/ARCHITECTURE_V2.md`** — plain-English guide to the current `0.5.0`
+  v2 pack, `LinguisticCoreV2` roll-up semantics, the Jev-only SUMO `Merge.kif`
+  router, `(target, context)` multi-event reification, and open gaps.
 - **`docs/design/SEMANTIC_PREDICATE_VOCABULARY.md`** — the living design. What this
   vocabulary is becoming, what is settled, what is open, and where every piece
   of cited evidence lives. Read this before proposing any change to the pack's

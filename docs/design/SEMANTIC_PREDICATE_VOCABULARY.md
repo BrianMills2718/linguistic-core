@@ -15,6 +15,8 @@ planning_path_sha256: sha256:4ca96561133f0e17e3e35784f9c871ac2e723955da919ae4f43
 
 **Status: current living design.** This is the authority for what Linguistic
 Core is becoming, not a claim that the planned representation already ships.
+For the concise plain-English technical guide to the shipped `0.5.0` pack and
+Jev-only SUMO `Merge.kif` router, see [ARCHITECTURE_V2.md](../ARCHITECTURE_V2.md).
 [DESIGN_LOG.md](DESIGN_LOG.md) records decisions and the recoverable earlier
 design. Raw runs and historical plans remain evidence, not competing roadmaps.
 
