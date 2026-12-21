@@ -1,5 +1,16 @@
 # Design log
 
+## 2026-12-21 — Milestone C multi-sentence PoC benchmark complete (`evaluation/milestone_c_poc/`)
+
+Evaluated `MultiEventExtractor` + `JevSumoRouter` + `LinguisticCoreV2.roll_up(max_target_fanout=100)` independently across `32` unique multi-sentence passages (`scripts/eval_milestone_c_poc.py`, `29.15s` wall time, `$0.06211` total):
+
+- **Prior-sentence idiom disambiguation (`9/10` strict, `10/10` semantic):** all 5 contrasting pairs flipped meaning cleanly from Sentence 1 (`fire.02` vs `give.01`; `fire.02` vs `release.01`; `abort.01` vs `unplug.01`; `backpedal.01` vs `depart.01`; `resign.01` vs `descend.01`).
+- **Multi-sentence nested events & scope:** `6/6` structural `relation_assertion` links (`e_outer -> e_inner`) and `6/6` outer+embedded scope matches across cancellation, denial, announcement, agreement, failed attempt, and epistemic suggestion.
+- **Persistent states & cross-links:** `8/8` target states matched (`6` direct + `2` via `related_predicate_ids` cross-links for `wear.01` and `believe.01`).
+- **Independent cross-passage matching vs. hard negatives:** `8/8` (`F1 = 1.000`, `0` false positives across opposites, polarity flip, modality flip, and idiom-vs-literal contrast).
+- **Bare unresolved pronouns:** `1 / 140` (`0.7%`).
+- **Also probed pure Jev `noul` multi-label discovery** (scratch probe, `$0.00239`): confirmed `typesafe/jev-1.16` accepts only `noul`/`predicate`/`choice`/`score`/`box` (no `extract_text`), and pure `noul` over SUMO suffered synonym explosion (`50` predicates firing on one passage) and missed embedded `merge.01`/`deny.01`, confirming per-span `choice` (Milestone B) as the stronger core event architecture while noting `noul` over the `138` states catches implicit modifiers (`"wool coat"` -> `lc.state:material`).
+
 ## 2026-12-21 — Milestones A & B landed: `98.5%` FrameNet role maps, state-predicate cross-links, and `MultiEventExtractor` (ADR-0041, ADR-0042)
 
 Completed Milestones A and B of the `0.5.0` v2 proof-of-concept roadmap:
