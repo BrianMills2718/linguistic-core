@@ -56,6 +56,11 @@ def main(argv: list[str] | None = None) -> int:
         type=Path,
         default=Path("out/jev_merge_states/merge_state_relations.jsonl"),
     )
+    parser.add_argument(
+        "--state-pred-links-path",
+        type=Path,
+        default=Path("out/jev_state_pred_links/state_predicate_links.jsonl"),
+    )
     parser.add_argument("--sumo-db", type=Path, default=_REPO_ROOT / "data" / "sumo_plus.db")
     parser.add_argument(
         "--sumo-pub",
@@ -96,7 +101,7 @@ def main(argv: list[str] | None = None) -> int:
         counts[fname.removesuffix(".jsonl")] = sum(1 for l in raw.splitlines() if l.strip())
 
     # 4. Build enriched external_links.jsonl:
-    #    - Fill role_map on gap-filled FrameNet links (keeping provenance/relation untouched)
+    #    - Fill role_map on all verified FrameNet links missing one (keeping provenance/relation untouched)
     #    - Add Jev SUMO Merge.kif links (provenance='jev_sumo_classified') for all 9,435 predicates
     base_links = [
         json.loads(l)
@@ -111,7 +116,7 @@ def main(argv: list[str] | None = None) -> int:
     for row in base_links:
         if (
             row["resource"] == "framenet"
-            and row.get("source_detail") == "multi_model_gap_fill"
+            and row.get("provenance") in ("two_model_verified", "three_model_majority")
             and not row.get("role_map")
         ):
             rm = gap_role_maps.get((row["predicate_id"], row["target_id"]))
@@ -148,7 +153,20 @@ def main(argv: list[str] | None = None) -> int:
     counts["external_links"] = len(enriched_links)
 
     # 5. Build expanded state_relations.jsonl (35 CC0 Wikidata + factual Merge.kif SUMO relations)
-    all_states: list[StateRelationV1] = list(CANONICAL_STATE_RELATIONS)
+    #    with Jev-verified related_predicate_ids cross-linking verb/adj states <-> lc.state:*
+    state_pred_links: dict[str, tuple[str, ...]] = {}
+    if args.state_pred_links_path.is_file():
+        for line in args.state_pred_links_path.read_text(encoding="utf-8").splitlines():
+            if line.strip():
+                item = json.loads(line)
+                pids = tuple(sorted(str(x) for x in (item.get("related_predicate_ids") or ())))
+                if pids:
+                    state_pred_links[str(item["relation_id"])] = pids
+
+    all_states: list[StateRelationV1] = [
+        sr.model_copy(update={"related_predicate_ids": state_pred_links.get(sr.relation_id, ())})
+        for sr in CANONICAL_STATE_RELATIONS
+    ]
     used_ids = {sr.relation_id for sr in all_states}
     used_sumo = {sr.sumo_relation for sr in all_states if sr.sumo_relation}
     merge_states_added = 0
@@ -183,6 +201,7 @@ def main(argv: list[str] | None = None) -> int:
                 subject_sumo_type=subj_t,
                 object_sumo_type=obj_t,
                 sumo_relation=sumo_rel,
+                related_predicate_ids=state_pred_links.get(rel_id, ()),
                 aliases=(sumo_rel, _camel_to_label(sumo_rel)),
                 source="sumo_merge_kif",
                 license="IEEE-SUMO",
@@ -230,12 +249,14 @@ def main(argv: list[str] | None = None) -> int:
         for l in p.verified_framenet_links()
         if l.role_map
     )
+    linked_states = sum(1 for s in loaded.state_relations if s.related_predicate_ids)
+    total_state_pred_links = sum(len(s.related_predicate_ids) for s in loaded.state_relations)
     print(
         f"Built & verified linguistic_core@0.5.0:\n"
         f"  predicates={len(loaded.predicates)} | roles={counts['roles']} | hierarchy_edges={len(loaded.hierarchy_edges)}\n"
         f"  external_links={counts['external_links']} (+{jev_sumo_added} Jev SUMO links -> {sumo_cov}/{len(loaded.predicates)} SUMO coverage)\n"
-        f"  verified FrameNet links with role_map={fn_rm_cov}/6024 (+{role_maps_added} Jev gap role maps)\n"
-        f"  state_relations={len(loaded.state_relations)} (35 Wikidata + {merge_states_added} Merge.kif factual states)"
+        f"  verified FrameNet links with role_map={fn_rm_cov}/6024 (+{role_maps_added} Jev role maps)\n"
+        f"  state_relations={len(loaded.state_relations)} (35 Wikidata + {merge_states_added} Merge.kif factual states; {linked_states} cross-linked to {total_state_pred_links} PropBank predicates)"
     )
     return 0
 

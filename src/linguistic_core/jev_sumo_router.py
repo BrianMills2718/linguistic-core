@@ -34,8 +34,17 @@ _TOP_KIND_CRITERIA: dict[str, str] = {
 }
 
 _POLARITY_CRITERIA: dict[str, str] = {
-    "affirmed": "The claim is affirmed / stated as holding or occurring (not negated or failed).",
-    "negated": "The claim is negated, denied, refused, or explicitly stated as NOT occurring / failed (e.g., 'did not acquire', 'failed to acquire').",
+    "affirmed": (
+        "The target action, event, or state itself actually occurred or holds as described — "
+        "including when the target verb's own meaning is stopping, cancelling, denying, or refusing "
+        "(e.g., in 'Acme called off the merger', the target 'called off' is affirmed because the "
+        "cancellation happened; in 'Acme denied acquiring Beta', the target 'denied' is affirmed)."
+    ),
+    "negated": (
+        "The target action, event, or state itself is negated or stated NOT to have occurred / NOT to hold "
+        "(e.g., 'did not acquire', 'never called off', 'failed to acquire', or an embedded event cancelled "
+        "or denied by an outer verb, such as 'the merger' inside 'Acme called off the merger')."
+    ),
 }
 
 _MODALITY_CRITERIA: dict[str, str] = {

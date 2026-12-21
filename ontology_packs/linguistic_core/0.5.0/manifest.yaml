@@ -18,8 +18,8 @@ build:
     predicates.jsonl: 2023de37a0e7bd390ceb8df34b6bc1ea0ef47f73ddaf3bafcb42b515f5d90e19
     roles.jsonl: 1d893868c5f083d8b9f6b56da8a88bf351f08112ccb08691d3bddfdf0e190655
     hierarchy_edges.jsonl: e812e973fac2889325294e9c8cf3b0164b4212917db2ed73b2f5f6e5b5e083d6
-    external_links.jsonl: bc45c98da0e9b113d9fa28c80ca944011aa88416d4beae3516252c209851af00
-    state_relations.jsonl: 6934655656e3e4c047097c10f2851171910506d16a49d0d0c6f647d408af7460
+    external_links.jsonl: 0a93c224fc0a7fe78f689f996b008464a8ce6fb732ded1b0db5541d111ec263d
+    state_relations.jsonl: 79b74847beb269e2f8f9bb22d32d1ee1a7f8a0427b9379329b456c84216d5ae8
 content:
   predicates: predicates.jsonl
   roles: roles.jsonl

@@ -109,10 +109,16 @@ class LinguisticCoreV2:
         self.state_relations = state_relations
 
         self._state_by_key: dict[str, StateRelationV1] = {}
+        self._states_by_predicate: dict[str, list[StateRelationV1]] = {}
         for sr in state_relations:
             self._state_by_key[sr.relation_id] = sr
             if sr.wikidata_property_id:
                 self._state_by_key[sr.wikidata_property_id] = sr
+            for pid in sr.related_predicate_ids:
+                self._states_by_predicate.setdefault(pid, []).append(sr)
+                short_id = pid.removeprefix("lc:")
+                if short_id != pid:
+                    self._states_by_predicate.setdefault(short_id, []).append(sr)
 
         self._by_id: dict[str, PredicateRecordV2] = {}
         self._by_lemma: dict[str, list[PredicateRecordV2]] = {}
@@ -213,6 +219,10 @@ class LinguisticCoreV2:
     def get_state_relation(self, key: str) -> StateRelationV1 | None:
         """Look up a state relation by canonical ID (`lc.state:employer`) or Wikidata ID (`P108`)."""
         return self._state_by_key.get(key)
+
+    def find_state_relations_for_predicate(self, predicate_id: str) -> tuple[StateRelationV1, ...]:
+        """Return persistent state relations cross-linked to a PropBank predicate (`lc:wear.01` or `wear.01`)."""
+        return tuple(self._states_by_predicate.get(predicate_id, ()))
 
     def find_state_relations(self, query: str) -> tuple[StateRelationV1, ...]:
         q = query.strip().lower()
