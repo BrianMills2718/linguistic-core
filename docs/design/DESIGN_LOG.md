@@ -1,5 +1,13 @@
 # Design log
 
+## 2026-12-21 — Local sentence-window context, lazy public API, and CLI (`select_local_context`, `python -m linguistic_core`)
+
+Followed up on the Milestone D wild-text edge cases by inspecting primary traces directly:
+- **Verified `lc.state:holds_right` was not swapped:** SUMO `Merge.kif` defines `holdsRight(Formula, CognitiveAgent)`, which Jev followed accurately.
+- **Confirmed `fail.01` (`0.92`) and `overlook.01` (`0.80`) on focused context:** passing a full 4-sentence Slack thread had diluted `"missed"` into `detect.01`, whereas a focused 2-sentence window routed cleanly to `overlook.01`.
+- **Added `select_local_context()` + `split_sentences()` (`multi_event_extractor.py`):** passes `[prev_sentence, target_sentence]` on long multi-paragraph passages while leaving 1–2 sentence passages untouched (`W01` `"missed"` -> `lc:overlook.01`, `W05` `"exempt"` -> `lc:optional.01` -> `lc:audit.01`).
+- **Added lazy PEP 562 `src/linguistic_core/__init__.py` and `__main__.py`:** enables `from linguistic_core import LinguisticCoreV2, JevSumoRouter, MultiEventExtractor` and `python -m linguistic_core "<text>"` cleanly with zero import warnings.
+
 ## 2026-12-21 — Milestone D (Phase 1) wild-text stress test & 3 systemic fixes (`evaluation/milestone_d_wild_text/`)
 
 Stress-tested `MultiEventExtractor` on 6 realistic messy multi-paragraph passages (Slack engineering incident thread, dense SEC M&A filing, two-paragraph investigative news with conflicting claims, clinical trial abstract, regulatory compliance clause, and biographical Wikipedia-style passage) and fixed three systemic root causes exposed by full-trace inspection:

@@ -331,3 +331,32 @@ def test_graph_validation_rejects_cycles_self_refs_and_dangling_refs(lc_050: Lin
                 ),
             ),
         )
+
+
+def test_select_local_context_windows_long_passages_and_preserves_abbreviations() -> None:
+    from linguistic_core import LinguisticCoreV2 as TopLC
+    from linguistic_core import MultiEventExtractor as TopExtractor
+    from linguistic_core import select_local_context, split_sentences
+
+    assert TopLC is LinguisticCoreV2
+    assert TopExtractor is MultiEventExtractor
+
+    long_text = (
+        "Dr. Lindqvist published the 9.4 mmHg report in 2024. "
+        "Maya rolled back the deploy at 2:22 and traffic recovered, tho we still haven't figured out why the healthcheck missed it. "
+        "Dave said we should hold off on the v4 migration. "
+        "Elena already pushed back on launching before Friday."
+    )
+    sents = split_sentences(long_text)
+    assert len(sents) == 4
+    assert sents[0].startswith("Dr. Lindqvist")
+
+    # Local window keeps target sentence + 1 preceding sentence, excluding unrelated trailing sentences
+    win = select_local_context(long_text, "missed", prev_sentences=1, next_sentences=0)
+    assert "Dr. Lindqvist" in win
+    assert "healthcheck missed it" in win
+    assert "Elena already pushed back" not in win
+
+    # Short 2-sentence passage returns untouched
+    short_text = "Q3 earnings missed badly. On Friday, Acme gave Jane the ax."
+    assert select_local_context(short_text, "gave Jane the ax", prev_sentences=1, next_sentences=0) == short_text

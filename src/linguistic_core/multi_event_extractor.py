@@ -319,6 +319,75 @@ class OpenRouterMentionDecomposer:
         )
 
 
+_ABBREV_RE = re.compile(
+    r"\b(?:Mr|Mrs|Ms|Dr|Prof|Sr|Jr|St|Inc|Corp|Ltd|Co|vs|etc|e\.g|i\.e|U\.S|U\.K|No|Fig|Sec)\.$",
+    flags=re.IGNORECASE,
+)
+
+
+def split_sentences(text: str) -> tuple[str, ...]:
+    """Split English prose into sentences without breaking on decimals or common abbreviations."""
+    cleaned = text.strip()
+    if not cleaned:
+        return ()
+    paragraphs = [p.strip() for p in re.split(r"\n\s*\n+", cleaned) if p.strip()]
+    sentences: list[str] = []
+    for para in paragraphs:
+        tokens = re.split(r"(?<=[.!?])\s+(?=[A-Z0-9\"'(])", " ".join(para.split()))
+        buf = ""
+        for tok in tokens:
+            if not buf:
+                buf = tok
+            elif _ABBREV_RE.search(buf):
+                buf = f"{buf} {tok}"
+            else:
+                sentences.append(buf)
+                buf = tok
+        if buf:
+            sentences.append(buf)
+    return tuple(sentences)
+
+
+def select_local_context(
+    text: str,
+    target_span: str,
+    *,
+    prev_sentences: int = 1,
+    next_sentences: int = 0,
+) -> str:
+    """Return a focused local sentence window around `target_span` for multi-paragraph passages.
+
+    For short 1-2 sentence passages, returns the full text untouched. For longer
+    multi-sentence/multi-paragraph passages, returns `[prev_sentences ... target_sentence ... next_sentences]`
+    so prior-sentence context stays visible without unrelated distant sentences diluting Jev routing.
+    """
+    sents = split_sentences(text)
+    if len(sents) <= 1 + max(0, prev_sentences) + max(0, next_sentences):
+        return text
+    tgt = target_span.strip().lower()
+    hit_idx: int | None = None
+    if tgt:
+        for i, s in enumerate(sents):
+            if tgt in s.lower():
+                hit_idx = i
+                break
+        if hit_idx is None:
+            # Fallback: match the longest informative token from target_span
+            words = sorted(re.findall(r"[A-Za-z0-9']{3,}", tgt), key=len, reverse=True)
+            for w in words:
+                for i, s in enumerate(sents):
+                    if w in s.lower():
+                        hit_idx = i
+                        break
+                if hit_idx is not None:
+                    break
+    if hit_idx is None:
+        return text
+    start = max(0, hit_idx - max(0, prev_sentences))
+    end = min(len(sents), hit_idx + 1 + max(0, next_sentences))
+    return " ".join(sents[start:end])
+
+
 def _validate_mentions(mentions: tuple[MentionSpecV1, ...]) -> None:
     seen: set[str] = set()
     for m in mentions:
@@ -348,6 +417,8 @@ class MultiEventExtractor:
         jev_client: OpenRouterJevClient | None = None,
         min_role_prob: float = 0.45,
         max_workers: int = 6,
+        context_prev_sentences: int | None = 1,
+        context_next_sentences: int = 0,
     ) -> None:
         self.lc = lc
         self.router = router
@@ -355,6 +426,8 @@ class MultiEventExtractor:
         self.jev_client = jev_client or router.client
         self.min_role_prob = min_role_prob
         self.max_workers = max(1, min(max_workers, 8))
+        self.context_prev_sentences = context_prev_sentences
+        self.context_next_sentences = context_next_sentences
 
     def _bind_predicate_roles(
         self,
@@ -550,13 +623,23 @@ class MultiEventExtractor:
         return tuple(bindings), tuple(unmapped), cost_usd
 
     def _process_mention(self, text: str, mention: MentionSpecV1) -> tuple[ExtractedAssertionV1, float]:
-        route_res = self.router.route(text, target=mention.target_span)
+        local_ctx = (
+            select_local_context(
+                text,
+                mention.target_span,
+                prev_sentences=self.context_prev_sentences,
+                next_sentences=self.context_next_sentences,
+            )
+            if self.context_prev_sentences is not None
+            else text
+        )
+        route_res = self.router.route(local_ctx, target=mention.target_span)
         sel = route_res.selected_id
         pred = self.lc.get_predicate(sel) if sel and sel != "NONE" else None
         sr = self.lc.get_state_relation(sel) if pred is None and sel and sel != "NONE" else None
 
         if pred is not None:
-            bindings, unmapped, bind_cost = self._bind_predicate_roles(text, mention, pred)
+            bindings, unmapped, bind_cost = self._bind_predicate_roles(local_ctx, mention, pred)
             related_states = tuple(
                 s.relation_id for s in self.lc.find_state_relations_for_predicate(pred.predicate_id)
             )
@@ -575,7 +658,7 @@ class MultiEventExtractor:
             return assertion, route_res.cost_usd + bind_cost
 
         if sr is not None:
-            bindings, unmapped, bind_cost = self._bind_state_roles(text, mention, sr)
+            bindings, unmapped, bind_cost = self._bind_state_roles(local_ctx, mention, sr)
             assertion = ExtractedAssertionV1(
                 assertion_id=mention.mention_id,
                 target_span=mention.target_span,
@@ -652,3 +735,44 @@ class MultiEventExtractor:
             total_cost_usd=total_cost,
             latency_s=round(time.perf_counter() - t0, 4),
         )
+
+
+def main(argv: list[str] | None = None) -> int:
+    """CLI entrypoint: `python -m linguistic_core.multi_event_extractor \"<text>\"`."""
+    import argparse
+    from pathlib import Path
+
+    repo_root = Path(__file__).resolve().parents[2]
+    parser = argparse.ArgumentParser(description="Extract a multi-event/state semantic graph from English text.")
+    parser.add_argument("text", help="Sentence or multi-sentence passage to extract.")
+    parser.add_argument(
+        "--pack-dir",
+        type=Path,
+        default=repo_root / "ontology_packs" / "linguistic_core" / "0.5.0",
+    )
+    parser.add_argument("--sumo-db", type=Path, default=repo_root / "data" / "sumo_plus.db")
+    parser.add_argument("--model", default=DEFAULT_DECOMPOSER_MODEL)
+    parser.add_argument("--json", action="store_true", help="Emit full JSON instead of a readable summary.")
+    args = parser.parse_args(argv)
+
+    lc = LinguisticCoreV2.load(args.pack_dir, verify_hashes=True)
+    router = JevSumoRouter.from_pack(lc, args.sumo_db)
+    extractor = MultiEventExtractor(lc, router, decomposer=OpenRouterMentionDecomposer(model=args.model))
+    graph = extractor.extract(args.text)
+    if args.json:
+        print(graph.model_dump_json(indent=2))
+    else:
+        for a in graph.assertions:
+            scope_s = f"{a.scope.polarity}/{a.scope.modality}/{a.scope.aspect}"
+            binds = ", ".join(
+                f"{b.role_definition_id.split('.')[-1]}->{b.filler.filler_id}"
+                + (" (event)" if b.filler.filler_kind == "relation_assertion" else "")
+                for b in a.bindings
+            )
+            print(f"[{a.assertion_id}] {a.target_span!r} -> {a.canonical_id} ({scope_s}) | {binds}")
+        print(f"Total: {len(graph.assertions)} assertions | cost=${graph.total_cost_usd:.5f} | {graph.latency_s:.2f}s")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
