@@ -1,0 +1,652 @@
+"""Milestone B: Multi-event decomposition & extraction wrapper over `JevSumoRouter` and `LinguisticCoreV2`.
+
+Takes a raw sentence or multi-sentence passage and produces a validated, scope-aware
+`ExtractedGraphV1` linking events, persistent states, and nested (reified) events:
+
+1. **Stage 1 (Decomposer, pluggable callable):** extracts surface event/state mentions
+   (`MentionSpecV1`) with participant arguments and nesting pointers (`ref_mention_id`).
+   Stage 1 never chooses PropBank, SUMO, or state-relation IDs.
+2. **Stage 2 (Canonical routing via `JevSumoRouter`):** routes each `(target_span, full_text)`
+   in parallel through unmodified SUMO `Merge.kif`, attaching canonical `lc:*` / `lc.state:*`
+   IDs, bundled `ScopeJudgmentV1`, and `related_state_ids` cross-links.
+3. **Stage 3 (Canonical role binding via Jev + `LinguisticCoreV2`):** maps each extracted
+   argument to the predicate's local `role_definition_id` (or deterministic synthetic state
+   role ID `lc.state.roledef.<state>.<role>`) in one `choose_many()` pass per mention,
+   preserving adjuncts explicitly in `unmapped_modifiers` and validating graph integrity
+   (no duplicate IDs, self-references, dangling refs, or cycles).
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import time
+import urllib.error
+import urllib.request
+from concurrent.futures import ThreadPoolExecutor
+from typing import Any, Callable, Literal
+
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+from linguistic_core.jev_sumo_router import (
+    JevSumoRouter,
+    OpenRouterJevClient,
+    ScopeJudgmentV1,
+    SumoRouteResultV1,
+    format_predicate_card,
+    load_openrouter_api_key,
+)
+from linguistic_core.relation_assertion_v1 import (
+    FillerRefV1,
+    RelationAssertionV1,
+    RoleBindingV1,
+)
+from linguistic_core.state_relations_v1 import StateRelationV1
+from linguistic_core.v2_query import LinguisticCoreV2, PredicateRecordV2
+
+OPENROUTER_CHAT_URL = "https://openrouter.ai/api/v1/chat/completions"
+DEFAULT_DECOMPOSER_MODEL = "anthropic/claude-haiku-5.5"
+_UNMAPPED_SLOT = "UNMAPPED_MODIFIER"
+
+
+class _Strict(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+
+class RawArgumentV1(_Strict):
+    role_hint: str = Field(min_length=1)
+    text: str = Field(min_length=1)
+    ref_mention_id: str | None = None
+
+
+class MentionSpecV1(_Strict):
+    mention_id: str = Field(min_length=1)
+    target_span: str = Field(min_length=1)
+    arguments: tuple[RawArgumentV1, ...] = ()
+
+
+class DecompositionResultV1(_Strict):
+    mentions: tuple[MentionSpecV1, ...] = ()
+    cost_usd: float = 0.0
+    model: str = ""
+
+
+class UnmappedModifierV1(_Strict):
+    role_hint: str
+    text: str
+    ref_mention_id: str | None = None
+    reason: Literal["unmapped_modifier", "no_canonical_roles", "duplicate_binary_state_slot", "below_threshold"] = (
+        "unmapped_modifier"
+    )
+
+
+class ExtractedAssertionV1(_Strict):
+    assertion_id: str = Field(min_length=1)
+    target_span: str = Field(min_length=1)
+    canonical_id: str = Field(min_length=1)
+    canonical_kind: Literal["predicate", "state_relation", "none"]
+    top_kind: str
+    scope: ScopeJudgmentV1
+    related_state_ids: tuple[str, ...] = ()
+    bindings: tuple[RoleBindingV1, ...] = ()
+    unmapped_modifiers: tuple[UnmappedModifierV1, ...] = ()
+    route_result: SumoRouteResultV1
+
+
+class StructuralProjectionV1(_Strict):
+    """Lossy structural projection of an `ExtractedGraphV1` onto `RelationAssertionV1`.
+
+    `RelationAssertionV1` carries grouped role bindings and nested `relation_assertion`
+    pointers, but has no fields for `ScopeJudgmentV1` (polarity/modality/aspect),
+    `target_span`, `related_state_ids`, or `unmapped_modifiers`. Callers that need
+    truth/scope status MUST read `ExtractedAssertionV1.scope`.
+    """
+
+    assertions: tuple[RelationAssertionV1, ...] = ()
+    omitted_assertion_ids: tuple[str, ...] = ()
+    degraded_dangling_refs: int = 0
+    scope_dropped: bool = True
+
+
+class ExtractedGraphV1(_Strict):
+    text: str
+    assertions: tuple[ExtractedAssertionV1, ...] = ()
+    decomposer_model: str = ""
+    decomposer_cost_usd: float = 0.0
+    jev_cost_usd: float = 0.0
+    total_cost_usd: float = 0.0
+    latency_s: float = 0.0
+
+    @model_validator(mode="after")
+    def _validate_graph_integrity(self) -> "ExtractedGraphV1":
+        ids = [a.assertion_id for a in self.assertions]
+        if len(ids) != len(set(ids)):
+            raise ValueError("EXTRACTED_GRAPH_DUPLICATE_ASSERTION_ID")
+        id_set = set(ids)
+        edges: dict[str, list[str]] = {aid: [] for aid in ids}
+        for a in self.assertions:
+            for b in a.bindings:
+                if b.filler.filler_kind == "relation_assertion":
+                    if b.filler.filler_id == a.assertion_id:
+                        raise ValueError(f"EXTRACTED_GRAPH_SELF_REFERENCE id={a.assertion_id}")
+                    if b.filler.filler_id not in id_set:
+                        raise ValueError(
+                            f"EXTRACTED_GRAPH_DANGLING_REF from={a.assertion_id} to={b.filler.filler_id}"
+                        )
+                    edges[a.assertion_id].append(b.filler.filler_id)
+        # Acyclicity check (3-color DFS)
+        visit: dict[str, int] = {}
+
+        def _dfs(node: str) -> None:
+            visit[node] = 1
+            for nxt in edges[node]:
+                st = visit.get(nxt, 0)
+                if st == 1:
+                    raise ValueError(f"EXTRACTED_GRAPH_CYCLE_DETECTED node={nxt}")
+                if st == 0:
+                    _dfs(nxt)
+            visit[node] = 2
+
+        for aid in ids:
+            if visit.get(aid, 0) == 0:
+                _dfs(aid)
+        return self
+
+    def to_structural_projection(self) -> StructuralProjectionV1:
+        """Project onto native `RelationAssertionV1` objects without dangling pointers.
+
+        Because `RelationAssertionV1.bindings` requires `min_length=1`, any assertion
+        with 0 canonical bindings (or `canonical_kind == "none"`) is omitted and recorded
+        in `omitted_assertion_ids`. Any binding pointing to an omitted assertion is
+        explicitly degraded to `FillerRefV1(filler_kind="reference", filler_id="omitted_mention:<id>")`
+        rather than emitting a dangling `relation_assertion` reference.
+        """
+
+        kept_ids = {
+            a.assertion_id
+            for a in self.assertions
+            if a.canonical_kind != "none" and len(a.bindings) > 0
+        }
+        omitted = tuple(a.assertion_id for a in self.assertions if a.assertion_id not in kept_ids)
+        degraded = 0
+        out: list[RelationAssertionV1] = []
+        for a in self.assertions:
+            if a.assertion_id not in kept_ids:
+                continue
+            fixed_bindings: list[RoleBindingV1] = []
+            for b in a.bindings:
+                if (
+                    b.filler.filler_kind == "relation_assertion"
+                    and b.filler.filler_id not in kept_ids
+                ):
+                    degraded += 1
+                    fixed_bindings.append(
+                        RoleBindingV1(
+                            role_definition_id=b.role_definition_id,
+                            filler=FillerRefV1(
+                                filler_kind="reference",
+                                filler_id=f"omitted_mention:{b.filler.filler_id}",
+                            ),
+                        )
+                    )
+                else:
+                    fixed_bindings.append(b)
+            out.append(
+                RelationAssertionV1(
+                    assertion_id=a.assertion_id,
+                    relation_schema_id=a.canonical_id,
+                    bindings=tuple(fixed_bindings),
+                )
+            )
+        return StructuralProjectionV1(
+            assertions=tuple(out),
+            omitted_assertion_ids=omitted,
+            degraded_dangling_refs=degraded,
+            scope_dropped=True,
+        )
+
+
+def state_role_definition_id(sr: StateRelationV1, side: Literal["subject", "object"]) -> str:
+    """Deterministic synthetic role-definition ID for binary persistent state relations."""
+    slug = sr.relation_id.removeprefix("lc.state:")
+    role_name = sr.subject_role if side == "subject" else sr.object_role
+    return f"lc.state.roledef.{slug}.{role_name}"
+
+
+DecomposerFn = Callable[[str], DecompositionResultV1]
+
+
+_DECOMPOSER_SYSTEM_PROMPT = """You decompose English text (a sentence or short multi-sentence passage) into surface event/state mentions and their arguments.
+
+Rules:
+1. Extract every distinct event, action, nominalized event (e.g. "the merger", "the acquisition"), or persistent state (e.g. "works for", "headquartered in", "wears", "is married to") as a separate mention with IDs "e1", "e2", ...
+2. NEVER invent ontology IDs (no PropBank/SUMO/FrameNet/Wikidata IDs). Use exact surface spans from the text in `target_span`.
+3. Nested / reified events: when one event or state is an argument of another event (e.g., "Acme called off the merger with Beta" -> e1="the merger", e2="called off"; "Acme announced the acquisition of Beta" -> e1="the acquisition", e2="announced"; "Acme denied that it acquired Beta" -> e1="acquired", e2="denied"), put the nested mention's ID in `ref_mention_id` on the outer mention's argument.
+4. Shared participants: the same entity (e.g. "Acme", "Beta", "Jane") may appear in `arguments` of multiple mentions when it participates in each one.
+5. Keep entity/value `text` faithful to the surface text (do not invent entities not mentioned; resolve obvious local pronouns like "it" or "which" only if unambiguous within the passage).
+6. Return ONLY valid JSON matching this schema:
+{
+  "mentions": [
+    {
+      "mention_id": "e1",
+      "target_span": "exact phrase from text",
+      "arguments": [
+        {"role_hint": "short plain-English role label", "text": "surface text", "ref_mention_id": null}
+      ]
+    }
+  ]
+}"""
+
+
+def _strip_json_fences(raw: str) -> str:
+    s = raw.strip()
+    m = re.match(r"^```(?:json)?\s*(.*?)\s*```$", s, flags=re.DOTALL)
+    return m.group(1).strip() if m else s
+
+
+class OpenRouterMentionDecomposer:
+    """Stage 1 surface mention & nesting decomposer backed by OpenRouter chat completions."""
+
+    def __init__(
+        self,
+        *,
+        api_key: str | None = None,
+        model: str = DEFAULT_DECOMPOSER_MODEL,
+        timeout_s: float = 30.0,
+    ) -> None:
+        self.api_key = api_key or load_openrouter_api_key()
+        self.model = model
+        self.timeout_s = timeout_s
+
+    def __call__(self, text: str) -> DecompositionResultV1:
+        payload = {
+            "model": self.model,
+            "temperature": 0.0,
+            "response_format": {"type": "json_object"},
+            "messages": [
+                {"role": "system", "content": _DECOMPOSER_SYSTEM_PROMPT},
+                {"role": "user", "content": f"Text:\n{text}"},
+            ],
+        }
+        req = urllib.request.Request(
+            OPENROUTER_CHAT_URL,
+            data=json.dumps(payload).encode("utf-8"),
+            headers={
+                "Authorization": f"Bearer {self.api_key}",
+                "Content-Type": "application/json",
+                "HTTP-Referer": "https://github.com/BrianMills2718/linguistic-core",
+                "X-Title": "linguistic-core-multi-event-extractor",
+            },
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=self.timeout_s) as resp:
+                body = json.loads(resp.read().decode("utf-8"))
+        except urllib.error.HTTPError as exc:
+            err = exc.read().decode("utf-8", errors="replace")[:400]
+            raise RuntimeError(f"OpenRouter decomposer HTTP {exc.code}: {err}") from exc
+
+        content = body["choices"][0]["message"]["content"]
+        parsed = json.loads(_strip_json_fences(content))
+        mentions: list[MentionSpecV1] = []
+        for item in parsed.get("mentions") or ():
+            args = tuple(
+                RawArgumentV1(
+                    role_hint=str(a.get("role_hint") or "participant").strip() or "participant",
+                    text=str(a.get("text") or "").strip(),
+                    ref_mention_id=(
+                        str(a["ref_mention_id"]).strip()
+                        if a.get("ref_mention_id") is not None and str(a["ref_mention_id"]).strip()
+                        else None
+                    ),
+                )
+                for a in (item.get("arguments") or ())
+                if str(a.get("text") or "").strip()
+            )
+            mid = str(item.get("mention_id") or "").strip()
+            tspan = str(item.get("target_span") or "").strip()
+            if mid and tspan:
+                mentions.append(MentionSpecV1(mention_id=mid, target_span=tspan, arguments=args))
+
+        usage = body.get("usage") or {}
+        cost = float(usage.get("cost") or 0.0)
+        return DecompositionResultV1(
+            mentions=tuple(mentions),
+            cost_usd=round(cost, 6),
+            model=str(body.get("model") or self.model),
+        )
+
+
+def _validate_mentions(mentions: tuple[MentionSpecV1, ...]) -> None:
+    seen: set[str] = set()
+    for m in mentions:
+        if m.mention_id in seen:
+            raise ValueError(f"DECOMPOSER_DUPLICATE_MENTION_ID id={m.mention_id}")
+        seen.add(m.mention_id)
+    for m in mentions:
+        for arg in m.arguments:
+            if arg.ref_mention_id is not None:
+                if arg.ref_mention_id == m.mention_id:
+                    raise ValueError(f"DECOMPOSER_SELF_REFERENCE id={m.mention_id}")
+                if arg.ref_mention_id not in seen:
+                    raise ValueError(
+                        f"DECOMPOSER_DANGLING_REF from={m.mention_id} to={arg.ref_mention_id}"
+                    )
+
+
+class MultiEventExtractor:
+    """End-to-end Milestone B wrapper: Decomposer -> JevSumoRouter -> Jev Role Binder."""
+
+    def __init__(
+        self,
+        lc: LinguisticCoreV2,
+        router: JevSumoRouter,
+        *,
+        decomposer: DecomposerFn | None = None,
+        jev_client: OpenRouterJevClient | None = None,
+        min_role_prob: float = 0.45,
+        max_workers: int = 6,
+    ) -> None:
+        self.lc = lc
+        self.router = router
+        self.decomposer: DecomposerFn = decomposer or OpenRouterMentionDecomposer()
+        self.jev_client = jev_client or router.client
+        self.min_role_prob = min_role_prob
+        self.max_workers = max(1, min(max_workers, 8))
+
+    def _bind_predicate_roles(
+        self,
+        text: str,
+        mention: MentionSpecV1,
+        pred: PredicateRecordV2,
+    ) -> tuple[tuple[RoleBindingV1, ...], tuple[UnmappedModifierV1, ...], float]:
+        if not mention.arguments:
+            return (), (), 0.0
+        if not pred.roles:
+            return (
+                (),
+                tuple(
+                    UnmappedModifierV1(
+                        role_hint=a.role_hint,
+                        text=a.text,
+                        ref_mention_id=a.ref_mention_id,
+                        reason="no_canonical_roles",
+                    )
+                    for a in mention.arguments
+                ),
+                0.0,
+            )
+
+        roles_block = "\n".join(
+            f"- {r.role_definition_id} ({r.arg_position} / {r.local_name}): {r.description}"
+            for r in pred.roles
+        )
+        args_block = "\n".join(
+            f"- arg_{i}: text={a.text!r}, hint={a.role_hint!r}"
+            + (f", nested_event={a.ref_mention_id}" if a.ref_mention_id else "")
+            for i, a in enumerate(mention.arguments)
+        )
+        state_text = (
+            f"Full context:\n{text}\n\n"
+            f"Target mention ({mention.mention_id}): {mention.target_span!r}\n"
+            f"Canonical predicate: {format_predicate_card(pred)}\n"
+            f"Canonical role slots:\n{roles_block}\n\n"
+            f"Extracted arguments:\n{args_block}"
+        )
+        criteria: dict[str, str] = {
+            r.role_definition_id: f"{r.arg_position} ({r.local_name}): {r.description}"[:220]
+            for r in pred.roles
+        }
+        criteria[_UNMAPPED_SLOT] = (
+            "Adjunct or modifier (such as time, location, reason, or manner) that does not match "
+            "any of the predicate's core argument roles above."
+        )
+        valid_role_ids = {r.role_definition_id for r in pred.roles}
+        questions = {
+            f"arg_{i}": (
+                f"Which canonical role slot of {pred.propbank_id} does argument '{a.text}' "
+                f"(hint: '{a.role_hint}') fill for the mention '{mention.target_span}' in this context? "
+                f"Pay attention to active vs. passive voice. Choose {_UNMAPPED_SLOT} if it is an adjunct.",
+                criteria,
+            )
+            for i, a in enumerate(mention.arguments)
+        }
+        answers, cost_usd, _lat = self.jev_client.choose_many(state=state_text, questions=questions)
+
+        bindings: list[RoleBindingV1] = []
+        unmapped: list[UnmappedModifierV1] = []
+        for i, a in enumerate(mention.arguments):
+            ans = answers[f"arg_{i}"]
+            chosen = ans.choice
+            prob = float(ans.probabilities.get(chosen, 0.0))
+            if chosen in valid_role_ids and prob >= self.min_role_prob:
+                filler = (
+                    FillerRefV1(filler_kind="relation_assertion", filler_id=a.ref_mention_id)
+                    if a.ref_mention_id is not None
+                    else FillerRefV1(filler_kind="reference", filler_id=a.text)
+                )
+                bindings.append(RoleBindingV1(role_definition_id=chosen, filler=filler))
+            else:
+                reason: Literal["unmapped_modifier", "below_threshold"] = (
+                    "unmapped_modifier" if chosen == _UNMAPPED_SLOT else "below_threshold"
+                )
+                unmapped.append(
+                    UnmappedModifierV1(
+                        role_hint=a.role_hint,
+                        text=a.text,
+                        ref_mention_id=a.ref_mention_id,
+                        reason=reason,
+                    )
+                )
+        return tuple(bindings), tuple(unmapped), cost_usd
+
+    def _bind_state_roles(
+        self,
+        text: str,
+        mention: MentionSpecV1,
+        sr: StateRelationV1,
+    ) -> tuple[tuple[RoleBindingV1, ...], tuple[UnmappedModifierV1, ...], float]:
+        if not mention.arguments:
+            return (), (), 0.0
+
+        subj_id = state_role_definition_id(sr, "subject")
+        obj_id = state_role_definition_id(sr, "object")
+        args_block = "\n".join(
+            f"- arg_{i}: text={a.text!r}, hint={a.role_hint!r}"
+            + (f", nested_event={a.ref_mention_id}" if a.ref_mention_id else "")
+            for i, a in enumerate(mention.arguments)
+        )
+        state_text = (
+            f"Full context:\n{text}\n\n"
+            f"Target state mention ({mention.mention_id}): {mention.target_span!r}\n"
+            f"Persistent state relation: {sr.relation_id} ({sr.label})\n"
+            f"Definition: {sr.description}\n"
+            f"First argument (subject / {sr.subject_role}, SUMO type {sr.subject_sumo_type}): {subj_id}\n"
+            f"Second argument (object / {sr.object_role}, SUMO type {sr.object_sumo_type}): {obj_id}\n"
+            f"Example: {sr.example or 'N/A'}\n\n"
+            f"Extracted arguments:\n{args_block}"
+        )
+        criteria = {
+            subj_id: (
+                f"First argument ({sr.subject_role}, type {sr.subject_sumo_type}) of "
+                f"'{sr.label}': {sr.description}"
+            )[:220],
+            obj_id: (
+                f"Second argument ({sr.object_role}, type {sr.object_sumo_type}) of "
+                f"'{sr.label}': {sr.description}"
+            )[:220],
+            _UNMAPPED_SLOT: (
+                "Adjunct or modifier (e.g. time/reason) that is neither the subject nor the object of this binary state relation."
+            ),
+        }
+        questions = {
+            f"arg_{i}": (
+                f"For binary state relation '{sr.label}' ({sr.relation_id}), is argument '{a.text}' "
+                f"(hint: '{a.role_hint}') the first argument ({sr.subject_role}), the second argument "
+                f"({sr.object_role}), or {_UNMAPPED_SLOT}?",
+                criteria,
+            )
+            for i, a in enumerate(mention.arguments)
+        }
+        answers, cost_usd, _lat = self.jev_client.choose_many(state=state_text, questions=questions)
+
+        # Binary state relations allow at most 1 subject and 1 object; keep highest-probability per slot
+        chosen_by_slot: dict[str, tuple[float, int, RawArgumentV1]] = {}
+        unmapped: list[UnmappedModifierV1] = []
+        for i, a in enumerate(mention.arguments):
+            ans = answers[f"arg_{i}"]
+            chosen = ans.choice
+            prob = float(ans.probabilities.get(chosen, 0.0))
+            if chosen in (subj_id, obj_id) and prob >= self.min_role_prob:
+                prev = chosen_by_slot.get(chosen)
+                if prev is None:
+                    chosen_by_slot[chosen] = (prob, i, a)
+                elif prob > prev[0]:
+                    # Displace lower-probability collision explicitly
+                    unmapped.append(
+                        UnmappedModifierV1(
+                            role_hint=prev[2].role_hint,
+                            text=prev[2].text,
+                            ref_mention_id=prev[2].ref_mention_id,
+                            reason="duplicate_binary_state_slot",
+                        )
+                    )
+                    chosen_by_slot[chosen] = (prob, i, a)
+                else:
+                    unmapped.append(
+                        UnmappedModifierV1(
+                            role_hint=a.role_hint,
+                            text=a.text,
+                            ref_mention_id=a.ref_mention_id,
+                            reason="duplicate_binary_state_slot",
+                        )
+                    )
+            else:
+                reason: Literal["unmapped_modifier", "below_threshold"] = (
+                    "unmapped_modifier" if chosen == _UNMAPPED_SLOT else "below_threshold"
+                )
+                unmapped.append(
+                    UnmappedModifierV1(
+                        role_hint=a.role_hint,
+                        text=a.text,
+                        ref_mention_id=a.ref_mention_id,
+                        reason=reason,
+                    )
+                )
+
+        bindings: list[RoleBindingV1] = []
+        for slot_id in (subj_id, obj_id):
+            hit = chosen_by_slot.get(slot_id)
+            if hit is not None:
+                a = hit[2]
+                filler = (
+                    FillerRefV1(filler_kind="relation_assertion", filler_id=a.ref_mention_id)
+                    if a.ref_mention_id is not None
+                    else FillerRefV1(filler_kind="reference", filler_id=a.text)
+                )
+                bindings.append(RoleBindingV1(role_definition_id=slot_id, filler=filler))
+        return tuple(bindings), tuple(unmapped), cost_usd
+
+    def _process_mention(self, text: str, mention: MentionSpecV1) -> tuple[ExtractedAssertionV1, float]:
+        route_res = self.router.route(text, target=mention.target_span)
+        sel = route_res.selected_id
+        pred = self.lc.get_predicate(sel) if sel and sel != "NONE" else None
+        sr = self.lc.get_state_relation(sel) if pred is None and sel and sel != "NONE" else None
+
+        if pred is not None:
+            bindings, unmapped, bind_cost = self._bind_predicate_roles(text, mention, pred)
+            related_states = tuple(
+                s.relation_id for s in self.lc.find_state_relations_for_predicate(pred.predicate_id)
+            )
+            assertion = ExtractedAssertionV1(
+                assertion_id=mention.mention_id,
+                target_span=mention.target_span,
+                canonical_id=pred.predicate_id,
+                canonical_kind="predicate",
+                top_kind=route_res.top_kind,
+                scope=route_res.scope,
+                related_state_ids=related_states,
+                bindings=bindings,
+                unmapped_modifiers=unmapped,
+                route_result=route_res,
+            )
+            return assertion, route_res.cost_usd + bind_cost
+
+        if sr is not None:
+            bindings, unmapped, bind_cost = self._bind_state_roles(text, mention, sr)
+            assertion = ExtractedAssertionV1(
+                assertion_id=mention.mention_id,
+                target_span=mention.target_span,
+                canonical_id=sr.relation_id,
+                canonical_kind="state_relation",
+                top_kind=route_res.top_kind,
+                scope=route_res.scope,
+                related_state_ids=(),
+                bindings=bindings,
+                unmapped_modifiers=unmapped,
+                route_result=route_res,
+            )
+            return assertion, route_res.cost_usd + bind_cost
+
+        # Fallback: selected_id == "NONE" or unknown
+        unmapped = tuple(
+            UnmappedModifierV1(
+                role_hint=a.role_hint,
+                text=a.text,
+                ref_mention_id=a.ref_mention_id,
+                reason="no_canonical_roles",
+            )
+            for a in mention.arguments
+        )
+        assertion = ExtractedAssertionV1(
+            assertion_id=mention.mention_id,
+            target_span=mention.target_span,
+            canonical_id="NONE",
+            canonical_kind="none",
+            top_kind=route_res.top_kind,
+            scope=route_res.scope,
+            related_state_ids=(),
+            bindings=(),
+            unmapped_modifiers=unmapped,
+            route_result=route_res,
+        )
+        return assertion, route_res.cost_usd
+
+    def extract(self, text: str) -> ExtractedGraphV1:
+        """Decompose `text`, route all mentions via Jev + SUMO, bind canonical roles, and validate."""
+        t0 = time.perf_counter()
+        if not text or not text.strip():
+            return ExtractedGraphV1(text=text, assertions=(), latency_s=0.0)
+
+        decomp = self.decomposer(text)
+        _validate_mentions(decomp.mentions)
+        if not decomp.mentions:
+            return ExtractedGraphV1(
+                text=text,
+                assertions=(),
+                decomposer_model=decomp.model,
+                decomposer_cost_usd=decomp.cost_usd,
+                jev_cost_usd=0.0,
+                total_cost_usd=decomp.cost_usd,
+                latency_s=round(time.perf_counter() - t0, 4),
+            )
+
+        if len(decomp.mentions) == 1 or self.max_workers == 1:
+            pairs = [self._process_mention(text, m) for m in decomp.mentions]
+        else:
+            with ThreadPoolExecutor(max_workers=min(self.max_workers, len(decomp.mentions))) as pool:
+                futs = [pool.submit(self._process_mention, text, m) for m in decomp.mentions]
+                pairs = [f.result() for f in futs]
+
+        assertions = tuple(a for a, _ in pairs)
+        jev_cost = round(sum(c for _, c in pairs), 6)
+        total_cost = round(decomp.cost_usd + jev_cost, 6)
+        return ExtractedGraphV1(
+            text=text,
+            assertions=assertions,
+            decomposer_model=decomp.model,
+            decomposer_cost_usd=decomp.cost_usd,
+            jev_cost_usd=jev_cost,
+            total_cost_usd=total_cost,
+            latency_s=round(time.perf_counter() - t0, 4),
+        )

@@ -138,7 +138,7 @@ res = router.route(
 )  # -> fire.02 | scope=(affirmed, actual, completed)
 ```
 
-### Jev-Only SUMO `Merge.kif` Top-Down Router (`jev_sumo_router.py`)
+### Jev-Only SUMO `Merge.kif` Top-Down Router (`jev_sumo_router.py`) & Multi-Event Extractor (`multi_event_extractor.py`)
 
 `src/linguistic_core/jev_sumo_router.py` routes unseen sentences—or explicit
 `(target, context)` spans for contextualized idioms and nested multi-event
@@ -148,6 +148,7 @@ unmodified SUMO `Merge.kif` subclasses using OpenRouter's Jev decision endpoint
 and zero embeddings:
 - Bundles `top_kind` + `polarity` + `modality` + `aspect` in parallel in Call 1 (`6/6` on flagship scope contrasts; `7/7` on contextualized idioms and nested reification pairs in `evaluation/pack_050_verification/REPORT.md`).
 - Full-scale 66-pair benchmark (`evaluation/jev_sumo_full_v1/REPORT.md`): **`0.851 F1`** (`0.909` precision, `2` FPs) on the clean 62-pair subset (`0.784 F1` full 66) combining pure Jev top-1 predicate routing (`$0.00019`–`$0.00041`/sentence) with `claude-haiku-5.5` role/entity/scope extraction (`$0.0299` total for 66 pairs).
+- `src/linguistic_core/multi_event_extractor.py` (Milestone B, [ADR-0042](docs/adr/0042-multi-event-decomposition-and-reification.md)) wraps `JevSumoRouter` and `LinguisticCoreV2` with a pluggable surface mention decomposer and Jev role binder to extract validated multi-event / nested reification graphs directly from raw sentences or multi-sentence passages (`evaluation/milestone_b_multi_event/REPORT.md`).
 
 Earlier packs (`0.1.0`–`0.4.0`) remain under `ontology_packs/linguistic_core/`
 for backward compatibility with pinned consumers. See each pack's `manifest.yaml`

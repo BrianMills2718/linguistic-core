@@ -1,5 +1,18 @@
 # Design log
 
+## 2026-12-21 — Milestones A & B landed: `98.5%` FrameNet role maps, state-predicate cross-links, and `MultiEventExtractor` (ADR-0041, ADR-0042)
+
+Completed Milestones A and B of the `0.5.0` v2 proof-of-concept roadmap:
+
+- **Milestone A (`0.5.0` polish, PR #48):**
+  - Extended `scripts/build_jev_framenet_role_maps.py` to align the `2,093` native verified FrameNet links that lacked a `role_map` (`+2,076` aligned in `19.8s`, `$0.054` incremental spend, `0` errors) -> **`5,932 / 6,024` (`98.5%`)** of verified FrameNet links now carry explicit `role_map` entries.
+  - Fixed Call-1 polarity double-negation in `_POLARITY_CRITERIA` (`jev_sumo_router.py`) by separating outer-predicate occurrence from embedded argument negation (`"called off"` -> `abort.01` now `affirmed`, `"the merger"` stays `negated`; generalized cleanly to `"denied"` -> `affirmed` / `"acquired"` -> `negated`).
+  - Added `StateRelationV1.related_predicate_ids` + `LinguisticCoreV2.find_state_relations_for_predicate()` and ran Jev verification across all `138` state relations (`scripts/build_state_predicate_links.py`, `1.22s`, `$0.0069`, `0` errors), cross-linking `33` state relations to `52` equivalent PropBank predicates (`lc.state:wears <-> lc:wear.01`, `lc.state:believes <-> lc:believe.01`, `lc.state:employer <-> lc:employ.01, lc:work.01`).
+- **Milestone B (`src/linguistic_core/multi_event_extractor.py`):**
+  - Built the three-stage `MultiEventExtractor` (Stage 1 pluggable LLM surface mention/nesting decomposer -> Stage 2 parallel `JevSumoRouter` with full passage context -> Stage 3 Jev canonical role-slot binding + graph acyclicity validation + lossy `StructuralProjectionV1` onto `RelationAssertionV1` / `FillerRefV1`).
+  - Live 6-passage verification (`evaluation/milestone_b_multi_event/REPORT.md`, `$0.00867` total) produced `16` assertions and `4` nested `relation_assertion` links across multi-sentence context idioms (`fire.02` vs. `give.01`), nested cancellation (`abort.01 -> merge.01`), announcement (`announce.01 -> acquire.01`), denial (`naysay.01 -> acquire.01`), and mixed states (`lc.state:employer`, `lc.state:headquarters_location`, `lc:wear.01` -> `lc.state:wears`).
+- **Durable docs:** Added [ADR-0041](../adr/0041-jev-sumo-merge-kif-routing.md), [ADR-0042](../adr/0042-multi-event-decomposition-and-reification.md), and the standalone visual diagram explorer [docs/diagrams/architecture_v2_explorer.html](../diagrams/architecture_v2_explorer.html).
+
 ## 2026-12-21 — `linguistic_core@0.5.0` shipped with bundled Jev scope, `(target, context)` routing, `138` state relations, and `+2,194` FrameNet role maps
 
 Three parallel upgrades landed and were packaged into `linguistic_core@0.5.0`

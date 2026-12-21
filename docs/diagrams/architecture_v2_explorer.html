@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Linguistic Core v2 (0.5.0) — Interactive Architecture Explorer</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --fg: #f1f5f9;
+      --muted: #94a3b8;
+      --blue: #3b82f6;
+      --blue-bg: rgba(37, 99, 235, 0.16);
+      --blue-border: #2563eb;
+      --orange: #f97316;
+      --orange-bg: rgba(234, 88, 12, 0.16);
+      --orange-border: #ea580c;
+      --grey-bg: rgba(148, 163, 184, 0.14);
+      --grey-border: #64748b;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #f8fafc;
+        --card: #ffffff;
+        --border: #cbd5e1;
+        --fg: #0f172a;
+        --muted: #475569;
+        --blue: #1d4ed8;
+        --blue-bg: rgba(37, 99, 235, 0.10);
+        --blue-border: #2563eb;
+        --orange: #c2410c;
+        --orange-bg: rgba(234, 88, 12, 0.10);
+        --orange-border: #ea580c;
+        --grey-bg: rgba(100, 116, 139, 0.10);
+        --grey-border: #64748b;
+      }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 24px; background: var(--bg); color: var(--fg); font-family: system-ui, -apple-system, Segoe UI, sans-serif; font-size: 14px; line-height: 1.5; }
+    code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12px; }
+    .wrap { max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+    header { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; border-bottom: 1px solid var(--border); padding-bottom: 16px; }
+    h1 { margin: 0; font-size: 20px; }
+    h2 { margin: 0 0 6px; font-size: 16px; }
+    h3 { margin: 0 0 6px; font-size: 14px; }
+    p { margin: 0; }
+    .muted { color: var(--muted); font-size: 12px; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 12px; font-weight: 700; border: 1px solid; }
+    .b-blue { background: var(--blue-bg); color: var(--blue); border-color: var(--blue-border); }
+    .b-orange { background: var(--orange-bg); color: var(--orange); border-color: var(--orange-border); }
+    .b-grey { background: var(--grey-bg); color: var(--muted); border-color: var(--grey-border); }
+    .stats { display: flex; gap: 10px; flex-shrink: 0; }
+    .stat { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 8px 14px; text-align: right; }
+    .stat .val { font-family: ui-monospace, monospace; font-size: 16px; font-weight: 700; }
+    nav { display: flex; gap: 8px; border-bottom: 1px solid var(--border); padding-bottom: 12px; }
+    .tab-btn { cursor: pointer; padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; border: 1px solid var(--border); background: var(--card); color: var(--fg); }
+    .tab-btn.active { background: var(--blue-bg); border-color: var(--blue-border); color: var(--blue); }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    .subcard { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+    .hidden { display: none; }
+    .svg-node { cursor: pointer; }
+    .svg-node:hover { filter: brightness(1.12); }
+    .ex-btn { cursor: pointer; text-align: left; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--fg); }
+    .ex-btn.active { background: var(--blue-bg); border-color: var(--blue-border); }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { color: var(--muted); font-weight: 700; }
+    .bar-track { width: 100%; height: 10px; border-radius: 999px; background: var(--bg); border: 1px solid var(--border); overflow: hidden; margin: 5px 0; }
+    .bar-fill { height: 100%; background: var(--blue); border-radius: 999px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px;">
+          <h1>Linguistic Core v2 (<code>0.5.0</code>) — Interactive Architecture</h1>
+          <span class="badge b-blue">MILESTONES A + B COMPLETE</span>
+        </div>
+        <p class="muted">
+          Self-contained visual guide to the compiled pack, Jev SUMO router, Milestone B multi-event extractor, and safe frame roll-up.
+          Color key: <strong style="color:var(--blue)">Blue = Built / Allowed</strong> · <strong style="color:var(--orange)">Orange = Blocked / Caveat / Open Gap</strong> · <strong>Grey = Neutral / Planned</strong>.
+        </p>
+      </div>
+      <div class="stats">
+        <div class="stat"><div class="muted">Predicates</div><div class="val">9,435</div></div>
+        <div class="stat"><div class="muted">SUMO Coverage</div><div class="val" style="color:var(--blue)">100%</div></div>
+        <div class="stat"><div class="muted">FN Role Maps</div><div class="val" style="color:var(--blue)">98.5%</div></div>
+        <div class="stat"><div class="muted">State Relations</div><div class="val">138</div></div>
+      </div>
+    </header>
+
+    <nav>
+      <button class="tab-btn active" data-tab="map">1. System Map</button>
+      <button class="tab-btn" data-tab="multi">2. Milestone B Live Extractions</button>
+      <button class="tab-btn" data-tab="rollup">3. Safe Roll-Up Comparison</button>
+      <button class="tab-btn" data-tab="roadmap">4. Coverage &amp; Roadmap</button>
+    </nav>
+
+    <!-- TAB 1: SYSTEM MAP -->
+    <section id="tab-map" style="display:flex;flex-direction:column;gap:14px;">
+      <div class="card">
+        <h2>How the repository parts connect (click any box to inspect)</h2>
+        <svg viewBox="0 0 1060 390" style="width:100%;height:auto;margin-top:8px;">
+          <defs>
+            <marker id="arr-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#3b82f6" />
+            </marker>
+          </defs>
+          <text x="15" y="20" font-size="12" font-weight="700" fill="#94a3b8">DATA LAYER</text>
+          <text x="375" y="20" font-size="12" font-weight="700" fill="#94a3b8">ROUTING &amp; QUERY RUNTIME</text>
+          <text x="735" y="20" font-size="12" font-weight="700" fill="#94a3b8">EXTRACTION &amp; MATCHING</text>
+
+          <path d="M 320 125 L 375 125" stroke="#3b82f6" stroke-width="2.2" fill="none" marker-end="url(#arr-b)" />
+          <path d="M 320 310 L 375 310" stroke="#3b82f6" stroke-width="2.2" fill="none" marker-end="url(#arr-b)" />
+          <path d="M 520 198 L 520 248" stroke="#3b82f6" stroke-width="2.2" fill="none" marker-end="url(#arr-b)" />
+          <path d="M 670 115 L 735 115" stroke="#3b82f6" stroke-width="2.2" fill="none" marker-end="url(#arr-b)" />
+          <path d="M 670 310 L 735 280" stroke="#3b82f6" stroke-width="2.2" fill="none" marker-end="url(#arr-b)" />
+
+          <g class="svg-node" data-node="pack">
+            <rect id="rect-pack" x="15" y="40" width="305" height="190" rx="10" fill="rgba(37,99,235,0.12)" stroke="#2563eb" stroke-width="2.8" />
+            <text x="30" y="66" font-size="14" font-weight="700" fill="currentColor">Compiled Pack 0.5.0</text>
+            <text x="245" y="64" font-size="12" font-weight="700" fill="#3b82f6">BUILT</text>
+            <text x="30" y="92" font-size="12" fill="currentColor">• 9,435 PropBank predicates</text>
+            <text x="30" y="112" font-size="12" fill="currentColor">• 24,353 predicate-local roles</text>
+            <text x="30" y="132" font-size="12" fill="currentColor">• 35,068 links (100% SUMO, 98.5% FN maps)</text>
+            <text x="30" y="152" font-size="12" fill="currentColor">• 1,595 FrameNet hierarchy edges</text>
+            <text x="30" y="172" font-size="12" fill="currentColor">• 138 state relations (33 cross-linked)</text>
+            <text x="30" y="210" font-size="12" fill="#3b82f6">ontology_packs/linguistic_core/0.5.0/</text>
+          </g>
+
+          <g class="svg-node" data-node="sumodb">
+            <rect id="rect-sumodb" x="15" y="255" width="305" height="115" rx="10" fill="rgba(37,99,235,0.08)" stroke="#3b82f6" stroke-width="1.8" />
+            <text x="30" y="282" font-size="14" font-weight="700" fill="currentColor">SUMO Merge.kif Tree</text>
+            <text x="245" y="280" font-size="12" font-weight="700" fill="#3b82f6">BUILT</text>
+            <text x="30" y="306" font-size="12" fill="currentColor">• Process: 226 unmodified nodes</text>
+            <text x="30" y="326" font-size="12" fill="currentColor">• Attribute: 54 | Relation: 138</text>
+            <text x="30" y="352" font-size="12" fill="#3b82f6">data/sumo_plus.db</text>
+          </g>
+
+          <g class="svg-node" data-node="v2query">
+            <rect id="rect-v2query" x="375" y="40" width="295" height="158" rx="10" fill="rgba(37,99,235,0.08)" stroke="#3b82f6" stroke-width="1.8" />
+            <text x="390" y="66" font-size="14" font-weight="700" fill="currentColor">LinguisticCoreV2 API</text>
+            <text x="612" y="64" font-size="12" font-weight="700" fill="#3b82f6">BUILT</text>
+            <text x="390" y="92" font-size="12" fill="currentColor">• SHA-256 hash verification on load</text>
+            <text x="390" y="112" font-size="12" fill="currentColor">• Lookup by ID, lemma, alias, frame, SUMO</text>
+            <text x="390" y="132" font-size="12" fill="currentColor">• find_state_relations_for_predicate()</text>
+            <text x="390" y="152" font-size="12" fill="currentColor">• Safe roll_up() with fanout cap</text>
+            <text x="390" y="182" font-size="12" fill="#3b82f6">src/linguistic_core/v2_query.py</text>
+          </g>
+
+          <g class="svg-node" data-node="router">
+            <rect id="rect-router" x="375" y="248" width="295" height="122" rx="10" fill="rgba(37,99,235,0.08)" stroke="#3b82f6" stroke-width="1.8" />
+            <text x="390" y="274" font-size="14" font-weight="700" fill="currentColor">JevSumoRouter (ADR-0041)</text>
+            <text x="612" y="272" font-size="12" font-weight="700" fill="#3b82f6">BUILT</text>
+            <text x="390" y="298" font-size="12" fill="currentColor">• Call 1: kind + polarity/modality/aspect</text>
+            <text x="390" y="318" font-size="12" fill="currentColor">• Top-down Merge.kif walk (no keywords)</text>
+            <text x="390" y="338" font-size="12" fill="currentColor">• Accepts multi-sentence (target, context)</text>
+            <text x="390" y="358" font-size="12" fill="#3b82f6">src/linguistic_core/jev_sumo_router.py</text>
+          </g>
+
+          <g class="svg-node" data-node="rollupout">
+            <rect id="rect-rollupout" x="735" y="40" width="310" height="125" rx="10" fill="rgba(37,99,235,0.08)" stroke="#3b82f6" stroke-width="1.8" />
+            <text x="750" y="66" font-size="14" font-weight="700" fill="currentColor">Safe Comparison (roll_up)</text>
+            <text x="985" y="64" font-size="12" font-weight="700" fill="#3b82f6">BUILT</text>
+            <text x="750" y="92" font-size="12" fill="currentColor">• buy.01 + acquire.01 -> Getting</text>
+            <text x="750" y="112" font-size="12" fill="currentColor">• Blocks hire.01 vs fire.02 collisions</text>
+            <text x="750" y="132" font-size="12" fill="currentColor">• Emits mapped_roles + dropped_roles</text>
+          </g>
+
+          <g class="svg-node" data-node="extractor">
+            <rect id="rect-extractor" x="735" y="195" width="310" height="175" rx="10" fill="rgba(37,99,235,0.12)" stroke="#2563eb" stroke-width="2.2" />
+            <text x="750" y="222" font-size="14" font-weight="700" fill="currentColor">MultiEventExtractor (ADR-0042)</text>
+            <text x="985" y="220" font-size="12" font-weight="700" fill="#3b82f6">BUILT</text>
+            <text x="750" y="248" font-size="12" fill="currentColor">• Stage 1: LLM surface spans + nesting</text>
+            <text x="750" y="268" font-size="12" fill="currentColor">• Stage 2: Parallel JevSumoRouter</text>
+            <text x="750" y="288" font-size="12" fill="currentColor">• Stage 3: Jev canonical role binding</text>
+            <text x="750" y="308" font-size="12" fill="currentColor">• Outputs validated ExtractedGraphV1</text>
+            <text x="750" y="328" font-size="12" fill="currentColor">  + RelationAssertionV1 projection</text>
+            <text x="750" y="354" font-size="12" fill="#3b82f6">src/linguistic_core/multi_event_extractor.py</text>
+          </g>
+        </svg>
+      </div>
+      <div id="map-inspector" class="card"></div>
+    </section>
+
+    <!-- TAB 2: MILESTONE B LIVE EXTRACTIONS -->
+    <section id="tab-multi" class="hidden" style="display:flex;flex-direction:column;gap:14px;">
+      <div class="card">
+        <h2>Verified Milestone B End-to-End Extractions (<code>evaluation/milestone_b_multi_event/REPORT.md</code>)</h2>
+        <p class="muted" style="margin-bottom:12px;">Pick any of the 6 live passages ($0.00867 total across all 6 passages) to inspect the extracted multi-event graph, nested links, scope, and cross-linked states.</p>
+        <div id="mb-buttons" class="grid3"></div>
+      </div>
+      <div id="mb-detail" class="card"></div>
+    </section>
+
+    <!-- TAB 3: SAFE ROLL-UP COMPARISON -->
+    <section id="tab-rollup" class="hidden" style="display:flex;flex-direction:column;gap:14px;">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:14px;">
+          <div>
+            <h2>Safe Comparison via <code>LinguisticCoreV2.roll_up()</code></h2>
+            <p class="muted">Move the specificity cap slider or toggle <code>include_perspectives</code> to see which broad parent frames are blocked.</p>
+          </div>
+          <div style="display:flex;gap:16px;align-items:center;background:var(--bg);border:1px solid var(--border);padding:10px 14px;border-radius:8px;font-size:12px;">
+            <label style="display:flex;align-items:center;gap:8px;">
+              <strong>max_target_fanout:</strong>
+              <input id="fanout-slider" type="range" min="50" max="2000" step="25" value="100" />
+              <code id="fanout-readout" style="color:var(--blue);font-weight:700;min-width:36px;">100</code>
+            </label>
+            <label><input id="nocap-toggle" type="checkbox" /> No cap (<code>None</code>)</label>
+            <label><input id="persp-toggle" type="checkbox" /> <code>include_perspectives=True</code></label>
+          </div>
+        </div>
+        <div id="rollup-cards" class="grid2"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: COVERAGE & ROADMAP -->
+    <section id="tab-roadmap" class="hidden" style="display:flex;flex-direction:column;gap:14px;">
+      <div class="grid2">
+        <div class="card">
+          <h2>Pack <code>0.5.0</code> Coverage (Post-Milestone A)</h2>
+          <div id="cov-bars" style="display:flex;flex-direction:column;gap:14px;margin-top:10px;"></div>
+        </div>
+        <div class="card">
+          <h2>v2 Proof-of-Concept Milestones</h2>
+          <div id="milestones" style="display:flex;flex-direction:column;gap:10px;margin-top:10px;"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const NODES = {
+      pack: { title: 'Compiled Pack 0.5.0', path: 'ontology_packs/linguistic_core/0.5.0/', desc: 'Five SHA-256 verified JSONL files compiled from PropBank 3.4, FrameNet 1.7, VerbNet 3.4, WordNet 3.1, CC0 Wikidata, and ADR-0040-approved SUMO Merge.kif.', pts: ['9,435 PropBank rolesets (7,682 verb + 1,753 non-verbal) and 24,353 predicate-local roles.', '100% SUMO Merge.kif coverage (3,087 native + 17,967 Jev multi-label links).', '98.5% FrameNet role_map coverage (5,932 / 6,024 verified links).', '138 persistent state relations (35 Wikidata + 103 Merge.kif; 33 cross-linked to 52 PropBank predicates).'] },
+      sumodb: { title: 'Unmodified SUMO Merge.kif', path: 'data/sumo_plus.db', desc: 'Single-root expert upper ontology covering events (Process: 226), states (Relation: 138), and qualities (Attribute: 54). Kept unmodified; multi-label indexing solves overlap.', pts: ['Zero custom domain redesign required (ADR-0041).', 'Every SUMO term in 0.5.0 is checked by automated pytest against the 46 ADR-0040 approved modules.'] },
+      v2query: { title: 'LinguisticCoreV2 Query API', path: 'src/linguistic_core/v2_query.py', desc: 'Pure-Python read-only loader verifying manifest SHA-256 hashes, predicate/frame/SUMO/state lookups, verb-to-state cross-links, and safe FrameNet roll_up().', pts: ['find_state_relations_for_predicate("lc:wear.01") -> (lc.state:wears,).', 'Excludes broaderThan links and 1,349 rejected links by default.'] },
+      router: { title: 'JevSumoRouter (ADR-0041)', path: 'src/linguistic_core/jev_sumo_router.py', desc: 'Routes raw sentences or multi-sentence (target, context) spans top-down through Merge.kif using OpenRouter Jev (~typesafe/jev-latest) with zero keyword lookup and zero embeddings.', pts: ['Call 1 bundles top_kind + polarity + modality + aspect in one forward pass.', 'Call-1 polarity distinguishes outer action occurrence ("called off" = affirmed) from negated embedded events ("the merger" = negated).', 'Zero alphabetical truncation on dense leaves (>150 predicates narrowed by FrameNet + chunked Jev rounds).'] },
+      rollupout: { title: 'Safe Comparison Output', path: 'RollUpStepV2 (v2_query.py)', desc: 'Aligns paraphrased predicates while blocking opposite-action collisions via measured max_target_fanout.', pts: ['buy.01 -> Getting <- acquire.01; kill.01 <-> murder.01 (Killing).', 'hire.01 vs fire.02 blocked at Intentionally_affect (725), Intentionally_act (1,406), Transitive_action (1,718).'] },
+      extractor: { title: 'MultiEventExtractor (Milestone B, ADR-0042)', path: 'src/linguistic_core/multi_event_extractor.py', desc: 'Three-stage wrapper turning raw sentences or multi-sentence passages into validated ExtractedGraphV1 graphs and lossy RelationAssertionV1 projections.', pts: ['Stage 1 (LLM Decomposer): surface spans + participants + ref_mention_id (never picks ontology IDs).', 'Stage 2 (Parallel JevSumoRouter): routes each span with full passage context + scope + related_state_ids.', 'Stage 3 (Jev Role Binder): maps each argument to predicate/state role_definition_id or UNMAPPED_MODIFIER and enforces acyclicity.'] }
+    };
+
+    function showNode(k) {
+      const n = NODES[k];
+      document.querySelectorAll('.svg-node rect').forEach(r => r.setAttribute('stroke-width', r.id === 'rect-' + k ? '3.4' : '1.8'));
+      document.getElementById('map-inspector').innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:8px;">
+          <div><h3>${n.title}</h3><p class="muted">${n.desc}</p></div>
+          <code class="subcard" style="padding:4px 8px;">${n.path}</code>
+        </div>
+        <ul style="margin:6px 0 0;padding-left:18px;font-size:12px;">${n.pts.map(p => `<li>${p}</li>`).join('')}</ul>
+      `;
+    }
+    document.querySelectorAll('.svg-node').forEach(g => g.addEventListener('click', () => showNode(g.dataset.node)));
+
+    const MB_CASES = [
+      {
+        id: 'ME01', label: 'Multi-sentence idiom (firing)', cost: '$0.00435',
+        text: 'Q3 earnings missed badly and leadership ordered 15% layoffs. On Friday, Acme gave Jane the ax.',
+        rows: [
+          ['e1', 'missed badly', 'lc:shortfall.01', 'affirmed / actual / completed', 'entity_falling_short -> Q3 earnings', '—', 'badly'],
+          ['e2', 'ordered', 'lc:order.01', 'affirmed / actual / completed', 'forcer -> leadership; impelled_action -> event e3', '—', '—'],
+          ['e3', 'layoffs', 'lc:furlough.01', 'affirmed / actual / prospective', '—', '—', '15%'],
+          ['e4', 'gave Jane the ax', 'lc:fire.02', 'affirmed / actual / completed', 'employer -> Acme; ex_employee -> Jane', '—', 'On Friday']
+        ]
+      },
+      {
+        id: 'ME02', label: 'Multi-sentence idiom (firewood)', cost: '$0.00107',
+        text: 'The cabin was running low on firewood before the storm. On Friday, Acme gave Jane the ax and a rope.',
+        rows: [
+          ['e1', 'running low', 'lc:spend.04', 'affirmed / actual / ongoing', 'thing_used_up -> firewood', '—', 'The cabin; before the storm'],
+          ['e2', 'storm', 'lc:storm.01', 'affirmed / actual / prospective', '—', '—', '—'],
+          ['e3', 'gave', 'lc:give.01', 'affirmed / actual / completed', 'giver -> Acme; entity_given_to -> Jane; thing_given -> the ax and a rope', '—', 'On Friday']
+        ]
+      },
+      {
+        id: 'ME03', label: 'Nested cancellation (reified)', cost: '$0.00096',
+        text: 'Under antitrust pressure, Acme called off the merger with Beta.',
+        rows: [
+          ['e1', 'called off', 'lc:abort.01', 'affirmed / actual / completed', 'causer_agent -> Acme; entity_aborted -> event e2', '—', 'Under antitrust pressure'],
+          ['e2', 'the merger', 'lc:merge.01', 'negated / planned / prospective', 'agent_mixer -> Acme; ingredient_two -> Beta', '—', '—']
+        ]
+      },
+      {
+        id: 'ME04', label: 'Nested announcement (reified)', cost: '$0.00076',
+        text: 'In a press release today, Acme announced the acquisition of Beta.',
+        rows: [
+          ['e1', 'acquisition', 'lc:acquire.01', 'affirmed / actual / completed', 'agent -> Acme; thing_acquired -> Beta', '—', '—'],
+          ['e2', 'announced', 'lc:announce.01', 'affirmed / actual / completed', 'announcer -> Acme; utterance -> event e1', '—', 'today; In a press release']
+        ]
+      },
+      {
+        id: 'ME05', label: 'Nested denial (reified)', cost: '$0.00063',
+        text: 'Acme denied that it acquired Beta.',
+        rows: [
+          ['e1', 'acquired', 'lc:acquire.01', 'negated / actual / completed', 'agent -> it; thing_acquired -> Beta', '—', '—'],
+          ['e2', 'denied', 'lc:naysay.01', 'affirmed / actual / completed', 'speaker_naysayer -> Acme; entity_position_opposed -> event e1', '—', '—']
+        ]
+      },
+      {
+        id: 'ME06', label: 'Multi-state + verb-state link', cost: '$0.00090',
+        text: 'Alice works for Acme, which is headquartered in Austin, and she wears a blue wool coat.',
+        rows: [
+          ['e1', 'works for', 'lc.state:employer', 'affirmed / actual / ongoing', 'employee -> Alice; employer -> Acme', '—', '—'],
+          ['e2', 'headquartered in', 'lc.state:headquarters_location', 'affirmed / actual / ongoing', 'organization -> Acme; location -> Austin', '—', '—'],
+          ['e3', 'wears', 'lc:wear.01', 'affirmed / actual / ongoing', 'wearer -> she; clothing -> a blue wool coat', 'lc.state:wears', '—']
+        ]
+      }
+    ];
+
+    function showMB(id) {
+      const c = MB_CASES.find(x => x.id === id);
+      document.getElementById('mb-buttons').innerHTML = MB_CASES.map(x => `
+        <button class="ex-btn ${x.id === id ? 'active' : ''}" onclick="showMB('${x.id}')">
+          <div style="font-weight:700;font-size:12px;">${x.label}</div>
+          <div class="muted" style="margin-top:2px;">${x.rows.length} assertions · ${x.cost}</div>
+        </button>
+      `).join('');
+      document.getElementById('mb-detail').innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <h3>${c.label}</h3>
+          <span class="badge b-blue">LIVE VERIFIED · ${c.cost}</span>
+        </div>
+        <div class="subcard" style="margin-bottom:12px;font-size:13px;"><strong>Input text:</strong> ${c.text}</div>
+        <table>
+          <thead><tr><th>ID</th><th>Target Span</th><th>Canonical ID</th><th>Bundled Scope</th><th>Role Bindings</th><th>Cross-Linked States</th><th>Unmapped</th></tr></thead>
+          <tbody>
+            ${c.rows.map(r => `<tr>
+              <td><code>${r[0]}</code></td><td><code>${r[1]}</code></td><td><strong style="color:var(--blue)"><code>${r[2]}</code></strong></td>
+              <td><code>${r[3]}</code></td><td>${r[4]}</td><td><code>${r[5]}</code></td><td>${r[6]}</td>
+            </tr>`).join('')}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function renderRollup() {
+      const noCap = document.getElementById('nocap-toggle').checked;
+      const cap = noCap ? Infinity : parseInt(document.getElementById('fanout-slider').value, 10);
+      const persp = document.getElementById('persp-toggle').checked;
+      document.getElementById('fanout-slider').disabled = noCap;
+      document.getElementById('fanout-readout').textContent = noCap ? 'None' : String(cap);
+      const collides = 725 <= cap;
+      const cards = [
+        { t: 'buy.01 + acquire.01', st: 'MATCHED AT GETTING', cls: 'b-blue', d: 'buy.01 (Commerce_buy) rolls up 1 step to Getting, matching acquire.01 directly.' },
+        { t: 'kill.01 + murder.01', st: 'SHARED DIRECTLY', cls: 'b-blue', d: 'Both predicates share verified FrameNet frame Killing at depth 0.' },
+        { t: 'hire.01 vs. fire.02', st: collides ? 'COLLISION ALLOWED (UNSAFE)' : 'BLOCKED BY CAP', cls: collides ? 'b-orange' : 'b-blue', d: `Broad frames: Intentionally_affect (725, d=1), Intentionally_act (1,406, d=2), Transitive_action (1,718, d=2). Current cap: ${noCap ? 'None' : cap}.` },
+        { t: 'buy.01 vs. sell.01', st: persp ? 'MERGED VIA PERSPECTIVE' : 'KEPT SEPARATE (DEFAULT)', cls: persp ? 'b-orange' : 'b-blue', d: 'Commerce_buy and Commerce_sell meet only via opt-in Perspective on (Commerce_goods-transfer).' }
+      ];
+      document.getElementById('rollup-cards').innerHTML = cards.map(c => `
+        <div class="subcard">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+            <strong>${c.t}</strong><span class="badge ${c.cls}">${c.st}</span>
+          </div>
+          <p class="muted">${c.d}</p>
+        </div>
+      `).join('');
+    }
+    document.getElementById('fanout-slider').addEventListener('input', renderRollup);
+    document.getElementById('nocap-toggle').addEventListener('change', renderRollup);
+    document.getElementById('persp-toggle').addEventListener('change', renderRollup);
+
+    const COV = [
+      ['SUMO Merge.kif routing coverage', 100, '9,435 / 9,435 (100%)', '3,087 native + 17,967 Jev multi-label links; 0 disallowed modules'],
+      ['Verified FrameNet links with role_map', 98.5, '5,932 / 6,024 (98.5%)', '1,662 native + 4,270 Jev alignments across gap-fill & native links'],
+      ['Predicates with verified FrameNet link', 56.3, '5,316 / 9,435 (56.3%)', 'FrameNet 1.7 has only 1,221 frames total; 4,119 unlinked (3,091 verbs + 1,028 non-verbal)'],
+      ['Predicates with native VerbNet 3.4 link', 51.0, '4,809 / 9,435 (51.0%)', 'VerbNet covers English verbs only (102 top-level classes)'],
+      ['Persistent state relations', 100, '138 states (33 cross-linked)', '35 Wikidata + 103 Merge.kif factual states; 52 cross-links to PropBank']
+    ];
+    document.getElementById('cov-bars').innerHTML = COV.map(c => `
+      <div>
+        <div style="display:flex;justify-content:space-between;font-size:12px;"><strong>${c[0]}</strong><code style="color:var(--blue)">${c[2]}</code></div>
+        <div class="bar-track"><div class="bar-fill" style="width:${c[1]}%;"></div></div>
+        <div class="muted">${c[3]}</div>
+      </div>
+    `).join('');
+
+    const MS = [
+      ['Milestone A — Quick 0.5.0 polish', 'DONE', 'b-blue', '98.5% FrameNet role_map coverage, Call-1 polarity fix, 33 state-predicate cross-links.'],
+      ['Milestone B — Multi-event decomposition wrapper', 'DONE', 'b-blue', 'MultiEventExtractor built and verified live on 6 passages (16 assertions, 4 nested links, $0.00867).'],
+      ['Milestone C — Multi-sentence PoC benchmark', 'NEXT', 'b-orange', 'Score end-to-end extraction + roll_up() on a broader multi-sentence passage suite.'],
+      ['Milestone D — Targeted vocabulary expansion', 'PLANNED', 'b-grey', 'Expand FrameNet links or SUMO domain states only where Milestone C exposes real misses.']
+    ];
+    document.getElementById('milestones').innerHTML = MS.map(m => `
+      <div class="subcard">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;">
+          <strong>${m[0]}</strong><span class="badge ${m[2]}">${m[1]}</span>
+        </div>
+        <p class="muted">${m[3]}</p>
+      </div>
+    `).join('');
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const t = btn.dataset.tab;
+        document.querySelectorAll('section').forEach(s => s.classList.toggle('hidden', s.id !== 'tab-' + t));
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === t));
+      });
+    });
+
+    showNode('pack');
+    showMB('ME01');
+    renderRollup();
+  </script>
+</body>
+</html>
