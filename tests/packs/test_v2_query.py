@@ -308,7 +308,8 @@ def test_installed_050_pack_loads_verifies_hashes_coverage_and_adr0040() -> None
     )
     assert fn_with_rm >= 3800
 
-    # Every SUMO term in 0.5.0 is positively verified against the 46 ADR-0040 approved modules
+    # Every SUMO term in 0.5.0 (both external_links and state_relations) is positively verified
+    # against the 46 ADR-0040 approved modules.
     disallowed = [
         (p.propbank_id, l.target_id)
         for p in lc.predicates
@@ -316,3 +317,14 @@ def test_installed_050_pack_loads_verifies_hashes_coverage_and_adr0040() -> None
         if l.target_id not in approved_terms
     ]
     assert disallowed == []
+
+    disallowed_state_terms = []
+    for sr in lc.state_relations:
+        for field_name, term in (
+            ("subject_sumo_type", sr.subject_sumo_type),
+            ("object_sumo_type", sr.object_sumo_type),
+            ("sumo_relation", sr.sumo_relation),
+        ):
+            if term is not None and term not in approved_terms:
+                disallowed_state_terms.append((sr.relation_id, field_name, term))
+    assert disallowed_state_terms == []
