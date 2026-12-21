@@ -181,3 +181,82 @@ def test_filler_match_rejects_pronoun_substring_false_positives(lc_050: Linguist
     d = _mk_assertion("e1", "Owned by", "lc.state:owned_by", kind="state_relation", bindings=(("lc.state.roledef.owned_by.owner", "Meta Platforms, Inc."),))
     cmp2 = compare_assertions(lc_050, c, d)
     assert cmp2.participant_overlap == 1.0
+
+
+def test_cross_graph_rejects_bare_pronoun_and_local_event_id_collisions(lc_050: LinguisticCoreV2) -> None:
+    # Regression caught on multi-source UAP framing corpus:
+    # 1) Unresolved bare pronouns ("He" in doc A vs "he" in doc B) must NOT match across graphs.
+    a_pron = _mk_assertion("e1", "claims", "lc:claim.01", bindings=(("lc.roledef.claim.01.claimer_asserter", "He"),))
+    b_pron = _mk_assertion("e1", "said", "lc:say.01", bindings=(("lc.roledef.say.01.sayer", "he"),))
+    cmp_pron = compare_assertions(lc_050, a_pron, b_pron)
+    assert cmp_pron.participant_overlap == 0.0
+    assert cmp_pron.aligned_roles[0].filler_match is False
+
+    # 2) Graph-local nested event IDs (`event:e2` in doc A vs `event:e2` in doc B) must NOT match
+    #    by string equality when the referenced child assertions are unrelated!
+    child_a = _mk_assertion("e2", "was informed", "lc:inform.01")
+    child_b = _mk_assertion("e2", "create", "lc:launch.01")
+    parent_a = ExtractedAssertionV1(
+        assertion_id="e1",
+        target_span="said",
+        canonical_id="lc:say.01",
+        canonical_kind="predicate",
+        top_kind="Process",
+        scope=ScopeJudgmentV1(),
+        bindings=(
+            RoleBindingV1(
+                role_definition_id="lc.roledef.say.01.sayer",
+                filler=FillerRefV1(filler_kind="reference", filler_id="Alice"),
+            ),
+            RoleBindingV1(
+                role_definition_id="lc.roledef.say.01.utterance",
+                filler=FillerRefV1(filler_kind="relation_assertion", filler_id="e2"),
+            ),
+        ),
+        route_result=child_a.route_result,
+    )
+    parent_b = ExtractedAssertionV1(
+        assertion_id="e1",
+        target_span="proposed",
+        canonical_id="lc:propose.01",
+        canonical_kind="predicate",
+        top_kind="Process",
+        scope=ScopeJudgmentV1(),
+        bindings=(
+            RoleBindingV1(
+                role_definition_id="lc.roledef.propose.01.proposer",
+                filler=FillerRefV1(filler_kind="reference", filler_id="Bob"),
+            ),
+            RoleBindingV1(
+                role_definition_id="lc.roledef.propose.01.proposition",
+                filler=FillerRefV1(filler_kind="relation_assertion", filler_id="e2"),
+            ),
+        ),
+        route_result=child_b.route_result,
+    )
+    ga = ExtractedGraphV1(text="Alice said she was informed.", assertions=(parent_a, child_a))
+    gb = ExtractedGraphV1(text="Bob proposed to create it.", assertions=(parent_b, child_b))
+    res = compare_graphs(lc_050, ga, gb, require_participant_overlap=True, min_participant_overlap=0.25)
+    assert len(res.matches) == 0
+
+    # 3) When the two referenced child assertions DO semantically match AND share participants,
+    #    nested event filler alignment succeeds; when they have disjoint participants, it rejects!
+    child_c = _mk_assertion(
+        "e2", "acquired", "lc:acquire.01", bindings=(("lc.roledef.acquire.01.agent", "Acme"), ("lc.roledef.acquire.01.thing_acquired", "Beta"))
+    )
+    child_d = _mk_assertion(
+        "e2", "bought", "lc:buy.01", bindings=(("lc.roledef.buy.01.buyer", "Acme"), ("lc.roledef.buy.01.thing_bought", "Beta"))
+    )
+    gc = ExtractedGraphV1(text="Alice said Acme acquired Beta.", assertions=(parent_a, child_c))
+    gd = ExtractedGraphV1(text="Bob proposed Acme bought Beta.", assertions=(parent_b, child_d))
+    res2 = compare_graphs(lc_050, gc, gd, require_participant_overlap=True, min_participant_overlap=0.25)
+    assert len(res2.matches) == 2  # both parent (e1 <-> e1 via matching child) and child (e2 <-> e2)
+    parent_match = next(m for m in res2.matches if m.assertion_a_id == "e1" and m.assertion_b_id == "e1")
+    assert any(r.shared_role == "message" and r.filler_match for r in parent_match.aligned_roles)
+
+    child_disjoint = _mk_assertion(
+        "e2", "bought", "lc:buy.01", bindings=(("lc.roledef.buy.01.buyer", "OtherCorp"), ("lc.roledef.buy.01.thing_bought", "Gamma"))
+    )
+    ge = ExtractedGraphV1(text="Bob proposed OtherCorp bought Gamma.", assertions=(parent_b, child_disjoint))
+    res3 = compare_graphs(lc_050, gc, ge, require_participant_overlap=True, min_participant_overlap=0.25)
+    assert len(res3.matches) == 0

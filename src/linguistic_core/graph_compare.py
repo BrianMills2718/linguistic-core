@@ -65,16 +65,54 @@ def _content_tokens(text: str) -> frozenset[str]:
     return frozenset(t for t in toks if t not in _STOP_TOKENS)
 
 
-def _fillers_match(a: str, b: str) -> bool:
-    """Whole-token entity matching (prevents false character-substring hits like 'he' in 'the company')."""
+def _fillers_match(
+    a: str,
+    b: str,
+    *,
+    lc: LinguisticCoreV2 | None = None,
+    by_id_a: dict[str, ExtractedAssertionV1] | None = None,
+    by_id_b: dict[str, ExtractedAssertionV1] | None = None,
+    max_depth: int = 2,
+    max_target_fanout: int | None = 100,
+    include_perspectives: bool = False,
+) -> bool:
+    """Whole-token entity matching across independent graphs.
+
+    Rejects:
+    - bare pronouns on either side (unresolved "he" in doc A != "he" in doc B),
+    - graph-local `event:<id>` string collisions (doc A's `e3` != doc B's `e3`);
+      when graph context maps are provided, compares the referenced child assertions
+      semantically instead (bounded to 1 hop, no recursive nesting).
+    """
+    a_is_ev = a.startswith("event:")
+    b_is_ev = b.startswith("event:")
+    if a_is_ev or b_is_ev:
+        if not (a_is_ev and b_is_ev and lc is not None and by_id_a and by_id_b):
+            return False
+        child_a = by_id_a.get(a.split(":", 1)[1])
+        child_b = by_id_b.get(b.split(":", 1)[1])
+        if child_a is None or child_b is None:
+            return False
+        child_cmp = compare_assertions(
+            lc,
+            child_a,
+            child_b,
+            max_depth=max_depth,
+            max_target_fanout=max_target_fanout,
+            include_perspectives=include_perspectives,
+        )
+        if child_cmp.relation == "distinct":
+            return False
+        if _reference_fillers(child_a) or _reference_fillers(child_b):
+            return child_cmp.participant_overlap > 0.0
+        return True
+
     ta, tb = _content_tokens(a), _content_tokens(b)
     if not ta or not tb:
         return False
-    # Never let a bare pronoun match a named entity
-    if (ta <= _PRONOUN_TOKENS) != (tb <= _PRONOUN_TOKENS):
+    # Never let unresolved bare pronouns establish cross-document participant identity
+    if ta <= _PRONOUN_TOKENS or tb <= _PRONOUN_TOKENS:
         return False
-    if ta <= _PRONOUN_TOKENS and tb <= _PRONOUN_TOKENS:
-        return ta == tb
     return ta == tb or ta <= tb or tb <= ta
 
 
@@ -138,6 +176,13 @@ def _align_roles_by_fe(
     b: ExtractedAssertionV1,
     map_a: dict[str, str],
     map_b: dict[str, str],
+    *,
+    lc: LinguisticCoreV2 | None = None,
+    by_id_a: dict[str, ExtractedAssertionV1] | None = None,
+    by_id_b: dict[str, ExtractedAssertionV1] | None = None,
+    max_depth: int = 2,
+    max_target_fanout: int | None = 100,
+    include_perspectives: bool = False,
 ) -> tuple[AlignedRolePairV1, ...]:
     """Align bound fillers from `a` and `b` whenever both map to the same Frame Element."""
     fillers_a = _local_role_fillers(a)
@@ -162,13 +207,32 @@ def _align_roles_by_fe(
                 shared_role=fe_key,
                 filler_a=va,
                 filler_b=vb,
-                filler_match=_fillers_match(va, vb),
+                filler_match=_fillers_match(
+                    va,
+                    vb,
+                    lc=lc,
+                    by_id_a=by_id_a,
+                    by_id_b=by_id_b,
+                    max_depth=max_depth,
+                    max_target_fanout=max_target_fanout,
+                    include_perspectives=include_perspectives,
+                ),
             )
         )
     return tuple(aligned)
 
 
-def _align_roles_exact(a: ExtractedAssertionV1, b: ExtractedAssertionV1) -> tuple[AlignedRolePairV1, ...]:
+def _align_roles_exact(
+    a: ExtractedAssertionV1,
+    b: ExtractedAssertionV1,
+    *,
+    lc: LinguisticCoreV2 | None = None,
+    by_id_a: dict[str, ExtractedAssertionV1] | None = None,
+    by_id_b: dict[str, ExtractedAssertionV1] | None = None,
+    max_depth: int = 2,
+    max_target_fanout: int | None = 100,
+    include_perspectives: bool = False,
+) -> tuple[AlignedRolePairV1, ...]:
     fa = _local_role_fillers(a)
     fb = _local_role_fillers(b)
     aligned: list[AlignedRolePairV1] = []
@@ -180,7 +244,16 @@ def _align_roles_exact(a: ExtractedAssertionV1, b: ExtractedAssertionV1) -> tupl
                 shared_role=role_name,
                 filler_a=va,
                 filler_b=vb,
-                filler_match=_fillers_match(va, vb),
+                filler_match=_fillers_match(
+                    va,
+                    vb,
+                    lc=lc,
+                    by_id_a=by_id_a,
+                    by_id_b=by_id_b,
+                    max_depth=max_depth,
+                    max_target_fanout=max_target_fanout,
+                    include_perspectives=include_perspectives,
+                ),
             )
         )
     return tuple(aligned)
@@ -194,6 +267,8 @@ def compare_assertions(
     max_depth: int = 2,
     max_target_fanout: int | None = 100,
     include_perspectives: bool = False,
+    _by_id_a: dict[str, ExtractedAssertionV1] | None = None,
+    _by_id_b: dict[str, ExtractedAssertionV1] | None = None,
 ) -> AssertionComparisonV1:
     """Compare two extracted assertions across vocabulary, roles, and scope."""
     if a.canonical_kind == "none" or b.canonical_kind == "none":
@@ -214,7 +289,16 @@ def compare_assertions(
     # 1. Exact canonical ID match
     if a.canonical_id == b.canonical_id:
         vocab_via = f"exact_id:{a.canonical_id}"
-        aligned_roles = _align_roles_exact(a, b)
+        aligned_roles = _align_roles_exact(
+            a,
+            b,
+            lc=lc,
+            by_id_a=_by_id_a,
+            by_id_b=_by_id_b,
+            max_depth=max_depth,
+            max_target_fanout=max_target_fanout,
+            include_perspectives=include_perspectives,
+        )
     else:
         # 2. Cross-linked persistent state relation match (e.g. lc.state:employer <-> lc:employ.01)
         states_a = ({a.canonical_id} if a.canonical_kind == "state_relation" else set()) | set(a.related_state_ids)
@@ -255,7 +339,18 @@ def compare_assertions(
                     shared_frame = best
                     is_direct = fa[best][0] == 0 and fb[best][0] == 0
                     vocab_via = f"shared_framenet:{best}" if is_direct else f"rollup_frame:{best}"
-                    aligned_roles = _align_roles_by_fe(a, b, fa[best][1], fb[best][1])
+                    aligned_roles = _align_roles_by_fe(
+                        a,
+                        b,
+                        fa[best][1],
+                        fb[best][1],
+                        lc=lc,
+                        by_id_a=_by_id_a,
+                        by_id_b=_by_id_b,
+                        max_depth=max_depth,
+                        max_target_fanout=max_target_fanout,
+                        include_perspectives=include_perspectives,
+                    )
 
     if vocab_via == "none":
         return AssertionComparisonV1(
@@ -335,6 +430,9 @@ def compare_graphs(
     contradictions: list[AssertionComparisonV1] = []
     divergences: list[AssertionComparisonV1] = []
 
+    by_id_a = {a.assertion_id: a for a in graph_a.assertions}
+    by_id_b = {b.assertion_id: b for b in graph_b.assertions}
+
     for a in graph_a.assertions:
         for b in graph_b.assertions:
             cmp = compare_assertions(
@@ -344,6 +442,8 @@ def compare_graphs(
                 max_depth=max_depth,
                 max_target_fanout=max_target_fanout,
                 include_perspectives=include_perspectives,
+                _by_id_a=by_id_a,
+                _by_id_b=by_id_b,
             )
             if cmp.relation == "distinct":
                 continue
