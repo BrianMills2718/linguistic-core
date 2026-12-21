@@ -1,0 +1,5 @@
+# Preserve LF line endings for byte-hashed pack artifacts and JSON/YAML fixtures on Windows.
+*.jsonl text eol=lf
+*.json text eol=lf
+*.yaml text eol=lf
+*.yml text eol=lf

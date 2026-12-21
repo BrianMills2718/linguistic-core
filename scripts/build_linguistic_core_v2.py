@@ -12,8 +12,13 @@ from pathlib import Path
 _REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(_REPO_ROOT / "src"))
 
-from linguistic_core.glazing_compiler_v1 import compile_full_pack, export_v2_pack
+from linguistic_core.glazing_compiler_v1 import (
+    compile_full_pack,
+    export_v2_pack,
+    load_approved_sumo_terms,
+)
 from linguistic_core.multi_model_verifier_v1 import verify_vertical_slice
+from linguistic_core.state_relations_v1 import CANONICAL_STATE_RELATIONS
 
 
 def _strip_markup(text: str) -> str:
@@ -44,10 +49,15 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--max-total-cost", type=float, default=4.5)
     args = parser.parse_args(argv)
 
+    approved_sumo_terms = load_approved_sumo_terms(
+        _REPO_ROOT / "data" / "sumo_plus.db",
+        _REPO_ROOT / "docs" / "runs" / "artifacts" / "plan0147_sumo_module_publication_v2.json",
+    )
     pack = compile_full_pack(
         glazing_data_dir=args.glazing_data_dir,
         sumo_root=args.sumo_root,
         verbs_only=args.verbs_only,
+        approved_sumo_terms=approved_sumo_terms,
     )
     args.work_dir.mkdir(parents=True, exist_ok=True)
     n_pred = len(pack.predicates)
@@ -109,7 +119,12 @@ def main(argv: list[str] | None = None) -> int:
         )
 
     if args.export_pack_dir is not None:
-        hashes = export_v2_pack(final_pack, args.export_pack_dir, version=args.version)
+        hashes = export_v2_pack(
+            final_pack,
+            args.export_pack_dir,
+            version=args.version,
+            state_relations=CANONICAL_STATE_RELATIONS,
+        )
         print(f"Exported v2 pack to {args.export_pack_dir} ({len(hashes)} JSONL files + manifest.yaml)", flush=True)
     return 0
 

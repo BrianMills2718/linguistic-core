@@ -17,6 +17,7 @@ import hashlib
 import json
 import os
 import re
+import sqlite3
 from pathlib import Path
 from typing import Literal
 
@@ -150,10 +151,42 @@ def _tokens(text: str) -> set[str]:
     return {t for t in _TOKEN_RE.findall(text.lower()) if t not in _STOPWORDS}
 
 
+def load_approved_sumo_terms(
+    sumo_db_path: Path,
+    publication_artifact_path: Path,
+) -> set[str]:
+    """Return SUMO type/relation IDs positively sourced from ADR-0040 approved modules."""
+
+    pub = json.loads(publication_artifact_path.read_text(encoding="utf-8"))
+    approved_modules = {
+        Path(entry["path"]).name
+        for entry in pub.get("module_dispositions", ())
+        if entry.get("publication_disposition") == "approved_for_linguistic_bounded_context"
+    }
+    approved_terms: set[str] = set()
+    conn = sqlite3.connect(sumo_db_path)
+    try:
+        cur = conn.cursor()
+        for table in ("types", "relations"):
+            for term_id, source in cur.execute(f"SELECT id, source FROM {table}").fetchall():
+                module_name = str(source or "").removeprefix("sumo:")
+                if module_name in approved_modules:
+                    approved_terms.add(str(term_id))
+    finally:
+        conn.close()
+    return approved_terms
+
+
 def load_sumo_wordnet_verb_map(
     sumo_root: Path,
+    *,
+    approved_sumo_terms: set[str] | None = None,
 ) -> tuple[dict[str, str], dict[str, tuple[tuple[str, Literal["exactMatch", "narrowerThan"]], ...]]]:
-    """Load deterministic WordNet 3.0 sense_key -> offset -> SUMO (class, relation) maps."""
+    """Load deterministic WordNet 3.0 sense_key -> offset -> SUMO (class, relation) maps.
+
+    When `approved_sumo_terms` is provided (ADR-0040 compliance), any SUMO term not
+    positively present in the approved-module allowlist is excluded.
+    """
 
     wn_dir = sumo_root / "WordNetMappings"
     sense_to_offset: dict[str, str] = {}
@@ -173,6 +206,8 @@ def load_sumo_wordnet_verb_map(
             continue
         matches: list[tuple[str, Literal["exactMatch", "narrowerThan"]]] = []
         for term, op in _SUMO_TAG_RE.findall(line):
+            if approved_sumo_terms is not None and term not in approved_sumo_terms:
+                continue
             if op == "=":
                 matches.append((term, "exactMatch"))
             elif op == "+":
@@ -230,6 +265,7 @@ def compile_vertical_slice(
     glazing_data_dir: Path,
     sumo_root: Path,
     max_rolesets_per_lemma: int = 2,
+    approved_sumo_terms: set[str] | None = None,
 ) -> VerticalSlicePackV2:
     """Compile a clean v2 slice for the given verb lemmas using `glazing` + SUMO."""
 
@@ -241,7 +277,9 @@ def compile_vertical_slice(
     pb = PropBankLoader()
     fn = FrameNetLoader()
     vn = VerbNetLoader()
-    sense_to_offset, offset_to_sumo = load_sumo_wordnet_verb_map(sumo_root)
+    sense_to_offset, offset_to_sumo = load_sumo_wordnet_verb_map(
+        sumo_root, approved_sumo_terms=approved_sumo_terms
+    )
 
     # Index FrameNet frames, definitions, lexical units, and hierarchy relations
     fn_by_name = {frame.name: frame for frame in fn.frames}
@@ -455,6 +493,7 @@ def compile_full_pack(
     glazing_data_dir: Path,
     sumo_root: Path,
     verbs_only: bool = False,
+    approved_sumo_terms: set[str] | None = None,
 ) -> VerticalSlicePackV2:
     """Compile the full PropBank 3.4 inventory + FrameNet 1.7 + VerbNet 3.4 + SUMO."""
 
@@ -466,7 +505,9 @@ def compile_full_pack(
     pb = PropBankLoader()
     fn = FrameNetLoader()
     vn = VerbNetLoader()
-    sense_to_offset, offset_to_sumo = load_sumo_wordnet_verb_map(sumo_root)
+    sense_to_offset, offset_to_sumo = load_sumo_wordnet_verb_map(
+        sumo_root, approved_sumo_terms=approved_sumo_terms
+    )
 
     fn_by_name = {frame.name: frame for frame in fn.frames}
     fn_index: dict[str, tuple[str, tuple[str, ...], set[str], set[str]]] = {}
@@ -687,6 +728,7 @@ def export_v2_pack(
     out_dir: Path,
     *,
     version: str = "0.4.0",
+    state_relations: tuple[BaseModel, ...] = (),
 ) -> dict[str, str]:
     """Export a v2 pack to deterministic JSONL files + manifest.yaml with SHA-256 hashes."""
 
@@ -732,12 +774,26 @@ def export_v2_pack(
         )
     ]
 
-    files = {
+    files: dict[str, str] = {
         "predicates.jsonl": "\n".join(pred_lines) + ("\n" if pred_lines else ""),
         "roles.jsonl": "\n".join(role_lines) + ("\n" if role_lines else ""),
         "external_links.jsonl": "\n".join(link_lines) + ("\n" if link_lines else ""),
         "hierarchy_edges.jsonl": "\n".join(edge_lines) + ("\n" if edge_lines else ""),
     }
+    counts: dict[str, int] = {
+        "predicates": len(pred_lines),
+        "roles": len(role_lines),
+        "external_links": len(link_lines),
+        "hierarchy_edges": len(edge_lines),
+    }
+    if state_relations:
+        ordered_states = sorted(state_relations, key=lambda r: getattr(r, "relation_id", ""))
+        state_lines = [
+            json.dumps(sr.model_dump(mode="json"), sort_keys=True) for sr in ordered_states
+        ]
+        files["state_relations.jsonl"] = "\n".join(state_lines) + "\n"
+        counts["state_relations"] = len(state_lines)
+
     hashes: dict[str, str] = {}
     for fname, content in files.items():
         fpath = out_dir / fname
@@ -752,16 +808,11 @@ def export_v2_pack(
             "schema_version": "linguistic-core-v2",
             "description": (
                 "Clean v2 predicate/role/hierarchy pack compiled from PropBank 3.4, "
-                "FrameNet 1.7, VerbNet 3.4, WordNet 3.1 (via glazing), and SUMO WordNetMappings, "
-                "with multi-model verification provenance."
+                "FrameNet 1.7, VerbNet 3.4, WordNet 3.1 (via glazing), and ADR-0040-approved "
+                "SUMO WordNetMappings, with multi-model verification provenance."
             ),
         },
-        "counts": {
-            "predicates": len(pred_lines),
-            "roles": len(role_lines),
-            "external_links": len(link_lines),
-            "hierarchy_edges": len(edge_lines),
-        },
+        "counts": counts,
         "build": {
             "compiler_version": "glazing-compiler-v1",
             "artifact_sha256": hashes,

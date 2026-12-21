@@ -27,7 +27,10 @@ from linguistic_core.glazing_compiler_v1 import (
 from linguistic_core.state_relations_v1 import StateRelationV1
 
 _VERIFIED_PROVENANCES = frozenset({"two_model_verified", "three_model_majority"})
-_ROLLUP_RELATIONS = frozenset({"Inherits from", "Perspective on"})
+_REJECTED_PROVENANCES = frozenset({"rejected_by_two_models", "rejected_by_majority"})
+_INHERITANCE_RELATIONS = frozenset({"Inherits from"})
+_PERSPECTIVE_RELATIONS = frozenset({"Inherits from", "Perspective on"})
+_ROLLUP_COMPATIBLE_LINK_RELATIONS = frozenset({"exactMatch", "closeMatch", "narrowerThan"})
 
 
 class _Strict(BaseModel):
@@ -44,11 +47,31 @@ class PredicateRecordV2(_Strict):
     roles: tuple[CanonicalRoleV2, ...] = ()
     external_links: tuple[ExternalLinkV2, ...] = ()
 
-    def verified_framenet_links(self) -> tuple[ExternalLinkV2, ...]:
+    def verified_framenet_links(
+        self,
+        *,
+        allowed_relations: frozenset[str] | None = None,
+    ) -> tuple[ExternalLinkV2, ...]:
         return tuple(
             link
             for link in self.external_links
-            if link.resource == "framenet" and link.provenance in _VERIFIED_PROVENANCES
+            if link.resource == "framenet"
+            and link.provenance in _VERIFIED_PROVENANCES
+            and (allowed_relations is None or link.relation in allowed_relations)
+        )
+
+    def non_rejected_framenet_links(
+        self,
+        *,
+        allowed_relations: frozenset[str] | None = None,
+    ) -> tuple[ExternalLinkV2, ...]:
+        return tuple(
+            link
+            for link in self.external_links
+            if link.resource == "framenet"
+            and link.provenance not in _REJECTED_PROVENANCES
+            and link.relation != "incompatibleWith"
+            and (allowed_relations is None or link.relation in allowed_relations)
         )
 
     def sumo_links(self) -> tuple[ExternalLinkV2, ...]:
@@ -94,7 +117,7 @@ class LinguisticCoreV2:
         self._by_lemma: dict[str, list[PredicateRecordV2]] = {}
         self._by_alias: dict[str, list[PredicateRecordV2]] = {}
         self._by_frame_verified: dict[str, list[PredicateRecordV2]] = {}
-        self._by_frame_all: dict[str, list[PredicateRecordV2]] = {}
+        self._by_frame_non_rejected: dict[str, list[PredicateRecordV2]] = {}
         self._by_sumo: dict[str, list[PredicateRecordV2]] = {}
 
         for pred in predicates:
@@ -107,7 +130,11 @@ class LinguisticCoreV2:
                 self._by_alias.setdefault(alias.lower(), []).append(pred)
             for link in pred.external_links:
                 if link.resource == "framenet":
-                    self._by_frame_all.setdefault(link.target_id, []).append(pred)
+                    if (
+                        link.provenance not in _REJECTED_PROVENANCES
+                        and link.relation != "incompatibleWith"
+                    ):
+                        self._by_frame_non_rejected.setdefault(link.target_id, []).append(pred)
                     if link.provenance in _VERIFIED_PROVENANCES:
                         self._by_frame_verified.setdefault(link.target_id, []).append(pred)
                 elif link.resource == "sumo":
@@ -118,6 +145,7 @@ class LinguisticCoreV2:
         for edge in hierarchy_edges:
             self._super_edges.setdefault(edge.sub_frame, []).append(edge)
             self._sub_edges.setdefault(edge.super_frame, []).append(edge)
+        self._frame_fanout_cache: dict[tuple[str, bool, bool, int], int] = {}
 
     @classmethod
     def load(cls, pack_dir: Path, *, verify_hashes: bool = True) -> "LinguisticCoreV2":
@@ -215,9 +243,16 @@ class LinguisticCoreV2:
     def find_by_sumo(self, sumo_class: str) -> tuple[PredicateRecordV2, ...]:
         return tuple(self._by_sumo.get(sumo_class, ()))
 
-    def descendant_frames(self, frame_name: str, *, max_depth: int = 4) -> tuple[str, ...]:
-        """Return all narrower frames that inherit from or give perspective on `frame_name`."""
+    def descendant_frames(
+        self,
+        frame_name: str,
+        *,
+        max_depth: int = 4,
+        include_perspectives: bool = False,
+    ) -> tuple[str, ...]:
+        """Return narrower frames that inherit from (and optionally give perspective on) `frame_name`."""
 
+        allowed_edges = _PERSPECTIVE_RELATIONS if include_perspectives else _INHERITANCE_RELATIONS
         visited: set[str] = {frame_name}
         queue: deque[tuple[str, int]] = deque([(frame_name, 0)])
         out: list[str] = []
@@ -226,7 +261,7 @@ class LinguisticCoreV2:
             if depth >= max_depth:
                 continue
             for edge in self._sub_edges.get(current, ()):
-                if edge.relation_type not in _ROLLUP_RELATIONS:
+                if edge.relation_type not in allowed_edges:
                     continue
                 if edge.sub_frame not in visited:
                     visited.add(edge.sub_frame)
@@ -234,20 +269,54 @@ class LinguisticCoreV2:
                     queue.append((edge.sub_frame, depth + 1))
         return tuple(out)
 
+    def frame_predicate_count(
+        self,
+        frame_name: str,
+        *,
+        include_subframes: bool = True,
+        include_perspectives: bool = False,
+        max_depth: int = 4,
+    ) -> int:
+        """Count verified predicates under `frame_name` (specificity / fan-out measure)."""
+
+        cache_key = (frame_name, include_subframes, include_perspectives, max_depth)
+        cached = self._frame_fanout_cache.get(cache_key)
+        if cached is not None:
+            return cached
+        frames = (frame_name,) + (
+            self.descendant_frames(
+                frame_name, max_depth=max_depth, include_perspectives=include_perspectives
+            )
+            if include_subframes
+            else ()
+        )
+        seen: set[str] = set()
+        for fn in frames:
+            for pred in self._by_frame_verified.get(fn, ()):
+                seen.add(pred.predicate_id)
+        count = len(seen)
+        self._frame_fanout_cache[cache_key] = count
+        return count
+
     def find_by_frame(
         self,
         frame_name: str,
         *,
         include_subframes: bool = False,
+        include_perspectives: bool = False,
         include_unverified: bool = False,
         max_depth: int = 4,
     ) -> tuple[PredicateRecordV2, ...]:
-        """Find predicates mapped to `frame_name` (and optionally all narrower child frames)."""
+        """Find predicates mapped to `frame_name` (never returning explicitly rejected links)."""
 
         frames = (frame_name,) + (
-            self.descendant_frames(frame_name, max_depth=max_depth) if include_subframes else ()
+            self.descendant_frames(
+                frame_name, max_depth=max_depth, include_perspectives=include_perspectives
+            )
+            if include_subframes
+            else ()
         )
-        index = self._by_frame_all if include_unverified else self._by_frame_verified
+        index = self._by_frame_non_rejected if include_unverified else self._by_frame_verified
         seen: set[str] = set()
         out: list[PredicateRecordV2] = []
         for fn in frames:
@@ -263,29 +332,47 @@ class LinguisticCoreV2:
         *,
         max_depth: int = 3,
         include_unverified: bool = False,
+        include_perspectives: bool = False,
+        include_broader_links: bool = False,
+        max_target_fanout: int | None = None,
     ) -> tuple[RollUpStepV2, ...]:
-        """Walk up FrameNet inheritance/perspective edges with composed role-to-role transforms."""
+        """Walk up FrameNet inheritance edges with composed role-to-role transforms.
+
+        By default:
+        - Only walks verified FrameNet links whose relation supports upward projection
+          (`exactMatch`, `closeMatch`, `narrowerThan`; excludes `broaderThan` unless
+          `include_broader_links=True`).
+        - Walks `Inherits from` edges only (`include_perspectives=True` adds `Perspective on`).
+        - Preserves multi-FE-to-local-role mappings without silently overwriting earlier FEs.
+        - When `max_target_fanout` is set, omits overly generic super-frames whose verified
+          predicate fan-out exceeds the threshold.
+        """
 
         pred = self.get_predicate(predicate_id)
         if pred is None:
             return ()
+        allowed_link_rels = None if include_broader_links else _ROLLUP_COMPATIBLE_LINK_RELATIONS
         links = (
-            tuple(l for l in pred.external_links if l.resource == "framenet")
+            pred.non_rejected_framenet_links(allowed_relations=allowed_link_rels)
             if include_unverified
-            else pred.verified_framenet_links()
+            else pred.verified_framenet_links(allowed_relations=allowed_link_rels)
         )
+        allowed_edges = _PERSPECTIVE_RELATIONS if include_perspectives else _INHERITANCE_RELATIONS
         all_local_roles = tuple(r.local_name for r in pred.roles)
         results: list[RollUpStepV2] = []
 
         for link in links:
-            # Invert link.role_map (fn_role -> local_name) into local_name -> fn_role (case-insensitive key)
-            initial_map: dict[str, str] = {}
+            # Invert link.role_map (fn_role -> local_name) into local_name -> tuple[fn_role, ...]
+            # preserving all FrameNet FEs that bind to the same predicate-local role.
+            initial_map: dict[str, tuple[str, ...]] = {}
             for fn_role, local_name in link.role_map.items():
-                initial_map[local_name] = fn_role
+                prev = initial_map.get(local_name, ())
+                if fn_role not in prev:
+                    initial_map[local_name] = (*prev, fn_role)
 
             visited: set[str] = {link.target_id}
-            # Queue entries: (current_frame, rel_path, depth, local_to_current_fe)
-            queue: deque[tuple[str, tuple[str, ...], int, dict[str, str]]] = deque(
+            # Queue entries: (current_frame, rel_path, depth, local_to_current_fes)
+            queue: deque[tuple[str, tuple[str, ...], int, dict[str, tuple[str, ...]]]] = deque(
                 [(link.target_id, (), 0, initial_map)]
             )
             while queue:
@@ -293,33 +380,48 @@ class LinguisticCoreV2:
                 if depth >= max_depth:
                     continue
                 for edge in self._super_edges.get(curr_frame, ()):
-                    if edge.relation_type not in _ROLLUP_RELATIONS:
+                    if edge.relation_type not in allowed_edges:
                         continue
                     if edge.super_frame in visited:
                         continue
                     visited.add(edge.super_frame)
-                    # Compose role transforms (case-insensitive match on FrameNet FE names)
+                    # Compose role transforms across all FEs mapped to each local role
                     xform_ci = {k.lower(): v for k, v in edge.role_transforms.items()}
-                    next_map: dict[str, str] = {}
-                    for local_name, fe_name in cur_map.items():
-                        mapped_super = xform_ci.get(fe_name.lower())
-                        if mapped_super:
-                            next_map[local_name] = mapped_super
-                    dropped = tuple(r for r in all_local_roles if r not in next_map)
+                    next_map_multi: dict[str, tuple[str, ...]] = {}
+                    next_map_flat: dict[str, str] = {}
+                    for local_name, fe_names in cur_map.items():
+                        mapped_targets: list[str] = []
+                        for fe_name in fe_names:
+                            mapped_super = xform_ci.get(fe_name.lower())
+                            if mapped_super and mapped_super not in mapped_targets:
+                                mapped_targets.append(mapped_super)
+                        if mapped_targets:
+                            next_map_multi[local_name] = tuple(mapped_targets)
+                            next_map_flat[local_name] = mapped_targets[0]
+                    dropped = tuple(r for r in all_local_roles if r not in next_map_flat)
                     next_path = (*rel_path, edge.relation_type)
-                    results.append(
-                        RollUpStepV2(
-                            source_predicate_id=pred.predicate_id,
-                            from_frame=link.target_id,
-                            to_frame=edge.super_frame,
-                            relation_path=next_path,
-                            depth=depth + 1,
-                            mapped_roles=next_map,
-                            dropped_roles=dropped,
-                            lossy=bool(dropped),
+                    if (
+                        max_target_fanout is None
+                        or self.frame_predicate_count(
+                            edge.super_frame,
+                            include_subframes=True,
+                            include_perspectives=include_perspectives,
                         )
-                    )
-                    queue.append((edge.super_frame, next_path, depth + 1, next_map))
+                        <= max_target_fanout
+                    ):
+                        results.append(
+                            RollUpStepV2(
+                                source_predicate_id=pred.predicate_id,
+                                from_frame=link.target_id,
+                                to_frame=edge.super_frame,
+                                relation_path=next_path,
+                                depth=depth + 1,
+                                mapped_roles=next_map_flat,
+                                dropped_roles=dropped,
+                                lossy=bool(dropped),
+                            )
+                        )
+                    queue.append((edge.super_frame, next_path, depth + 1, next_map_multi))
         return tuple(results)
 
     def search(self, query: str, *, limit: int = 20) -> tuple[PredicateRecordV2, ...]:

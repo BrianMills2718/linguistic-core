@@ -274,7 +274,12 @@ def test_selected_payload_rejects_directory_symlink_escape(tmp_path: Path) -> No
     outside = tmp_path / "outside"
     outside.mkdir()
     (outside / "substituted.xml").write_text("outside", encoding="utf-8")
-    (checkout / "linked").symlink_to(outside, target_is_directory=True)
+    try:
+        (checkout / "linked").symlink_to(outside, target_is_directory=True)
+    except OSError as exc:
+        if getattr(exc, "winerror", None) == 1314:
+            pytest.skip("Windows symlink privilege (WinError 1314) unavailable")
+        raise
 
     with pytest.raises(ValueError, match="escapes checkout root"):
         compute_selected_payload_v1(checkout, selection_globs=("linked/*.xml",))

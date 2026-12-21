@@ -13,6 +13,7 @@ from linguistic_core.glazing_compiler_v1 import (
     HierarchyEdgeV2,
     VerticalSlicePackV2,
     export_v2_pack,
+    load_approved_sumo_terms,
 )
 from linguistic_core.v2_query import LinguisticCoreV2
 
@@ -124,8 +125,9 @@ def test_load_queries_and_rollup_with_dropped_roles(tmp_path: Path) -> None:
     assert [p.propbank_id for p in lc.find_by_alias("buying", pos="n")] == ["buy.01"]
     assert [p.propbank_id for p in lc.find_by_sumo("Buying")] == ["buy.01"]
 
-    # Rejected native links are excluded by default
+    # Rejected native links are excluded by default AND even when include_unverified=True
     assert lc.find_by_frame("Come_down_with") == ()
+    assert lc.find_by_frame("Come_down_with", include_unverified=True) == ()
 
     # Query-time roll-up: querying Getting with include_subframes=True returns both acquire.01 and buy.01!
     getting_preds = {p.propbank_id for p in lc.find_by_frame("Getting", include_subframes=True)}
@@ -148,8 +150,91 @@ def test_load_rejects_tampered_jsonl_hash(tmp_path: Path) -> None:
         LinguisticCoreV2.load(pack_dir)
 
 
+def test_rollup_preserves_multi_fe_roles_respects_direction_and_fanout(tmp_path: Path) -> None:
+    pack = VerticalSlicePackV2(
+        lemmas=("kill", "generic"),
+        predicates=(
+            CanonicalPredicateV2(
+                predicate_id="lc:kill.01",
+                propbank_id="kill.01",
+                lemma="kill",
+                name="cause to die",
+                roles=(
+                    CanonicalRoleV2(
+                        role_definition_id="lc.roledef.kill.01.killer",
+                        arg_position="ARG0",
+                        local_name="killer",
+                        description="killer",
+                    ),
+                ),
+                framenet_links=(
+                    ExternalLinkV2(
+                        resource="framenet",
+                        target_id="Killing",
+                        relation="exactMatch",
+                        provenance="two_model_verified",
+                        # Two FrameNet FEs map to the same local role; superframe only transforms Killer
+                        role_map={"Killer": "killer", "Cause": "killer"},
+                    ),
+                ),
+            ),
+            CanonicalPredicateV2(
+                predicate_id="lc:generic.01",
+                propbank_id="generic.01",
+                lemma="generic",
+                name="broader predicate",
+                roles=(),
+                framenet_links=(
+                    ExternalLinkV2(
+                        resource="framenet",
+                        target_id="Killing",
+                        relation="broaderThan",
+                        provenance="two_model_verified",
+                    ),
+                ),
+            ),
+        ),
+        hierarchy_edges=(
+            HierarchyEdgeV2(
+                sub_frame="Killing",
+                super_frame="Transitive_action",
+                relation_type="Inherits from",
+                role_transforms={"Killer": "Agent"},
+            ),
+            HierarchyEdgeV2(
+                sub_frame="Killing",
+                super_frame="Death_perspective",
+                relation_type="Perspective on",
+                role_transforms={"Killer": "Causer"},
+            ),
+        ),
+    )
+    out_dir = tmp_path / "0.4.0"
+    export_v2_pack(pack, out_dir, version="0.4.0")
+    lc = LinguisticCoreV2.load(out_dir)
+
+    # Multi-FE inversion keeps Killer -> Agent even though Cause also mapped to local role 'killer'
+    steps = lc.roll_up("lc:kill.01", max_depth=1)
+    assert [s.to_frame for s in steps] == ["Transitive_action"]
+    assert steps[0].mapped_roles == {"killer": "Agent"}
+    assert steps[0].dropped_roles == ()
+
+    # Perspective edges are opt-in
+    persp_steps = lc.roll_up("lc:kill.01", max_depth=1, include_perspectives=True)
+    assert {s.to_frame for s in persp_steps} == {"Transitive_action", "Death_perspective"}
+
+    # broaderThan links are excluded from upward roll-up by default
+    assert lc.roll_up("lc:generic.01", max_depth=1) == ()
+    assert len(lc.roll_up("lc:generic.01", max_depth=1, include_broader_links=True)) == 1
+
+    # Fan-out limit suppresses generic super-frames
+    assert lc.frame_predicate_count("Transitive_action", include_subframes=True) == 2
+    assert lc.roll_up("lc:kill.01", max_depth=1, max_target_fanout=1) == ()
+
+
 def test_installed_040_pack_loads_verifies_hashes_and_rolls_up() -> None:
-    pack_dir = Path(__file__).resolve().parents[2] / "ontology_packs" / "linguistic_core" / "0.4.0"
+    repo_root = Path(__file__).resolve().parents[2]
+    pack_dir = repo_root / "ontology_packs" / "linguistic_core" / "0.4.0"
     lc = LinguisticCoreV2.load(pack_dir, verify_hashes=True)
     assert lc.version == "0.4.0"
     assert len(lc.predicates) == 9435
@@ -162,3 +247,36 @@ def test_installed_040_pack_loads_verifies_hashes_and_rolls_up() -> None:
     assert any(p.propbank_id == "buy.01" for p in lc.find_by_frame("Getting", include_subframes=True))
     steps = lc.roll_up("lc:buy.01", max_depth=2)
     assert any(s.to_frame == "Getting" and s.mapped_roles.get("buyer") == "Recipient" for s in steps)
+
+    # Fan-out cap prevents hire.01 / fire.02 collision on ultra-generic hubs
+    hire_frames = {s.to_frame for s in lc.roll_up("hire.01", max_depth=2, max_target_fanout=100)}
+    fire_frames = {s.to_frame for s in lc.roll_up("fire.02", max_depth=2, max_target_fanout=100)}
+    assert hire_frames.isdisjoint(fire_frames)
+
+
+def test_installed_040_pack_enforces_adr0040_sumo_module_allowlist() -> None:
+    repo_root = Path(__file__).resolve().parents[2]
+    approved_terms = load_approved_sumo_terms(
+        repo_root / "data" / "sumo_plus.db",
+        repo_root / "docs" / "runs" / "artifacts" / "plan0147_sumo_module_publication_v2.json",
+    )
+    lc = LinguisticCoreV2.load(repo_root / "ontology_packs" / "linguistic_core" / "0.4.0")
+
+    disallowed_pred_links = [
+        (pred.propbank_id, link.target_id)
+        for pred in lc.predicates
+        for link in pred.sumo_links()
+        if link.target_id not in approved_terms
+    ]
+    assert disallowed_pred_links == []
+
+    disallowed_state_terms = []
+    for sr in lc.state_relations:
+        for field_name, term in (
+            ("subject_sumo_type", sr.subject_sumo_type),
+            ("object_sumo_type", sr.object_sumo_type),
+            ("sumo_relation", sr.sumo_relation),
+        ):
+            if term is not None and term not in approved_terms:
+                disallowed_state_terms.append((sr.relation_id, field_name, term))
+    assert disallowed_state_terms == []

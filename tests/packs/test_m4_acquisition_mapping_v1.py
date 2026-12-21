@@ -36,8 +36,8 @@ def _report(*, donor_rows=None, manifest_case_ids=None):
     return build_report(
         closure=closure,
         cases=cases,
-        case_manifest=str(SELECTION.relative_to(ROOT)),
-        donor_mapping_asset=str(DONOR.relative_to(ROOT)),
+        case_manifest=SELECTION.relative_to(ROOT).as_posix(),
+        donor_mapping_asset=DONOR.relative_to(ROOT).as_posix(),
         predicate_relation_asset="ontology_packs/linguistic_core/0.3.3/predicate_relations.jsonl",
         role_correspondence_asset="ontology_packs/linguistic_core/0.3.3/role_correspondences.jsonl",
         donor_rows=tuple(load_jsonl(DONOR) if donor_rows is None else donor_rows),
@@ -111,9 +111,15 @@ def test_manifest_extra_or_missing_ids_fails_closed() -> None:
         _report(manifest_case_ids=ids[:2])
 
 
-def test_runner_json_mode_exposes_the_typed_candidate_report() -> None:
+def test_runner_json_mode_exposes_the_typed_candidate_report(tmp_path: Path) -> None:
     result = subprocess.run(
-        [sys.executable, "scripts/run_m4_acquisition_mapping_v1.py", "--json"],
+        [
+            sys.executable,
+            "scripts/run_m4_acquisition_mapping_v1.py",
+            "--json",
+            "--markdown-output",
+            str(tmp_path / "ACQUISITION_MAPPING_REPORT_V1.md"),
+        ],
         cwd=ROOT,
         env={**os.environ, "PYTHONPATH": "src"},
         capture_output=True,
