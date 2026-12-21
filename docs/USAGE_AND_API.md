@@ -1,4 +1,4 @@
-# Usage & Python API Reference (`linguistic-core` v0.5.0)
+# Usage & Python API Reference (`linguistic-core` v0.5.1)
 
 Practical guide to installing `linguistic-core`, running the CLI, and calling the four core v2 Python components (`LinguisticCoreV2`, `JevSumoRouter`, `MultiEventExtractor`, and `compare_graphs`).
 
@@ -6,10 +6,10 @@ Practical guide to installing `linguistic-core`, running the CLI, and calling th
 
 ## 1. Installation & Environment
 
-### From the standalone `v0.5.0` wheel (no repo checkout required)
+### From the standalone `v0.5.1` wheel (no repo checkout required)
 
 ```bash
-uv pip install https://github.com/BrianMills2718/linguistic-core/releases/download/v0.5.0/linguistic_core-0.5.0-py3-none-any.whl
+uv pip install https://github.com/BrianMills2718/linguistic-core/releases/download/v0.5.1/linguistic_core-0.5.1-py3-none-any.whl
 ```
 
 Runtime dependencies are minimal: `pydantic>=2.8.0` and `PyYAML>=6.0.1` (Python `>=3.11`). Both `ontology_packs/linguistic_core/0.5.0/` (plus `0.1.0`–`0.4.0`) and `data/sumo_plus.db` are bundled directly inside the wheel.
