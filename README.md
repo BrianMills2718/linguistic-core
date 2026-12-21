@@ -41,12 +41,12 @@ to the pack's shape. `docs/design/DESIGN_LOG.md` records what changed in it and
 why.
 
 The [construction roadmap](docs/design/SEMANTIC_PREDICATE_VOCABULARY.md#critical-path)
-builds the semantic contract, bounds source coverage, preserves donor meaning,
-integrates explicit mappings, and compiles a coherent release. Stages 1–3
-(executable semantic contract, finite first-release inventory, and
-source-preserving donor compilation) are accepted; the active frontier is
-**deliberate integration** (reviewed directional mappings, contextual role
-transforms, and predicate-local role-definition serialization).
+builds the semantic contract, preserves donor meaning, integrates explicit
+mappings, and compiles versioned releases. Earlier v1 packs (`0.1.0`–`0.3.3`)
+remain pinned for existing consumers (`onto-canon6`) and M1/M3/M4 construction
+probes; `linguistic_core@0.4.0` introduces the `linguistic-core-v2` pack layout
+with predicate-local roles, multi-model-verified FrameNet links, FrameNet
+hierarchy edges, ADR-0040-filtered SUMO links, and CC0 Wikidata state relations.
 Downstream benchmark wins are not a prerequisite for building the foundation.
 The roadmap declares and justifies its machine-checkable `durable_solo`
 [planning path](docs/planning/PLANNING_PATH.json).
@@ -86,20 +86,29 @@ This work derives from and is grateful to:
 
 - **SUMO** (Suggested Upper Merged Ontology) — Adam Pease / Articulate
   Software and its many module contributors
-  ([ontologyportal.org](https://www.ontologyportal.org/)).
-- **PropBank** — the PropBank project.
-- **FrameNet** — the FrameNet project, ICSI Berkeley.
+  ([ontologyportal.org](https://www.ontologyportal.org/)). Only terms positively
+  sourced from the 46 ADR-0040-approved modules are permitted in published packs.
+- **PropBank** — the PropBank project (CC BY-SA 4.0).
+- **FrameNet** — the FrameNet project, ICSI Berkeley (CC BY 3.0).
+- **VerbNet 3.4** — University of Colorado Boulder / University of Pennsylvania
+  ([verbs.colorado.edu](https://verbs.colorado.edu/)); distributed under its
+  permissive attribution license (provided as-is, without warranty).
+- **WordNet 3.1** — Princeton University
+  ([wordnet.princeton.edu](https://wordnet.princeton.edu/)); distributed under
+  the Princeton WordNet permissive license (provided as-is, without warranty).
+- **Wikidata** — Wikimedia Foundation (CC0 1.0) for the 35 state-relation
+  property definitions.
 
 ## Status
 
-`linguistic_core@0.4.0` is the current v2 release, compiled from **PropBank 3.4**,
-**FrameNet 1.7**, **VerbNet 3.4**, **WordNet 3.1** (via `glazing`), and **SUMO**
-`WordNetMappings`:
-- **9,435 rolesets** (including nominalization/adjective aliases) with predicate-local role definitions
-- **6,024 multi-model-verified FrameNet links** (`3,768` audited native + `2,256` filled gaps; `1,349` noisy native links explicitly rejected)
-- **4,809 VerbNet 3.4** roleset links and **2,074 SUMO** WordNet-bridged links
-- **1,595 FrameNet specificity-hierarchy edges** with exact role-to-role transforms
-- **35 CC0 Wikidata + SUMO persistent state relations** (`state_relations.jsonl`: employer, headquarters, citizenship, ownership, parent/subsidiary, part-whole, leadership, biographical/org dates)
+`linguistic_core@0.4.0` is the current v2 release (`linguistic-core-v2` schema),
+compiled from **PropBank 3.4**, **FrameNet 1.7**, **VerbNet 3.4**, **WordNet 3.1**
+(via `glazing`), and **ADR-0040-approved SUMO** `WordNetMappings`:
+- **9,435 PropBank rolesets** (`7,682` with verb aliases, `1,753` non-verbal) and **24,353 predicate-local role definitions**
+- **6,024 multi-model-verified FrameNet links** across `5,316` unique predicates (`3,768` audited native + `2,256` filled gaps; `1,349` noisy native links explicitly rejected; `1,662` verified links currently carry role maps)
+- **6,613 VerbNet 3.4 links** (`4,809` unique predicates) and **3,087 ADR-0040-approved SUMO links** (`1,943` unique predicates)
+- **1,595 FrameNet specificity-hierarchy edges** (`781` `Inherits from`, `556` `Uses`, `131` `Subframe of`, `127` `Perspective on`) with role-to-role transforms
+- **35 CC0 Wikidata + ADR-0040-approved SUMO persistent state relations** (`state_relations.jsonl`: employer, headquarters, citizenship, ownership, parent/subsidiary, part-whole, leadership, biographical/org dates)
 
 ### Quickstart (`LinguisticCoreV2`)
 

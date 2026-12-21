@@ -61,19 +61,19 @@ def main() -> int:
     donor_asset = ROOT / "ontology_packs/linguistic_core/0.3.0/semantic_mappings.jsonl"
     reconciliation_asset = ROOT / "evaluation/propbank_examples/propbank_examples_reconciliation_v1.json"
     try:
-        case_manifest = str(args.selection.relative_to(ROOT))
+        case_manifest = args.selection.relative_to(ROOT).as_posix()
     except ValueError:
-        case_manifest = str(args.selection)
+        case_manifest = args.selection.as_posix()
     report = build_report(
         closure=closure,
         cases=cases,
         case_manifest=case_manifest,
-        donor_mapping_asset=str(donor_asset.relative_to(ROOT)),
+        donor_mapping_asset=donor_asset.relative_to(ROOT).as_posix(),
         predicate_relation_asset="ontology_packs/linguistic_core/0.3.3/predicate_relations.jsonl",
         role_correspondence_asset="ontology_packs/linguistic_core/0.3.3/role_correspondences.jsonl",
         donor_rows=load_jsonl(donor_asset),
         m3_evidence=load_m3_evidence(reconciliation_asset),
-        m3_reconciliation_asset=str(reconciliation_asset.relative_to(ROOT)),
+        m3_reconciliation_asset=reconciliation_asset.relative_to(ROOT).as_posix(),
         manifest_case_ids=declared_ids,
     )
     args.markdown_output.parent.mkdir(parents=True, exist_ok=True)

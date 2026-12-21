@@ -1,5 +1,48 @@
 # Design log
 
+## 2026-12-20 — `0.4.0` v2 pack audited, ADR-0040 enforced, query/Windows bugs fixed
+
+An independent audit of `linguistic_core@0.4.0` (`76a6560`) caught four concrete
+defects before downstream work began:
+
+- **ADR-0040 SUMO licensing enforcement:** `glazing_compiler_v1.py` imported
+  `WordNetMappings30-verb.txt` without checking `plan0147_sumo_module_publication_v2.json`,
+  emitting 282 SUMO links from 4 no-license modules (`ArabicCulture.kif`,
+  `Facebook.kif`, `MilitaryProcesses.kif`, `Weather.kif`) plus 61 links to terms
+  whose module provenance was unverified in `sumo_plus.db`. `state_relations.jsonl`
+  also cited excluded `SocialRole` (`ArabicCulture.kif`) and non-existent SUMO
+  names (`Agent`, `later`, `published`, `subOrganization`). Added
+  `load_approved_sumo_terms()` filtering to the compiler, cleaned `0.4.0` to
+  3,087 positively approved SUMO links (1,943 unique predicates) and 35 valid
+  approved-SUMO state relations, wired `state_relations` into `export_v2_pack()`,
+  and added a blocking test over the installed `0.4.0` pack. Verified VerbNet
+  3.4's permissive attribution license (CU Boulder / UPenn) and added VerbNet
+  and WordNet attribution to `README.md`.
+- **`LinguisticCoreV2` query/roll-up fixes:** fixed multi-FE-to-local-role
+  overwrite during `roll_up()` (affected 741 verified links), stopped
+  `include_unverified=True` from returning explicitly rejected links, excluded
+  `broaderThan` links from upward `roll_up()` by default, separated `Inherits from`
+  from opt-in `Perspective on` edges, and added `frame_predicate_count()` /
+  `max_target_fanout` so callers suppress ultra-generic hubs (`Intentionally_affect`,
+  `Intentionally_act`, `Transitive_action`) by measured specificity rather than
+  a hardcoded frame stoplist.
+- **SUMO `Process` top-down routing assessed and rejected as a retrieval tree:**
+  direct measurement of `data/sumo_plus.db` showed `Merge.kif`'s `Process`
+  subgraph is a 226-node, 35-multi-parent DAG with 7 overlapping top children
+  (`DualObjectProcess`, `SingleAgentProcess`, `IntentionalProcess`, etc.), and
+  the 46-module subgraph is a 1,303-node, 245-multi-parent DAG with branching
+  up to 40, while 78%+ of `0.4.0` predicates have zero SUMO links. Diagnosis of
+  the 66-pair benchmark also showed 10 of 15 missed matches came from a missing
+  irregular-verb lemmatizer (`bought`, `said`, `gave`, `rose`, `left`) and a
+  `len(w) > 4` bug dropping `sued` — not from nominalizations (which already
+  matched via `0.4.0` aliases).
+- **Native Windows portability and doc reconciliation:** added `pythonpath = ["."]`
+  to `pyproject.toml`, fixed POSIX-only `Makefile` and Windows backslash path
+  drift in M4 report generation, skipped the two symlink-creation tests cleanly
+  on Windows `WinError 1314`, and reconciled `README.md` and
+  `SEMANTIC_PREDICATE_VOCABULARY.md` (fixing 7 broken relative links and stale
+  counts).
+
 ## 2026-09-21 — Candidate applications restored to the design
 
 The design's use-case section had been reduced to one paragraph when the design

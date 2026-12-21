@@ -302,7 +302,12 @@ def test_cli_refuses_to_replace_dangling_symlink(tmp_path: Path) -> None:
         encoding="utf-8",
     )
     output = tmp_path / "projection.json"
-    output.symlink_to(tmp_path / "missing-target.json")
+    try:
+        output.symlink_to(tmp_path / "missing-target.json")
+    except OSError as exc:
+        if getattr(exc, "winerror", None) == 1314:
+            pytest.skip("Windows symlink privilege (WinError 1314) unavailable")
+        raise
 
     with pytest.raises(FileExistsError, match="--force"):
         compile_sumo_projection_main(

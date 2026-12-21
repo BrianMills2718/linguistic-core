@@ -3,4 +3,4 @@
 check: test
 
 test:
-	PYTHONPATH=. uv run --no-sync pytest -q
+	uv run --extra dev pytest -q

@@ -2,7 +2,7 @@
 schema_version: "1.1"
 artifact_type: initiative_roadmap
 id: linguistic-core-semantic-vocabulary
-revision: linguistic-core-roadmap@13
+revision: linguistic-core-roadmap@14
 status: active
 owner: Brian Mills
 dependencies: []
@@ -36,12 +36,11 @@ without reopening the product thesis or inventing later-stage detail.
 M3 accepted after the last selected field, PropBank examples, was retained and
 reconciled against all 7,566 exact pinned source files. No published pack or
 consumer changed.
-**Last design review:** `linguistic-core-roadmap@13`, 2026-12-20; repo-sweep
-cleanup landed (experimental grounding separated into `experimental_grounding/`,
-superseded evaluation harnesses and historical derivation scripts archived,
-stale stubs removed, and surgical validator/loader bugs fixed without altering
-M1–M3 digests). M4 deliberate integration (reviewed directional mappings and
-predicate-local role-definition serialization) remains the active next slice.
+**Last design review:** `linguistic-core-roadmap@14`, 2026-12-20; reconciled
+living design with the shipped `linguistic_core@0.4.0` (`linguistic-core-v2`)
+pack, ADR-0040 SUMO allowlist enforcement across `0.4.0` links and state
+relations, `LinguisticCoreV2` directionality/role-map fixes, native Windows test
+portability, and archived evidence paths after the `7ce4312` Plan 0147 cleanup.
 
 ## Contents
 
@@ -142,11 +141,26 @@ internal-only source.
 
 ## Current Truth
 
-- `linguistic_core@0.3.3` is the canonical merged pack. It contains a 5,995
-  predicate / 908 role composed closure and adds explicit predicate relations,
-  role correspondences, and symmetric role pairs over its ancestors.
-- The pack compiles, loads, and is consumed by `onto-canon6` through a pinned
-  external dependency. That proves a live package seam, not full semantic use.
+- `linguistic_core@0.3.3` remains the pinned v1 canonical merged pack consumed
+  by `onto-canon6` (5,995 predicates / 908 roles plus explicit predicate
+  relations, role correspondences, and symmetric role pairs) and tested by the
+  M1/M3/M4 construction probes.
+- `linguistic_core@0.4.0` (`linguistic-core-v2` schema, read via
+  `LinguisticCoreV2`) now ships alongside `0.3.3` with 9,435 PropBank 3.4
+  rolesets (`7,682` with verb aliases, `1,753` non-verbal), 24,353
+  predicate-local role definitions, 6,024 multi-model-verified FrameNet links
+  across 5,316 unique predicates (`3,768` native + `2,256` gap-fill; `1,349`
+  noisy native links rejected), 6,613 VerbNet 3.4 links (`4,809` predicates),
+  3,087 ADR-0040-approved SUMO links (`1,943` predicates), 1,595 FrameNet
+  hierarchy edges, and 35 CC0 Wikidata + SUMO state relations. Known `0.4.0`
+  gaps remain explicit: 4,119 predicates have no verified FrameNet link, 0 of
+  2,256 gap-filled links carry role maps (1,662 of 6,024 verified links have
+  non-empty role maps), and 7,492 predicates have no SUMO link.
+- Plan 0147 governance/inventory scaffolding (`config/first_release_inventory_v1.yaml`
+  and `evaluation/first_release_inventory/`) was removed in commit `7ce4312`;
+  M1 (`evaluation/semantic_construction/`), M3 (`evaluation/propbank_examples/`),
+  and M4 (`evaluation/m4_acquisition_mapping/`, `evaluation/m4_role_definitions/`)
+  evidence remains retained and tested.
 - The M1 semantic-construction contract now encodes predicate, proposition,
   occurrence, assertion, and support identity; polarity, modality, aspect,
   time, attribution, and quantification scope; directional conditioned
@@ -205,9 +219,10 @@ internal-only source.
   projection now carries 23,434 source examples with their sentence, source
   label, relation and argument annotations, optional AMR, and optional note;
   source-empty annotation text is preserved instead of discarded.
-- M1-M3 evidence is reviewable at `evaluation/semantic_construction/`,
-  `evaluation/first_release_inventory/`, and `evaluation/propbank_examples/`.
-  Mapping adjudication and release work remain future work.
+- M1, M3, and M4 construction evidence is reviewable at
+  `evaluation/semantic_construction/`, `evaluation/propbank_examples/`,
+  `evaluation/m4_acquisition_mapping/`, and `evaluation/m4_role_definitions/`.
+  Earlier Plan 0147 M2 inventory scaffolding was retired in commit `7ce4312`.
 
 Progress is intentionally separated:
 
@@ -754,15 +769,25 @@ foundation. Comparative application tests are not the construction gate.
 
 ## Current Evidence
 
-The repository's current pack is
-[`linguistic_core@0.3.3`](../../ontology_packs/linguistic_core/0.3.3/manifest.yaml),
-a relation-layer extension of `0.3.2`. It declares predicate relations, role
-correspondences, and symmetric role pairs, adding no predicates, roles, or
-types of its own. Ancestors provide the vocabulary.
+Two pack schemas currently coexist in `ontology_packs/linguistic_core/`:
 
-This closes the absence of relation sections; it does **not** close
-directional inference, contextual equivalence, role-alignment correctness,
-or the richer proposition/scope contract above.
+- [`linguistic_core@0.3.3`](../../ontology_packs/linguistic_core/0.3.3/manifest.yaml)
+  is the pinned v1 relation-layer closure consumed by `onto-canon6` and tested
+  by the M1/M3/M4 construction probes.
+- [`linguistic_core@0.4.0`](../../ontology_packs/linguistic_core/0.4.0/manifest.yaml)
+  is the current `linguistic-core-v2` pack (loaded via `LinguisticCoreV2`),
+  carrying 9,435 PropBank 3.4 rolesets, 24,353 predicate-local roles, 6,024
+  multi-model-verified FrameNet links (5,316 unique predicates), 6,613 VerbNet
+  3.4 links, 3,087 ADR-0040-approved SUMO links (1,943 unique predicates),
+  1,595 FrameNet hierarchy edges, and 35 CC0 Wikidata state relations. Every
+  published SUMO term in `0.4.0` is enforced by automated test against the 46
+  ADR-0040-approved modules.
+
+Shipping `0.4.0` advances predicate-local role serialization and multi-model
+FrameNet auditing; it does **not** close gap-fill role alignment (0/2,256
+gap-filled links have role maps), full FrameNet coverage (4,119/9,435
+predicates remain unlinked), full SUMO coverage (7,492/9,435 predicates have no
+SUMO link), or v1 consumer migration.
 
 ### Known gaps in the current integration
 
@@ -933,7 +958,7 @@ numbers or making present-tense claims about another repository.
 
 ## Prior design work on the same representation question
 
-[Fact-oriented hypergraph compiler brief](FACT_ORIENTED_HYPERGRAPH_COMPILER_BRIEF.md)
+[Fact-oriented hypergraph compiler brief](../retired/FACT_ORIENTED_HYPERGRAPH_COMPILER_BRIEF.md)
 supports typed n-ary roles, objectification, stable identities independent of
 display labels, human-readable readings, and separation of domain constraints
 from schema lint and target enforcement. Set-like proposition content can
@@ -945,24 +970,20 @@ they are now explicitly reconciled with the canonical role model above.
 
 ## Local construction and integration evidence
 
-- [Canonicalization key and runs](../../evaluation/canonicalization/README.md):
+- [Canonicalization key and runs](../../evaluation/_archive/canonicalization/README.md):
   historical paraphrase judgments and scores. Reuse requires the identity,
   directionality, role, scope, and exact-version corrections above.
-- [Frame-layer audit](../../evaluation/frame_layer/README.md): retained sample,
+- [Frame-layer audit](../../evaluation/_archive/frame_layer/README.md): retained sample,
   judge output, and analysis. A sampled result is not a universal defect rate.
-- [Consumer-wiring probes](../../evaluation/consumer_wiring/README.md):
+- [Consumer-wiring probes](../../evaluation/_archive/consumer_wiring/README.md):
   September 8 negation/value-kind probes against a public baseline and scratch
   overlay. They demonstrate scoped integration failures, not a production
   guarantee or the behavior of every negated statement.
 - [Source coverage](../runs/artifacts/plan0147_source_coverage_v1.json) and
-  [crosswalk coverage](../runs/artifacts/plan0147_linguistic_crosswalk_coverage_v1.json):
-  historical inventories; source reachability is not verified semantic alignment.
-- [Earlier quality preregistration](../runs/artifacts/plan0147_linguistic_quality_preregistration_v1.json):
-  retained historical, unactivated record, not the current build gate. Its old
-  baseline/candidate and missing activation inputs are not silently updated.
-- [Earlier quality harness record](../runs/artifacts/plan0147_linguistic_quality_harness_v1.json):
-  reusable material only after checking that its contract and versions match
-  the decision it is being asked to support.
+  [SUMO module publication v2](../runs/artifacts/plan0147_sumo_module_publication_v2.json):
+  retained source inventory and ADR-0040 module dispositions. Earlier Plan 0147
+  crosswalk coverage, quality preregistration, and quality harness JSON files
+  were removed in commit `7ce4312` and remain recoverable in Git history.
 
 ## Cross-project sources
 

@@ -3,12 +3,12 @@ pack:
   version: 0.4.0
   schema_version: linguistic-core-v2
   description: Clean v2 predicate/role/hierarchy pack compiled from PropBank 3.4,
-    FrameNet 1.7, VerbNet 3.4, WordNet 3.1 (via glazing), and SUMO WordNetMappings,
-    with multi-model verification provenance.
+    FrameNet 1.7, VerbNet 3.4, WordNet 3.1 (via glazing), and ADR-0040-approved SUMO
+    WordNetMappings, with multi-model verification provenance.
 counts:
   predicates: 9435
   roles: 24353
-  external_links: 17444
+  external_links: 17101
   hierarchy_edges: 1595
   state_relations: 35
 build:
@@ -16,9 +16,9 @@ build:
   artifact_sha256:
     predicates.jsonl: 2023de37a0e7bd390ceb8df34b6bc1ea0ef47f73ddaf3bafcb42b515f5d90e19
     roles.jsonl: 1d893868c5f083d8b9f6b56da8a88bf351f08112ccb08691d3bddfdf0e190655
-    external_links.jsonl: a0114084af89a75c7952e43a2a0274728552659ee0a87f34a367cbe678bd574e
+    external_links.jsonl: 3f002f19abcb5424f06ede7c28f7510b60d8a2a84ca5f72e59d616f898dbc333
     hierarchy_edges.jsonl: e812e973fac2889325294e9c8cf3b0164b4212917db2ed73b2f5f6e5b5e083d6
-    state_relations.jsonl: 4bd885fabaf36d98e96d151893879a1741a5d14a4446530cfba2a426e7f2ae09
+    state_relations.jsonl: 7be835ee4a74c562850cbd580e701fa42076f7c4af1e32e47035affc43b15138
 content:
   predicates: predicates.jsonl
   roles: roles.jsonl

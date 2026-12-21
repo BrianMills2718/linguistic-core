@@ -15,6 +15,7 @@ from linguistic_core.glazing_compiler_v1 import (
     export_v2_pack,
     load_sumo_wordnet_verb_map,
 )
+from linguistic_core.state_relations_v1 import CANONICAL_STATE_RELATIONS
 from linguistic_core.multi_model_verifier_v1 import (
     GapFillJudgmentV1,
     LinkAuditJudgmentV1,
@@ -43,6 +44,10 @@ def test_load_sumo_wordnet_verb_map_parses_exact_and_subsumed(tmp_path: Path) ->
     assert sense_to_offset["buy%2:40:00::"] == "02207206"
     assert offset_to_sumo["02207206"] == (("Buying", "exactMatch"),)
     assert offset_to_sumo["02210855"] == (("Getting", "narrowerThan"),)
+
+    # ADR-0040 allowlist filters out unapproved SUMO terms
+    _, filtered = load_sumo_wordnet_verb_map(tmp_path, approved_sumo_terms={"Buying"})
+    assert filtered == {"02207206": (("Buying", "exactMatch"),)}
 
 
 def test_rank_framenet_candidates_prioritizes_lu_and_token_overlap() -> None:
@@ -168,3 +173,12 @@ def test_export_v2_pack_writes_jsonl_and_manifest_hashes(tmp_path: Path) -> None
     assert (tmp_path / "0.4.0" / "manifest.yaml").is_file()
     pred_row = json.loads((tmp_path / "0.4.0" / "predicates.jsonl").read_text().strip())
     assert pred_row["aliases"] == ["buy:v", "buying:n"]
+
+    hashes_with_states = export_v2_pack(
+        pack,
+        tmp_path / "0.4.0-with-states",
+        version="0.4.0",
+        state_relations=CANONICAL_STATE_RELATIONS[:2],
+    )
+    assert "state_relations.jsonl" in hashes_with_states
+    assert (tmp_path / "0.4.0-with-states" / "state_relations.jsonl").is_file()
