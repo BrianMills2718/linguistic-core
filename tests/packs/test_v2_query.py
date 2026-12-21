@@ -154,6 +154,11 @@ def test_installed_040_pack_loads_verifies_hashes_and_rolls_up() -> None:
     assert lc.version == "0.4.0"
     assert len(lc.predicates) == 9435
     assert len(lc.hierarchy_edges) == 1595
+    assert len(lc.state_relations) == 35
+    assert lc.get_state_relation("P108") is not None
+    assert lc.get_state_relation("P108").relation_id == "lc.state:employer"
+    assert lc.get_state_relation("lc.state:parent_organization").inverse_relation_id == "lc.state:subsidiary"
+    assert any(r.wikidata_property_id == "P159" for r in lc.find_state_relations("headquartered"))
     assert any(p.propbank_id == "buy.01" for p in lc.find_by_frame("Getting", include_subframes=True))
     steps = lc.roll_up("lc:buy.01", max_depth=2)
     assert any(s.to_frame == "Getting" and s.mapped_roles.get("buyer") == "Recipient" for s in steps)

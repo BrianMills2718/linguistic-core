@@ -99,6 +99,7 @@ This work derives from and is grateful to:
 - **6,024 multi-model-verified FrameNet links** (`3,768` audited native + `2,256` filled gaps; `1,349` noisy native links explicitly rejected)
 - **4,809 VerbNet 3.4** roleset links and **2,074 SUMO** WordNet-bridged links
 - **1,595 FrameNet specificity-hierarchy edges** with exact role-to-role transforms
+- **35 CC0 Wikidata + SUMO persistent state relations** (`state_relations.jsonl`: employer, headquarters, citizenship, ownership, parent/subsidiary, part-whole, leadership, biographical/org dates)
 
 ### Quickstart (`LinguisticCoreV2`)
 
@@ -110,6 +111,7 @@ lc = LinguisticCoreV2.load(Path("ontology_packs/linguistic_core/0.4.0"))
 lc.find_by_frame("Getting", include_subframes=True)   # 68 predicates (acquire.01, buy.01, ...)
 lc.find_by_alias("acquisition", pos="n")              # [acquire.01]
 lc.roll_up("lc:buy.01", max_depth=2)                  # Commerce_buy -> Getting -> Transfer + role maps
+lc.get_state_relation("P108")                         # lc.state:employer (SUMO: employs)
 ```
 
 Earlier v1 packs (`0.1.0`–`0.3.3`) remain under `ontology_packs/linguistic_core/`

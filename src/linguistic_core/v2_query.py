@@ -24,6 +24,7 @@ from linguistic_core.glazing_compiler_v1 import (
     ExternalLinkV2,
     HierarchyEdgeV2,
 )
+from linguistic_core.state_relations_v1 import StateRelationV1
 
 _VERIFIED_PROVENANCES = frozenset({"two_model_verified", "three_model_majority"})
 _ROLLUP_RELATIONS = frozenset({"Inherits from", "Perspective on"})
@@ -77,10 +78,17 @@ class LinguisticCoreV2:
         version: str,
         predicates: tuple[PredicateRecordV2, ...],
         hierarchy_edges: tuple[HierarchyEdgeV2, ...],
+        state_relations: tuple[StateRelationV1, ...] = (),
     ) -> None:
         self.version = version
         self.predicates = predicates
         self.hierarchy_edges = hierarchy_edges
+        self.state_relations = state_relations
+
+        self._state_by_key: dict[str, StateRelationV1] = {}
+        for sr in state_relations:
+            self._state_by_key[sr.relation_id] = sr
+            self._state_by_key[sr.wikidata_property_id] = sr
 
         self._by_id: dict[str, PredicateRecordV2] = {}
         self._by_lemma: dict[str, list[PredicateRecordV2]] = {}
@@ -160,7 +168,33 @@ class LinguisticCoreV2:
         edges = tuple(
             HierarchyEdgeV2.model_validate(row) for row in _read_jsonl("hierarchy_edges.jsonl")
         )
-        return cls(version=version, predicates=tuple(predicates), hierarchy_edges=edges)
+        state_rels: tuple[StateRelationV1, ...] = ()
+        if (pack_dir / "state_relations.jsonl").is_file():
+            state_rels = tuple(
+                StateRelationV1.model_validate(row)
+                for row in _read_jsonl("state_relations.jsonl")
+            )
+        return cls(
+            version=version,
+            predicates=tuple(predicates),
+            hierarchy_edges=edges,
+            state_relations=state_rels,
+        )
+
+    def get_state_relation(self, key: str) -> StateRelationV1 | None:
+        """Look up a state relation by canonical ID (`lc.state:employer`) or Wikidata ID (`P108`)."""
+        return self._state_by_key.get(key)
+
+    def find_state_relations(self, query: str) -> tuple[StateRelationV1, ...]:
+        q = query.strip().lower()
+        if not q:
+            return ()
+        return tuple(
+            sr
+            for sr in self.state_relations
+            if q
+            in f"{sr.relation_id} {sr.wikidata_property_id} {sr.label} {sr.description} {' '.join(sr.aliases)}".lower()
+        )
 
     def get_predicate(self, predicate_id: str) -> PredicateRecordV2 | None:
         return self._by_id.get(predicate_id)
