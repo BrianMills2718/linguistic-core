@@ -219,17 +219,19 @@ DecomposerFn = Callable[[str], DecompositionResultV1]
 _DECOMPOSER_SYSTEM_PROMPT = """You decompose English text (a sentence or short multi-sentence passage) into surface event/state mentions and their arguments.
 
 Rules:
-1. Extract every distinct event, action, nominalized event (e.g. "the merger", "the acquisition"), or persistent state (e.g. "works for", "headquartered in", "wears", "is married to") as a separate mention with IDs "e1", "e2", ...
-2. NEVER invent ontology IDs (no PropBank/SUMO/FrameNet/Wikidata IDs). Use exact surface spans from the text in `target_span`.
-3. Nested / reified events: when one event or state is an argument of another event (e.g., "Acme called off the merger with Beta" -> e1="the merger", e2="called off"; "Acme announced the acquisition of Beta" -> e1="the acquisition", e2="announced"; "Acme denied that it acquired Beta" -> e1="acquired", e2="denied"), put the nested mention's ID in `ref_mention_id` on the outer mention's argument.
-4. Shared participants: the same entity (e.g. "Acme", "Beta", "Jane") may appear in `arguments` of multiple mentions when it participates in each one.
-5. Keep entity/value `text` faithful to the surface text (do not invent entities not mentioned; resolve obvious local pronouns like "it" or "which" only if unambiguous within the passage).
+1. Extract every distinct event, action, nominalized event (e.g. "the merger", "the acquisition", "the v4 migration"), or persistent state (e.g. "works for", "headquartered in", "wears", "is married to") as a separate mention with IDs "e1", "e2", ...
+2. Keep `target_span` concise — ONLY the predicate verb, multi-word idiom (e.g. "gave Jane the ax", "called off", "rolled back", "hold off"), or event noun phrase (e.g. "the merger", "v4 migration"). Do NOT include subjects, full clauses, or trailing time clauses in `target_span` (use "missed", NOT "the healthcheck missed it"; use "served as chief executive officer", NOT "served as its chief executive officer until stepping down in 2022"). NEVER invent ontology IDs.
+3. Modals and chained verbs:
+   - Keep pure modal auxiliaries ("must", "shall", "shall not", "should", "may", "might", "did not") out of `target_span` when there is a main content verb (e.g. for "must report", set `target_span`="report"; for "shall not retain", set `target_span`="retain").
+   - Always split control/raising verb chains into TWO linked mentions (e.g. "agreed to acquire" -> e1="agreed" pointing to e2="acquire"; "threatened to block" -> e1="threatened" pointing to e2="block"; "voted to walk away" -> e1="voted" pointing to e2="walk away").
+4. Nested / reified events: when one event or state is an argument of another event (e.g. "Acme called off the merger with Beta" -> e1="the merger", e2="called off"; "Acme denied that it acquired Beta" -> e1="acquired", e2="denied"), put the nested mention's ID in `ref_mention_id` on the outer mention's argument.
+5. Shared participants: the same entity (e.g. "Acme", "Beta", "Jane") may appear in `arguments` of multiple mentions when it participates in each one. Keep entity/value `text` faithful to the surface text (resolve obvious local pronouns like "it", "he", "she", or "which" only if unambiguous within the passage).
 6. Return ONLY valid JSON matching this schema:
 {
   "mentions": [
     {
       "mention_id": "e1",
-      "target_span": "exact phrase from text",
+      "target_span": "concise predicate or event noun phrase from text",
       "arguments": [
         {"role_hint": "short plain-English role label", "text": "surface text", "ref_mention_id": null}
       ]

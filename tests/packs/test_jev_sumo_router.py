@@ -209,7 +209,10 @@ def test_dense_leaf_tournament_avoids_alphabetical_truncation(tmp_path: Path) ->
         for p in preds
     )
 
-    def _fake_decide(_state: str, _instructions: str, criteria: dict[str, str]) -> JevChoiceResultV1:
+    seen_instructions: list[str] = []
+
+    def _fake_decide(_state: str, instructions: str, criteria: dict[str, str]) -> JevChoiceResultV1:
+        seen_instructions.append(instructions)
         if "Process" in criteria and "Relation" in criteria:
             return JevChoiceResultV1(choice="Process", probabilities={"Process": 1.0}, confidence=1.0)
         # Target is the LAST predicate alphabetically (act09.01) — must survive tournament!
@@ -219,8 +222,12 @@ def test_dense_leaf_tournament_avoids_alphabetical_truncation(tmp_path: Path) ->
         return JevChoiceResultV1(choice=first, probabilities={first: 1.0}, confidence=1.0)
 
     router = JevSumoRouter(lc=lc, hierarchy=hier, mappings=mappings, client=OpenRouterJevClient(decide_fn=_fake_decide))
-    res = router.route("Target action 9", max_final_candidates=4)
+    res = router.route("Outer verb modifies Target action 9", target="action 9", max_final_candidates=4)
     assert res.selected_id == "act09.01"
+    # Every dense-leaf tournament instruction must preserve the explicit target span focus
+    tournament_instrs = [ins for ins in seen_instructions if "closest canonical PropBank predicate" in ins]
+    assert tournament_instrs
+    assert all("action 9" in ins for ins in tournament_instrs)
 
 
 def test_route_bundles_scope_and_supports_target_in_context(tmp_path: Path) -> None:
