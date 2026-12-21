@@ -552,12 +552,16 @@ class JevSumoRouter:
     def from_pack(
         cls,
         lc: LinguisticCoreV2,
-        sumo_db_path: Path,
+        sumo_db_path: Path | None = None,
         *,
         client: OpenRouterJevClient | None = None,
     ) -> "JevSumoRouter":
         """Build a router directly from a pack containing `jev_sumo_classified` / `linguist_native` SUMO links."""
 
+        if sumo_db_path is None:
+            from linguistic_core.packaged_assets import installed_sumo_db_path
+
+            sumo_db_path = installed_sumo_db_path()
         hierarchy = SumoMergeHierarchy.load(sumo_db_path)
         valid_nodes = hierarchy.process_nodes | hierarchy.attribute_nodes
         mappings: list[PredicateSumoMappingV1] = []

@@ -119,10 +119,9 @@ compiled from **PropBank 3.4**, **FrameNet 1.7**, **VerbNet 3.4**, **WordNet 3.1
 ### Quickstart (`LinguisticCoreV2` & `JevSumoRouter`)
 
 ```python
-from pathlib import Path
 from linguistic_core import LinguisticCoreV2, JevSumoRouter, MultiEventExtractor, compare_graphs
 
-lc = LinguisticCoreV2.load(Path("ontology_packs/linguistic_core/0.5.0"))
+lc = LinguisticCoreV2.load_default()                 # loads bundled 0.5.0 pack (wheel or checkout)
 lc.find_by_frame("Getting", include_subframes=True)   # 68 predicates (acquire.01, buy.01, ...)
 lc.find_by_alias("acquisition", pos="n")              # [acquire.01]
 lc.roll_up("lc:buy.01", max_depth=2)                  # Commerce_buy -> Getting -> Transfer + role maps
@@ -130,7 +129,7 @@ lc.get_state_relation("P108")                         # lc.state:employer (SUMO:
 lc.get_state_relation("lc.state:spouse")              # SUMO Merge.kif factual state
 
 # Self-contained Jev-only SUMO Merge.kif router (bundles polarity/modality/aspect in Call 1)
-router = JevSumoRouter.from_pack(lc, Path("data/sumo_plus.db"))
+router = JevSumoRouter.from_pack(lc)                  # auto-loads bundled SUMO Merge.kif DB
 res = router.route(
     "After Q3 budget cuts, Acme gave Jane the ax on Friday.",
     target="gave Jane the ax",
@@ -146,7 +145,8 @@ cmp = compare_graphs(lc, g1, g2)  # matches via rollup_frame:Getting with aligne
 Or run from the command line:
 
 ```bash
-uv run python -m linguistic_core "Under antitrust pressure, Acme called off the merger with Beta."
+linguistic-core "Under antitrust pressure, Acme called off the merger with Beta."
+# or: uv run python -m linguistic_core "Under antitrust pressure, Acme called off the merger with Beta."
 ```
 
 ### Jev-Only SUMO `Merge.kif` Top-Down Router (`jev_sumo_router.py`) & Multi-Event Extractor (`multi_event_extractor.py`)

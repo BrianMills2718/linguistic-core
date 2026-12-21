@@ -738,25 +738,34 @@ class MultiEventExtractor:
 
 
 def main(argv: list[str] | None = None) -> int:
-    """CLI entrypoint: `python -m linguistic_core.multi_event_extractor \"<text>\"`."""
+    """CLI entrypoint: `python -m linguistic_core \"<text>\"` or `linguistic-core \"<text>\"`."""
     import argparse
     from pathlib import Path
 
-    repo_root = Path(__file__).resolve().parents[2]
+    from linguistic_core.packaged_assets import installed_pack_dir, installed_sumo_db_path
+
     parser = argparse.ArgumentParser(description="Extract a multi-event/state semantic graph from English text.")
     parser.add_argument("text", help="Sentence or multi-sentence passage to extract.")
     parser.add_argument(
         "--pack-dir",
         type=Path,
-        default=repo_root / "ontology_packs" / "linguistic_core" / "0.5.0",
+        default=None,
+        help="Path to v2 pack directory (defaults to bundled 0.5.0 pack).",
     )
-    parser.add_argument("--sumo-db", type=Path, default=repo_root / "data" / "sumo_plus.db")
+    parser.add_argument(
+        "--sumo-db",
+        type=Path,
+        default=None,
+        help="Path to sumo_plus.db (defaults to bundled SUMO SQLite database).",
+    )
     parser.add_argument("--model", default=DEFAULT_DECOMPOSER_MODEL)
     parser.add_argument("--json", action="store_true", help="Emit full JSON instead of a readable summary.")
     args = parser.parse_args(argv)
 
-    lc = LinguisticCoreV2.load(args.pack_dir, verify_hashes=True)
-    router = JevSumoRouter.from_pack(lc, args.sumo_db)
+    pack_dir = args.pack_dir or installed_pack_dir("0.5.0")
+    sumo_db = args.sumo_db or installed_sumo_db_path()
+    lc = LinguisticCoreV2.load(pack_dir, verify_hashes=True)
+    router = JevSumoRouter.from_pack(lc, sumo_db)
     extractor = MultiEventExtractor(lc, router, decomposer=OpenRouterMentionDecomposer(model=args.model))
     graph = extractor.extract(args.text)
     if args.json:

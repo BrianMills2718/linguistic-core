@@ -14,6 +14,9 @@ dependencies = [
   "PyYAML>=6.0.1",
 ]
 
+[project.scripts]
+linguistic-core = "linguistic_core.multi_event_extractor:main"
+
 [project.optional-dependencies]
 glazing = [
   "glazing>=0.1.0; python_version >= '3.13'",
@@ -35,6 +38,7 @@ packages = ["src/linguistic_core"]
 [tool.hatch.build.targets.wheel.force-include]
 "ontology_packs/linguistic_core" = "linguistic_core/ontology_packs/linguistic_core"
 "linguistic_trace_adjuncts/linguistic_core" = "linguistic_core/linguistic_trace_adjuncts/linguistic_core"
+"data/sumo_plus.db" = "linguistic_core/data/sumo_plus.db"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

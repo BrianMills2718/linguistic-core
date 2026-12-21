@@ -155,6 +155,19 @@ class LinguisticCoreV2:
         self._frame_fanout_cache: dict[tuple[str, bool, bool, int], int] = {}
 
     @classmethod
+    def load_default(
+        cls,
+        version: str = "0.5.0",
+        *,
+        verify_hashes: bool = True,
+    ) -> "LinguisticCoreV2":
+        """Load the bundled `linguistic_core` v2 pack (works in both wheel installs and checkouts)."""
+
+        from linguistic_core.packaged_assets import installed_pack_dir
+
+        return cls.load(installed_pack_dir(version), verify_hashes=verify_hashes)
+
+    @classmethod
     def load(cls, pack_dir: Path, *, verify_hashes: bool = True) -> "LinguisticCoreV2":
         """Load a compiled v2 pack directory and verify its manifest SHA-256 hashes."""
 

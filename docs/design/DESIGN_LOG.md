@@ -1,5 +1,11 @@
 # Design log
 
+## 2026-12-21 — Standalone `0.5.0` wheel verification & live Wikipedia cross-document evaluation (`evaluation/real_wikipedia_eval/`)
+
+- **Real public-document evaluation (`scripts/eval_real_wikipedia_docs.py`):** ran `MultiEventExtractor` + `compare_graphs()` on 6 live English Wikipedia summaries (`52` assertions, `4` nested links, `0` `NONE` routes, `$0.03347`, `18.42s`).
+- **Caught and fixed a real-text substring bug in `graph_compare.py`:** `"He"` in `Satya_Nadella` had matched `"The company"` in `Microsoft` via character substring (`"he"` in `"the"`). Switching `_fillers_match()` to whole-token containment (excluding bare pronouns from matching named entities) eliminated the false match while preserving the true `WhatsApp <-> Meta_Platforms` `lc.state:owned_by` cross-document match (`overlap=1.0`, both `WhatsApp` and `Meta` aligned).
+- **Standalone wheel packaging (`pyproject.toml`, `packaged_assets.py`):** bundled `data/sumo_plus.db` into the wheel alongside `ontology_packs/linguistic_core`, added `LinguisticCoreV2.load_default()`, made `JevSumoRouter.from_pack(lc)` auto-resolve the bundled DB, and added the `linguistic-core` console script. Verified `linguistic_core-0.5.0-py3-none-any.whl` (`12.70 MB`) installs cleanly into a fresh isolated venv outside the repo (`WHEEL_OK: 0.5.0 9435 138 226`).
+
 ## 2026-12-21 — Local sentence-window context, lazy public API, and CLI (`select_local_context`, `python -m linguistic_core`)
 
 Followed up on the Milestone D wild-text edge cases by inspecting primary traces directly:

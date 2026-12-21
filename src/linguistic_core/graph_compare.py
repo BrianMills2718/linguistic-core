@@ -56,15 +56,26 @@ class GraphComparisonV1(_Strict):
     modality_divergences: tuple[AssertionComparisonV1, ...] = ()
 
 
-def _norm_filler(text: str) -> str:
-    return " ".join(re.findall(r"[a-z0-9]+", text.lower()))
+_STOP_TOKENS = frozenset({"a", "an", "the", "of", "in", "on", "at", "for", "to", "inc", "corp", "ltd", "llc"})
+_PRONOUN_TOKENS = frozenset({"he", "him", "his", "she", "her", "hers", "it", "its", "they", "them", "their", "we", "us", "our"})
+
+
+def _content_tokens(text: str) -> frozenset[str]:
+    toks = re.findall(r"[a-z0-9]+", text.lower())
+    return frozenset(t for t in toks if t not in _STOP_TOKENS)
 
 
 def _fillers_match(a: str, b: str) -> bool:
-    na, nb = _norm_filler(a), _norm_filler(b)
-    if not na or not nb:
+    """Whole-token entity matching (prevents false character-substring hits like 'he' in 'the company')."""
+    ta, tb = _content_tokens(a), _content_tokens(b)
+    if not ta or not tb:
         return False
-    return na == nb or na in nb or nb in na
+    # Never let a bare pronoun match a named entity
+    if (ta <= _PRONOUN_TOKENS) != (tb <= _PRONOUN_TOKENS):
+        return False
+    if ta <= _PRONOUN_TOKENS and tb <= _PRONOUN_TOKENS:
+        return ta == tb
+    return ta == tb or ta <= tb or tb <= ta
 
 
 def _local_role_fillers(a: ExtractedAssertionV1) -> dict[str, list[str]]:
