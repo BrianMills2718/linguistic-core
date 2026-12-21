@@ -2,7 +2,7 @@
 schema_version: "1.1"
 artifact_type: initiative_roadmap
 id: linguistic-core-semantic-vocabulary
-revision: linguistic-core-roadmap@14
+revision: linguistic-core-roadmap@15
 status: active
 owner: Brian Mills
 dependencies: []
@@ -36,11 +36,12 @@ without reopening the product thesis or inventing later-stage detail.
 M3 accepted after the last selected field, PropBank examples, was retained and
 reconciled against all 7,566 exact pinned source files. No published pack or
 consumer changed.
-**Last design review:** `linguistic-core-roadmap@14`, 2026-12-20; reconciled
-living design with the shipped `linguistic_core@0.4.0` (`linguistic-core-v2`)
-pack, ADR-0040 SUMO allowlist enforcement across `0.4.0` links and state
-relations, `LinguisticCoreV2` directionality/role-map fixes, native Windows test
-portability, and archived evidence paths after the `7ce4312` Plan 0147 cleanup.
+**Last design review:** `linguistic-core-roadmap@15`, 2026-12-21; built and
+evaluated a Jev-only top-down semantic router over unmodified SUMO `Merge.kif`
+(`src/linguistic_core/jev_sumo_router.py`), mapped all `9,435` `0.4.0`
+predicates multi-label into `231` `Merge.kif` `Process`/`Attribute` classes
+(`0` errors, `$0.59`), and recorded full-scale routing evidence at
+`evaluation/jev_sumo_full_v1/REPORT.md`.
 
 ## Contents
 
@@ -970,6 +971,11 @@ they are now explicitly reconciled with the canonical role model above.
 
 ## Local construction and integration evidence
 
+- [Jev-only SUMO `Merge.kif` full-scale routing evaluation](../../evaluation/jev_sumo_full_v1/REPORT.md):
+  full `9,435`-predicate + `35`-state benchmark using OpenRouter Jev
+  (`~typesafe/jev-latest`) over unmodified SUMO `Merge.kif` (`0.851 F1` / `0.909`
+  precision on the 62-pair in-scope key; `6/6` persistent states; zero keyword
+  lookup and zero embeddings).
 - [Canonicalization key and runs](../../evaluation/_archive/canonicalization/README.md):
   historical paraphrase judgments and scores. Reuse requires the identity,
   directionality, role, scope, and exact-version corrections above.

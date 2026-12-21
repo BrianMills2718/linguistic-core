@@ -1,5 +1,37 @@
 # Design log
 
+## 2026-12-21 — Earlier SUMO top-down routing rejection overturned by live Jev `Merge.kif` evaluation
+
+The 2026-12-20 entry below rejected top-down SUMO `Process` routing based on
+structural inspection before testing Jev live. Direct testing overturned that
+position:
+
+- **Jev on OpenRouter works directly for SUMO walking:** OpenRouter hosts
+  TypeSafe AI's System One Jev model at `POST /api/v1/decisions`
+  (`~typesafe/jev-latest`, up to 255 discrete options per `choice` call,
+  `$0.042/1M` input tokens, `$0` output tokens).
+- **Zero ontology redesign required:** keeping SUMO `Merge.kif` unmodified
+  (`226` `Process` nodes + `54` `Attribute` nodes + `Relation`) and attaching
+  all `9,435` `0.4.0` predicates multi-label via Jev (`scripts/build_jev_sumo_index.py`,
+  `8,151` `Process` + `1,284` `Attribute` across `231` classes, `0` errors,
+  `$0.5928` total) eliminated the 79% unmapped gap while preserving SUMO's
+  expert-authored upper ontology.
+- **Zero-truncation dense leaves:** `src/linguistic_core/jev_sumo_router.py`
+  narrows dense SUMO leaves (`> 150` predicates) via verified FrameNet frames
+  first and parallel chunked Jev tournaments second, so no predicate is dropped
+  alphabetically.
+- **Measured full-scale results (`evaluation/jev_sumo_full_v1/REPORT.md`):**
+  pure Jev top-1 selection over all `9,435` predicates scored **`0.851 F1`**
+  (`0.909` precision, `2` FPs, `5` FNs) on the clean 62-pair canonicalization
+  subset (`0.784 F1` on all 66 pairs) in `0.76s`–`0.9s`/sentence (`$0.00019`–`$0.00041`/sentence),
+  beating the repaired lexical baseline (`0.840 F1`, `4` FPs) with zero keyword
+  lookup and zero embeddings. Persistent state routing (`Entity -> Relation`)
+  scored `6/6` (`100%`) in 2 calls. Full-scale idiom routing (`6/12` verified
+  exact top-1, `7/12` strict top-3) exposed remaining error classes: literal-verb
+  traps (`gave ... the ax` -> `give.01`), embedded-noun traps (`called off the
+  merger` -> `close.03`), and subtle PropBank sense competition (`discharge.101`
+  vs `dismiss.01`).
+
 ## 2026-12-20 — `0.4.0` v2 pack audited, ADR-0040 enforced, query/Windows bugs fixed
 
 An independent audit of `linguistic_core@0.4.0` (`76a6560`) caught four concrete
