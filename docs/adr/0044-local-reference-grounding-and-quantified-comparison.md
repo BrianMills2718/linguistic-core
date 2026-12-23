@@ -2,7 +2,7 @@
 
 - **Status:** Accepted (Prototype)
 - **Date:** 2026-12-23
-- **Relates to:** [ARCHITECTURE_V2.md](../ARCHITECTURE_V2.md), [ADR-0042](0042-multi-event-decomposition-and-reification.md), [ADR-0043](0043-deterministic-graph-comparison.md), [evaluation/uap_framing_study/REPORT.md](../../evaluation/uap_framing_study/REPORT.md)
+- **Relates to:** [ARCHITECTURE_V2.md](../ARCHITECTURE_V2.md), [ADR-0042](0042-multi-event-decomposition-and-reification.md), [ADR-0043](0043-deterministic-graph-comparison.md), [ADR-0045](0045-bitemporal-graded-comparison-and-syndication-dedup.md), [evaluation/uap_framing_study/REPORT.md](../../evaluation/uap_framing_study/REPORT.md)
 
 ## Context
 

@@ -19,7 +19,7 @@ linked from the design rather than copied into it.
 ## Read first
 
 - `README.md` — what is here and how to build it.
-- **`docs/index.md`** — complete documentation index (v2 guides, API reference, pack schema, evaluation scoreboard, interactive diagram, ADRs `0040`–`0044`).
+- **`docs/index.md`** — complete documentation index (v2 guides, API reference, pack schema, evaluation scoreboard, interactive diagram, ADRs `0040`–`0045`).
 - **`docs/ARCHITECTURE_V2.md`** — plain-English guide to the current `0.5.0`
   v2 pack, `LinguisticCoreV2` roll-up semantics, the Jev-only SUMO `Merge.kif`
   router, `(target, context)` multi-event reification, and open gaps.
@@ -28,7 +28,7 @@ linked from the design rather than copied into it.
   of cited evidence lives. Read this before proposing any change to the pack's
   shape.
 - `docs/design/DESIGN_LOG.md` — what changed in that design and why.
-- `docs/adr/` — accepted decisions (`ADR-0040` licensing, `ADR-0041` Jev SUMO routing, `ADR-0042` multi-event extraction, `ADR-0043` deterministic graph comparison, `ADR-0044` local reference grounding & quantified comparison).
+- `docs/adr/` — accepted decisions (`ADR-0040` licensing, `ADR-0041` Jev SUMO routing, `ADR-0042` multi-event extraction, `ADR-0043` deterministic graph comparison, `ADR-0044` local reference grounding & quantified comparison, `ADR-0045` bi-temporal bounds, graded contradictions & syndication dedup).
 
 ## Working rules
 

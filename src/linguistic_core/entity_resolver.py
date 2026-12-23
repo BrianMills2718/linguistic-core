@@ -1,4 +1,4 @@
-"""ADR-0044 Prototype: Reversible SQLite Entity Resolver, Directed Relations, and Concept Comparison.
+"""ADR-0044 / ADR-0045: Reversible SQLite Entity Resolver, Bi-Temporal Bounds, Syndication Dedup, and Concept Comparison.
 
 Implements four cleanly separated layers on top of `MultiEventExtractor` and `compare_graphs()`:
 1. **Immutable observations:** raw `documents`, `mentions`, and attributed `mention_properties`
@@ -24,6 +24,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Literal
 
+from datasketch import MinHash, MinHashLSH
 from pydantic import BaseModel, ConfigDict
 
 from linguistic_core.jev_sumo_router import OpenRouterJevClient
@@ -33,6 +34,11 @@ from linguistic_core.multi_event_extractor import (
     ExtractedGraphV1,
     QuantifierKind,
     ReferenceKind,
+)
+from linguistic_core.temporal import (
+    TemporalIntervalV1,
+    extract_assertion_interval,
+    intervals_overlap,
 )
 
 IdentityVerdict = Literal["same", "different", "uncertain"]
@@ -45,6 +51,25 @@ _FUNCTIONAL_RELATIONS = frozenset(
         "lc.state:inception",
     }
 )
+_DISAMBIGUATING_ATTRIBUTES = frozenset(
+    {
+        "lc.state:occupation",
+        "lc.state:employer",
+        "lc.state:educated_at",
+        "lc.state:country_of_citizenship",
+    }
+)
+_TIME_VARYING_ATTRIBUTES = frozenset(
+    {
+        "lc.state:employer",
+        "lc.state:occupation",
+        "lc.state:member_of",
+        "lc.state:owned_by",
+    }
+)
+_MINHASH_NUM_PERM = 128
+_MINHASH_SHINGLE_WORDS = 5
+_MINHASH_MIN_TOKENS = 8
 _DIRECTED_RELATIONS = frozenset(
     {
         "lc.state:part_of",
@@ -69,6 +94,23 @@ _REV_ACRONYM_RE = re.compile(r"\b([A-Z]{2,8})\s*\(([A-Z][A-Za-z0-9\-]+(?:\s+(?:o
 
 def _now_iso() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
+def _build_doc_minhash(text: str, *, num_perm: int = _MINHASH_NUM_PERM) -> MinHash | None:
+    """Compute a 5-word shingle MinHash signature via `datasketch` for syndication deduplication."""
+    tokens = re.findall(r"[a-z0-9]+", text.lower())
+    if len(tokens) < _MINHASH_MIN_TOKENS:
+        return None
+    shingles = {
+        " ".join(tokens[i : i + _MINHASH_SHINGLE_WORDS])
+        for i in range(len(tokens) - _MINHASH_SHINGLE_WORDS + 1)
+    }
+    if not shingles:
+        return None
+    mh = MinHash(num_perm=num_perm)
+    for sh in sorted(shingles):
+        mh.update(sh.encode("utf-8"))
+    return mh
 
 
 def normalize_mention_text(text: str) -> str:
@@ -111,6 +153,10 @@ class EntityRelationEdgeV1(_Strict):
     object_key: str
     doc_id: str
     evidence: str = ""
+    valid_at: str | None = None
+    invalid_at: str | None = None
+    created_at: str = ""
+    expired_at: str | None = None
 
 
 class ResolutionSnapshotV1(_Strict):
@@ -123,6 +169,14 @@ class ResolutionSnapshotV1(_Strict):
     entity_relations: tuple[EntityRelationEdgeV1, ...] = ()
     concept_relations: dict[tuple[str, str], ConceptRelation] = {}
     blocked_merges: tuple[tuple[str, str, str], ...] = ()
+    assertion_intervals: dict[tuple[str, str], TemporalIntervalV1] = {}
+    syndication_groups: dict[str, str] = {}
+    independent_source_count: int = 0
+
+    def get_assertion_interval(self, doc_id: str | None, assertion_id: str) -> TemporalIntervalV1 | None:
+        if doc_id is None:
+            return None
+        return self.assertion_intervals.get((doc_id, assertion_id))
 
     def resolve_local_text(self, text: str, *, doc_id: str | None = None) -> str:
         """Resolve a verified document-local antecedent (e.g. 'He' -> 'Grusch') if present."""
@@ -307,20 +361,30 @@ class JevEntityAdjudicator:
 
 
 class EntityResolver:
-    """Reversible SQLite-backed entity & concept resolver (ADR-0044).
+    """Reversible SQLite-backed entity & concept resolver (ADR-0044 / ADR-0045).
 
     Supports both ephemeral (`database=":memory:"`) and persistent (`database="corpus.sqlite"`)
-    mode with identical semantics: immutable observations, append-only decisions with
-    supersession, functional-property conflict blocking, constrained clustering, and frozen
-    `ResolutionSnapshotV1` output.
+    mode with identical semantics: immutable observations, Graphiti-style 4-timestamp bi-temporal
+    bounds (`valid_at`, `invalid_at`, `created_at`, `expired_at`), `datasketch` MinHash LSH
+    syndication deduplication, append-only decisions with supersession, anti-bridge constrained
+    clustering, and frozen `ResolutionSnapshotV1` output.
     """
 
-    def __init__(self, database: str | Path = ":memory:") -> None:
+    def __init__(
+        self,
+        database: str | Path = ":memory:",
+        *,
+        syndication_threshold: float = 0.55,
+    ) -> None:
         self.database = str(database)
+        self.syndication_threshold = float(syndication_threshold)
         self._conn = sqlite3.connect(self.database)
         self._conn.row_factory = sqlite3.Row
         self._version = 0
+        self._lsh = MinHashLSH(threshold=self.syndication_threshold, num_perm=_MINHASH_NUM_PERM)
+        self._doc_syndication_group: dict[str, str] = {}
         self._init_schema()
+        self._rebuild_lsh_index()
 
     def close(self) -> None:
         self._conn.close()
@@ -331,6 +395,13 @@ class EntityResolver:
     def __exit__(self, *_exc: object) -> None:
         self.close()
 
+    def _ensure_columns(self, table: str, columns: dict[str, str]) -> None:
+        cur = self._conn.cursor()
+        existing = {str(r["name"]) for r in cur.execute(f"PRAGMA table_info({table})").fetchall()}
+        for col, col_type in columns.items():
+            if col not in existing:
+                cur.execute(f"ALTER TABLE {table} ADD COLUMN {col} {col_type}")
+
     def _init_schema(self) -> None:
         cur = self._conn.cursor()
         cur.executescript(
@@ -339,7 +410,20 @@ class EntityResolver:
                 doc_id TEXT PRIMARY KEY,
                 source_label TEXT NOT NULL,
                 text TEXT NOT NULL,
+                published_at TEXT,
+                syndication_group_id TEXT,
                 created_at TEXT NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS assertions (
+                doc_id TEXT NOT NULL,
+                assertion_id TEXT NOT NULL,
+                canonical_id TEXT NOT NULL,
+                polarity TEXT NOT NULL,
+                valid_at TEXT,
+                invalid_at TEXT,
+                created_at TEXT NOT NULL,
+                expired_at TEXT,
+                PRIMARY KEY (doc_id, assertion_id)
             );
             CREATE TABLE IF NOT EXISTS mentions (
                 mention_id TEXT PRIMARY KEY,
@@ -365,7 +449,11 @@ class EntityResolver:
                 subject_norm TEXT NOT NULL,
                 relation_id TEXT NOT NULL,
                 value_text TEXT NOT NULL,
-                assertion_id TEXT NOT NULL
+                assertion_id TEXT NOT NULL,
+                valid_at TEXT,
+                invalid_at TEXT,
+                created_at TEXT,
+                expired_at TEXT
             );
             CREATE TABLE IF NOT EXISTS identity_decisions (
                 decision_id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -384,7 +472,11 @@ class EntityResolver:
                 relation_id TEXT NOT NULL,
                 object_key TEXT NOT NULL,
                 doc_id TEXT NOT NULL,
-                evidence TEXT NOT NULL
+                evidence TEXT NOT NULL,
+                valid_at TEXT,
+                invalid_at TEXT,
+                created_at TEXT,
+                expired_at TEXT
             );
             CREATE TABLE IF NOT EXISTS concept_decisions (
                 cid INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -397,7 +489,41 @@ class EntityResolver:
             );
             """
         )
+        # Forward-migrate existing ADR-0044 SQLite databases safely
+        self._ensure_columns("documents", {"published_at": "TEXT", "syndication_group_id": "TEXT"})
+        self._ensure_columns(
+            "mention_properties",
+            {"valid_at": "TEXT", "invalid_at": "TEXT", "created_at": "TEXT", "expired_at": "TEXT"},
+        )
+        self._ensure_columns(
+            "entity_relations",
+            {"valid_at": "TEXT", "invalid_at": "TEXT", "created_at": "TEXT", "expired_at": "TEXT"},
+        )
         self._conn.commit()
+
+    def _rebuild_lsh_index(self) -> None:
+        cur = self._conn.cursor()
+        for r in cur.execute("SELECT doc_id, text, syndication_group_id FROM documents ORDER BY created_at, doc_id").fetchall():
+            doc_id = str(r["doc_id"])
+            group_id = str(r["syndication_group_id"] or f"story_{doc_id}")
+            self._doc_syndication_group[doc_id] = group_id
+            mh = _build_doc_minhash(str(r["text"]))
+            if mh is not None and doc_id not in self._lsh:
+                self._lsh.insert(doc_id, mh)
+
+    def _assign_syndication_group(self, doc_id: str, text: str) -> str:
+        mh = _build_doc_minhash(text)
+        if doc_id in self._lsh:
+            self._lsh.remove(doc_id)
+        group_id = f"story_{doc_id}"
+        if mh is not None:
+            matches = [m for m in self._lsh.query(mh) if m != doc_id]
+            if matches:
+                # Deterministic oldest/lowest group ID
+                group_id = sorted(self._doc_syndication_group.get(m, f"story_{m}") for m in matches)[0]
+            self._lsh.insert(doc_id, mh)
+        self._doc_syndication_group[doc_id] = group_id
+        return group_id
 
     def ingest_graph(
         self,
@@ -405,13 +531,16 @@ class EntityResolver:
         graph: ExtractedGraphV1,
         *,
         source_label: str = "",
+        published_at: str | None = None,
     ) -> int:
-        """Append immutable observations (mentions, local antecedents, acronyms, properties) from `graph`."""
+        """Append immutable observations (mentions, temporal intervals, acronyms, properties) from `graph`."""
         now = _now_iso()
         cur = self._conn.cursor()
+        synd_group = self._assign_syndication_group(doc_id, graph.text)
         cur.execute(
-            "INSERT OR REPLACE INTO documents(doc_id, source_label, text, created_at) VALUES (?, ?, ?, ?)",
-            (doc_id, source_label or doc_id, graph.text, now),
+            "INSERT OR REPLACE INTO documents(doc_id, source_label, text, published_at, syndication_group_id, created_at) "
+            "VALUES (?, ?, ?, ?, ?, ?)",
+            (doc_id, source_label or doc_id, graph.text, published_at, synd_group, now),
         )
 
         # Extract text-grounded acronyms (e.g., "Department of Defense (DoD)", "AARO (All-domain...)")
@@ -431,6 +560,17 @@ class EntityResolver:
                 (m.role_definition_id, m.surface_text): m for m in a.argument_metadata
             }
             ctx = a.route_result.sentence or graph.text[:240]
+            interval = extract_assertion_interval(a, reference_time=published_at)
+            valid_at = interval.valid_at if interval else None
+            invalid_at = interval.invalid_at if interval else None
+
+            # Record bi-temporal assertion metadata (never auto-expires competing sources!)
+            cur.execute(
+                "INSERT OR REPLACE INTO assertions("
+                "doc_id, assertion_id, canonical_id, polarity, valid_at, invalid_at, created_at, expired_at"
+                ") VALUES (?, ?, ?, ?, ?, ?, ?, NULL)",
+                (doc_id, a.assertion_id, a.canonical_id, a.scope.polarity, valid_at, invalid_at, now),
+            )
 
             # Record raw attributed properties from persistent state assertions
             if a.canonical_kind == "state_relation" and a.scope.polarity == "affirmed" and len(a.bindings) >= 2:
@@ -444,9 +584,10 @@ class EntityResolver:
                     if not _is_bare_pronoun(subj_txt):
                         subj_norm = normalize_mention_text(subj_txt)
                         cur.execute(
-                            "INSERT INTO mention_properties(doc_id, subject_norm, relation_id, value_text, assertion_id) "
-                            "VALUES (?, ?, ?, ?, ?)",
-                            (doc_id, subj_norm, a.canonical_id, obj_txt.strip(), a.assertion_id),
+                            "INSERT INTO mention_properties("
+                            "doc_id, subject_norm, relation_id, value_text, assertion_id, valid_at, invalid_at, created_at, expired_at"
+                            ") VALUES (?, ?, ?, ?, ?, ?, ?, ?, NULL)",
+                            (doc_id, subj_norm, a.canonical_id, obj_txt.strip(), a.assertion_id, valid_at, invalid_at, now),
                         )
                         if a.canonical_id in _DIRECTED_RELATIONS and not _is_bare_pronoun(obj_txt):
                             self.record_entity_relation(
@@ -455,6 +596,8 @@ class EntityResolver:
                                 obj_txt,
                                 doc_id=doc_id,
                                 evidence=f"{a.assertion_id}:{a.target_span}",
+                                valid_at=valid_at,
+                                invalid_at=invalid_at,
                             )
 
             for idx, b in enumerate(a.bindings):
@@ -493,13 +636,25 @@ class EntityResolver:
         value_text: str,
         *,
         assertion_id: str = "manual",
+        valid_at: str | None = None,
+        invalid_at: str | None = None,
     ) -> None:
         """Record an attributed structured property on a raw mention (e.g. `lc.state:date_of_birth`)."""
         cur = self._conn.cursor()
         cur.execute(
-            "INSERT INTO mention_properties(doc_id, subject_norm, relation_id, value_text, assertion_id) "
-            "VALUES (?, ?, ?, ?, ?)",
-            (doc_id, normalize_mention_text(subject_text), relation_id, value_text.strip(), assertion_id),
+            "INSERT INTO mention_properties("
+            "doc_id, subject_norm, relation_id, value_text, assertion_id, valid_at, invalid_at, created_at, expired_at"
+            ") VALUES (?, ?, ?, ?, ?, ?, ?, ?, NULL)",
+            (
+                doc_id,
+                normalize_mention_text(subject_text),
+                relation_id,
+                value_text.strip(),
+                assertion_id,
+                valid_at,
+                invalid_at,
+                _now_iso(),
+            ),
         )
         self._conn.commit()
 
@@ -540,12 +695,25 @@ class EntityResolver:
         *,
         doc_id: str = "",
         evidence: str = "",
+        valid_at: str | None = None,
+        invalid_at: str | None = None,
     ) -> None:
         """Record a directed entity relation (e.g. `lc.state:part_of`) independently of identity."""
         cur = self._conn.cursor()
         cur.execute(
-            "INSERT INTO entity_relations(subject_key, relation_id, object_key, doc_id, evidence) VALUES (?, ?, ?, ?, ?)",
-            (normalize_mention_text(subject_text), relation_id, normalize_mention_text(object_text), doc_id, evidence),
+            "INSERT INTO entity_relations("
+            "subject_key, relation_id, object_key, doc_id, evidence, valid_at, invalid_at, created_at, expired_at"
+            ") VALUES (?, ?, ?, ?, ?, ?, ?, ?, NULL)",
+            (
+                normalize_mention_text(subject_text),
+                relation_id,
+                normalize_mention_text(object_text),
+                doc_id,
+                evidence,
+                valid_at,
+                invalid_at,
+                _now_iso(),
+            ),
         )
         self._conn.commit()
 
@@ -583,34 +751,71 @@ class EntityResolver:
         ).fetchall()
         return [dict(r) for r in rows]
 
-    def _functional_property_conflict(
+    def _property_conflict(
         self,
         nodes_a: set[tuple[str, str]],
         nodes_b: set[tuple[str, str]],
-        props_by_doc_norm: dict[tuple[str, str], dict[str, set[str]]],
+        props_by_doc_norm: dict[tuple[str, str], dict[str, list[tuple[str, TemporalIntervalV1 | None]]]],
+        *,
+        allow_disambiguator_guard: bool = True,
     ) -> str | None:
-        """Return conflict reason if cluster A and cluster B disagree on any functional property."""
-        vals_a: dict[str, set[str]] = {}
+        """Return conflict reason if cluster A and B conflict on functional or uncorroborated disambiguating attributes."""
+        vals_a: dict[str, list[tuple[str, TemporalIntervalV1 | None]]] = {}
         for dn in nodes_a:
-            for rel, vs in props_by_doc_norm.get(dn, {}).items():
-                if rel in _FUNCTIONAL_RELATIONS:
-                    vals_a.setdefault(rel, set()).update(vs)
-        vals_b: dict[str, set[str]] = {}
+            for rel, entries in props_by_doc_norm.get(dn, {}).items():
+                vals_a.setdefault(rel, []).extend(entries)
+        vals_b: dict[str, list[tuple[str, TemporalIntervalV1 | None]]] = {}
         for dn in nodes_b:
-            for rel, vs in props_by_doc_norm.get(dn, {}).items():
-                if rel in _FUNCTIONAL_RELATIONS:
-                    vals_b.setdefault(rel, set()).update(vs)
-        for rel in sorted(set(vals_a) & set(vals_b)):
-            if not (vals_a[rel] & vals_b[rel]):
-                return f"functional_conflict:{rel}({sorted(vals_a[rel])[0]}!={sorted(vals_b[rel])[0]})"
+            for rel, entries in props_by_doc_norm.get(dn, {}).items():
+                vals_b.setdefault(rel, []).extend(entries)
+
+        shared_rels = sorted(set(vals_a) & set(vals_b))
+        # 1. Hard functional-property conflict (e.g. conflicting date_of_birth)
+        for rel in shared_rels:
+            if rel not in _FUNCTIONAL_RELATIONS:
+                continue
+            sa = {v for v, _ in vals_a[rel]}
+            sb = {v for v, _ in vals_b[rel]}
+            if sa and sb and not (sa & sb):
+                return f"functional_conflict:{rel}({sorted(sa)[0]}!={sorted(sb)[0]})"
+
+        if not allow_disambiguator_guard:
+            return None
+
+        # 2. Disambiguating attribute conflict (e.g. surgeon vs software engineer) when no corroborating property matches
+        has_corroboration = any(
+            bool({v for v, _ in vals_a[r]} & {v for v, _ in vals_b[r]})
+            for r in shared_rels
+        )
+        if not has_corroboration:
+            for rel in shared_rels:
+                if rel not in _DISAMBIGUATING_ATTRIBUTES:
+                    continue
+                # Time-varying attributes (e.g. employer) only conflict if their time windows overlap
+                overlapping_diff: tuple[str, str] | None = None
+                for va, iva in vals_a[rel]:
+                    for vb, ivb in vals_b[rel]:
+                        if va == vb:
+                            continue
+                        if rel in _TIME_VARYING_ATTRIBUTES and not intervals_overlap(iva, ivb):
+                            continue
+                        overlapping_diff = (va, vb)
+                        break
+                    if overlapping_diff is not None:
+                        break
+                if overlapping_diff is not None:
+                    return f"disjoint_attribute_guard:{rel}({overlapping_diff[0]}!={overlapping_diff[1]})"
         return None
 
     def resolve(self) -> ResolutionSnapshotV1:
         """Recompute constrained entity clusters from immutable mentions & active decisions.
 
-        Never mutates raw mentions, blocks automatic merges on conflicting functional properties
-        (e.g., two 'Alex Morgan' records with different birthdates), and never transitively merges
-        across an active `different` verdict.
+        Enforces ADR-0044 & ADR-0045 guarantees:
+        - Never mutates raw mentions or auto-expires competing sources.
+        - Blocks automatic merges on conflicting functional properties or uncorroborated disjoint
+          disambiguating attributes (respecting bi-temporal non-overlap for time-varying attributes).
+        - Prevents low-information bare-name mentions from bridging incompatible homonym clusters.
+        - Never transitively merges across an active `different` verdict.
         """
         self._version += 1
         cur = self._conn.cursor()
@@ -629,19 +834,26 @@ class EntityResolver:
             ant = r["antecedent_text"]
             if ant:
                 local_ants[(doc_id, surf.strip().lower())] = str(ant)
-            # Only individual / collection / unknown non-pronoun mentions enter identity clustering
             if rk in ("generic", "quantified"):
                 continue
             if _is_bare_pronoun(ant or surf) or not norm:
                 continue
             doc_norm_nodes.add((doc_id, norm))
 
-        # 2. Load raw mention-level properties
-        props_by_doc_norm: dict[tuple[str, str], dict[str, set[str]]] = {}
-        for r in cur.execute("SELECT doc_id, subject_norm, relation_id, value_text FROM mention_properties").fetchall():
+        # 2. Load raw mention-level properties (with bi-temporal bounds)
+        props_by_doc_norm: dict[tuple[str, str], dict[str, list[tuple[str, TemporalIntervalV1 | None]]]] = {}
+        for r in cur.execute(
+            "SELECT doc_id, subject_norm, relation_id, value_text, valid_at, invalid_at "
+            "FROM mention_properties WHERE expired_at IS NULL"
+        ).fetchall():
             dn = (str(r["doc_id"]), str(r["subject_norm"]))
-            props_by_doc_norm.setdefault(dn, {}).setdefault(str(r["relation_id"]), set()).add(
-                str(r["value_text"]).strip().lower()
+            iv = (
+                TemporalIntervalV1(valid_at=r["valid_at"], invalid_at=r["invalid_at"])
+                if (r["valid_at"] or r["invalid_at"])
+                else None
+            )
+            props_by_doc_norm.setdefault(dn, {}).setdefault(str(r["relation_id"]), []).append(
+                (str(r["value_text"]).strip().lower(), iv)
             )
             doc_norm_nodes.add(dn)
 
@@ -658,52 +870,96 @@ class EntityResolver:
             elif verdict == "different":
                 active_diff.add((ka, kb))
 
-        # 4. Initialize one cluster per (doc_id, normalized_text) so homonyms in different docs stay split unless safe!
+        # 4. Initialize one cluster per (doc_id, normalized_text) so homonyms stay split unless safe
         sorted_nodes = sorted(doc_norm_nodes)
         node_to_cid: dict[tuple[str, str], int] = {n: i for i, n in enumerate(sorted_nodes)}
         clusters: dict[int, set[tuple[str, str]]] = {i: {n} for i, n in enumerate(sorted_nodes)}
         blocked: list[tuple[str, str, str]] = []
 
-        def _try_merge(n1: tuple[str, str], n2: tuple[str, str], reason: str) -> None:
-            c1, c2 = node_to_cid[n1], node_to_cid[n2]
-            if c1 == c2:
-                return
+        def _can_merge(
+            c1: int,
+            c2: int,
+            *,
+            allow_disambiguator_guard: bool,
+        ) -> str | None:
             m1, m2 = clusters[c1], clusters[c2]
-            # Check explicit `different` constraint across ALL member pairs (constrained clustering!)
             for _, k1 in m1:
                 for _, k2 in m2:
                     if tuple(sorted((k1, k2))) in active_diff:
-                        blocked.append((k1, k2, f"explicit_different_conflict({reason})"))
-                        return
-            # Check functional-property conflict (e.g. conflicting extracted birthdates block auto-merge!)
-            conflict = self._functional_property_conflict(m1, m2, props_by_doc_norm)
+                        return "explicit_different_conflict"
+            return self._property_conflict(
+                m1,
+                m2,
+                props_by_doc_norm,
+                allow_disambiguator_guard=allow_disambiguator_guard,
+            )
+
+        def _try_merge(
+            n1: tuple[str, str],
+            n2: tuple[str, str],
+            reason: str,
+            *,
+            allow_disambiguator_guard: bool = True,
+        ) -> bool:
+            c1, c2 = node_to_cid[n1], node_to_cid[n2]
+            if c1 == c2:
+                return True
+            conflict = _can_merge(c1, c2, allow_disambiguator_guard=allow_disambiguator_guard)
             if conflict is not None:
-                blocked.append((f"{n1[0]}:{n1[1]}", f"{n2[0]}:{n2[1]}", conflict))
-                return
+                if conflict == "explicit_different_conflict":
+                    blocked.append((n1[1], n2[1], f"explicit_different_conflict({reason})"))
+                else:
+                    blocked.append((f"{n1[0]}:{n1[1]}", f"{n2[0]}:{n2[1]}", conflict))
+                return False
             keep, drop = (c1, c2) if c1 < c2 else (c2, c1)
             for node in clusters[drop]:
                 node_to_cid[node] = keep
             clusters[keep].update(clusters[drop])
             del clusters[drop]
+            return True
 
-        # 4a. First attempt exact normalized-name merges across documents (blocked if functional conflict or explicit diff!)
+        # 4a. Same-name merges with anti-bridge protection:
+        #     (i) Merge attributed mentions first so conflicting homonyms separate cleanly.
+        #     (ii) Only attach low-information bare mentions if there is at most ONE compatible cluster.
         by_norm: dict[str, list[tuple[str, str]]] = {}
         for dn in sorted_nodes:
             by_norm.setdefault(dn[1], []).append(dn)
-        for norm, dns in sorted(by_norm.items()):
-            for i in range(len(dns) - 1):
-                _try_merge(dns[0], dns[i + 1], f"same_norm:{norm}")
 
-        # 4b. Apply active `same` decisions in descending confidence order (deterministic tie-break)
+        for norm, dns in sorted(by_norm.items()):
+            attributed = [dn for dn in dns if props_by_doc_norm.get(dn)]
+            bare = [dn for dn in dns if not props_by_doc_norm.get(dn)]
+
+            # Step (i): pairwise merge compatible attributed mentions
+            for i in range(len(attributed)):
+                for j in range(i + 1, len(attributed)):
+                    _try_merge(attributed[i], attributed[j], f"same_norm:{norm}", allow_disambiguator_guard=True)
+
+            # Collect distinct attributed clusters for this normalized name
+            attr_cids = sorted({node_to_cid[dn] for dn in attributed})
+            if len(attr_cids) >= 2:
+                # Multiple incompatible attributed clusters exist (e.g. surgeon vs software engineer):
+                # refuse to let bare zero-attribute mentions bridge them!
+                for bnode in bare:
+                    blocked.append((f"{bnode[0]}:{norm}", f"clusters={len(attr_cids)}", f"ambiguous_bridge:{norm}"))
+            elif len(attr_cids) == 1:
+                anchor = attributed[0]
+                for bnode in bare:
+                    _try_merge(anchor, bnode, f"same_norm:{norm}", allow_disambiguator_guard=True)
+            else:
+                # All bare mentions with no conflicts
+                for i in range(len(bare) - 1):
+                    _try_merge(bare[0], bare[i + 1], f"same_norm:{norm}", allow_disambiguator_guard=True)
+
+        # 4b. Apply explicit active `same` decisions in descending confidence order
         for conf, ka, kb, method in sorted(active_same, key=lambda x: (-x[0], x[1], x[2])):
             nodes_a = by_norm.get(ka, [])
             nodes_b = by_norm.get(kb, [])
             if not nodes_a or not nodes_b:
-                # Also allow standalone norm-level clustering even before a mention exists
                 continue
             for na in nodes_a:
                 for nb in nodes_b:
-                    _try_merge(na, nb, f"{method}:{conf:.2f}")
+                    # Explicit `same` decisions still respect hard functional conflicts and explicit `different`
+                    _try_merge(na, nb, f"{method}:{conf:.2f}", allow_disambiguator_guard=False)
 
         # 5. Materialize deterministic frozen entity IDs
         cid_to_eid: dict[int, str] = {}
@@ -713,14 +969,12 @@ class EntityResolver:
         cluster_by_doc_mention: dict[tuple[str, str], str] = {
             dn: cid_to_eid[cid] for dn, cid in node_to_cid.items()
         }
-        # Only expose global norm -> entity_id when that norm maps unambiguously to ONE cluster across docs!
         norm_to_eids: dict[str, set[str]] = {}
         for (_, norm), eid in cluster_by_doc_mention.items():
             norm_to_eids.setdefault(norm, set()).add(eid)
         cluster_by_norm: dict[str, str] = {
             norm: next(iter(eids)) for norm, eids in norm_to_eids.items() if len(eids) == 1
         }
-        # Include pure decision-only alias norms if unambiguous
         for _conf, ka, kb, _method in sorted(active_same, key=lambda x: (-x[0], x[1], x[2])):
             if (ka, kb) in active_diff:
                 continue
@@ -731,7 +985,7 @@ class EntityResolver:
             elif eb and not ea:
                 cluster_by_norm[ka] = eb
 
-        # 6. Load directed entity relations & concept decisions
+        # 6. Load directed entity relations, concept decisions, assertion intervals, and syndication groups
         rel_edges = tuple(
             EntityRelationEdgeV1(
                 subject_key=str(r["subject_key"]),
@@ -739,12 +993,34 @@ class EntityResolver:
                 object_key=str(r["object_key"]),
                 doc_id=str(r["doc_id"]),
                 evidence=str(r["evidence"]),
+                valid_at=r["valid_at"],
+                invalid_at=r["invalid_at"],
+                created_at=str(r["created_at"] or ""),
+                expired_at=r["expired_at"],
             )
-            for r in cur.execute("SELECT subject_key, relation_id, object_key, doc_id, evidence FROM entity_relations").fetchall()
+            for r in cur.execute(
+                "SELECT subject_key, relation_id, object_key, doc_id, evidence, valid_at, invalid_at, created_at, expired_at "
+                "FROM entity_relations WHERE expired_at IS NULL"
+            ).fetchall()
         )
         concept_map: dict[tuple[str, str], ConceptRelation] = {}
         for r in cur.execute("SELECT concept_a, concept_b, relation FROM concept_decisions ORDER BY cid").fetchall():
             concept_map[(str(r["concept_a"]), str(r["concept_b"]))] = str(r["relation"])  # type: ignore[assignment]
+
+        assertion_intervals: dict[tuple[str, str], TemporalIntervalV1] = {}
+        for r in cur.execute(
+            "SELECT doc_id, assertion_id, valid_at, invalid_at FROM assertions WHERE expired_at IS NULL"
+        ).fetchall():
+            if r["valid_at"] or r["invalid_at"]:
+                assertion_intervals[(str(r["doc_id"]), str(r["assertion_id"]))] = TemporalIntervalV1(
+                    valid_at=r["valid_at"],
+                    invalid_at=r["invalid_at"],
+                )
+
+        synd_groups: dict[str, str] = {}
+        for r in cur.execute("SELECT doc_id, syndication_group_id FROM documents").fetchall():
+            doc_id = str(r["doc_id"])
+            synd_groups[doc_id] = str(r["syndication_group_id"] or f"story_{doc_id}")
 
         return ResolutionSnapshotV1(
             version_id=self._version,
@@ -754,4 +1030,7 @@ class EntityResolver:
             entity_relations=rel_edges,
             concept_relations=concept_map,
             blocked_merges=tuple(blocked),
+            assertion_intervals=assertion_intervals,
+            syndication_groups=synd_groups,
+            independent_source_count=len(set(synd_groups.values())),
         )

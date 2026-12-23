@@ -15,9 +15,11 @@ from linguistic_core import (
     ScopeJudgmentV1,
     SumoRouteResultV1,
     compare_graphs,
+    intervals_overlap,
+    parse_temporal_interval,
 )
 from linguistic_core.entity_resolver import extract_explicit_acronyms
-from linguistic_core.multi_event_extractor import _sanitize_local_antecedent
+from linguistic_core.multi_event_extractor import UnmappedModifierV1, _sanitize_local_antecedent
 from linguistic_core.relation_assertion_v1 import FillerRefV1, RoleBindingV1
 
 
@@ -36,6 +38,9 @@ def _mk_assertion(
     scope: ScopeJudgmentV1 | None = None,
     bindings: tuple[tuple[str, str], ...] = (),
     metadata: tuple[ArgumentMetadataV1, ...] = (),
+    modifiers: tuple[UnmappedModifierV1, ...] = (),
+    valid_at: str | None = None,
+    invalid_at: str | None = None,
 ) -> ExtractedAssertionV1:
     dummy_route = SumoRouteResultV1(
         sentence=span,
@@ -64,6 +69,9 @@ def _mk_assertion(
             for rid, val in bindings
         ),
         argument_metadata=metadata,
+        unmapped_modifiers=modifiers,
+        valid_at=valid_at,
+        invalid_at=invalid_at,
         route_result=dummy_route,
     )
 
@@ -278,7 +286,9 @@ def test_local_antecedent_and_quantifier_concept_contradiction_in_compare_graphs
     base = compare_graphs(lc_050, g_whistle, g_aaro, require_participant_overlap=True, min_participant_overlap=0.5)
     assert len(base.polarity_contradictions) == 0
 
-    # With ADR-0044 resolver snapshot (local antecedent + concept overlap):
+    # With ADR-0044/0045 resolver snapshot (local antecedent + concept overlap):
+    # "UFO programs" ~ "UAP technologies" (`overlap`) is compatible in principle, so it grades as
+    # `overlap_tension` rather than a strict `polarity_contradiction`!
     with EntityResolver(":memory:") as resolver:
         resolver.ingest_graph("whistle", g_whistle)
         resolver.ingest_graph("aaro", g_aaro)
@@ -295,10 +305,336 @@ def test_local_antecedent_and_quantifier_concept_contradiction_in_compare_graphs
         doc_a_id="whistle",
         doc_b_id="aaro",
     )
-    assert len(resolved.polarity_contradictions) == 1
-    c = resolved.polarity_contradictions[0]
-    assert c.shared_frame == "Hiding_objects"
-    assert c.participant_overlap == 1.0
-    assert c.reason.startswith("quantifier_contradiction")
+    assert len(resolved.polarity_contradictions) == 0
+    assert len(resolved.overlap_tensions) == 1
+    t = resolved.overlap_tensions[0]
+    assert t.shared_frame == "Hiding_objects"
+    assert t.participant_overlap == 1.0
+    assert t.reason.startswith("overlap_tension(overlap:")
+    assert t.aligned_roles[0].match_relation == "overlap"
     # Document-local antecedent ("He" -> "Grusch") also unlocks Statement framing shift match!
     assert any(m.canonical_a == "lc:repeat.01" and m.canonical_b == "lc:attest.01" for m in resolved.matches)
+
+
+def test_directed_subset_vs_superset_graded_contradictions(lc_050: LinguisticCoreV2) -> None:
+    """ADR-0045: narrow-YES vs broad-NO is strict contradiction; broad-YES vs narrow-NO is overlap_tension."""
+    g_narrow_yes = ExtractedGraphV1(
+        text="Officials hid a flying disc.",
+        assertions=(
+            _mk_assertion(
+                "e1",
+                "hid",
+                "lc:hide.01",
+                scope=ScopeJudgmentV1(polarity="affirmed", modality="actual", aspect="completed"),
+                bindings=(("lc.roledef.hide.01.thing_hidden", "a flying disc"),),
+                metadata=(
+                    ArgumentMetadataV1(
+                        role_definition_id="lc.roledef.hide.01.thing_hidden",
+                        surface_text="a flying disc",
+                        reference_kind="generic",
+                        quantifier="exists",
+                    ),
+                ),
+            ),
+        ),
+    )
+    g_broad_no = ExtractedGraphV1(
+        text="Officials did not conceal any UAP.",
+        assertions=(
+            _mk_assertion(
+                "e1",
+                "conceal",
+                "lc:conceal.01",
+                scope=ScopeJudgmentV1(polarity="negated", modality="actual", aspect="completed"),
+                bindings=(("lc.roledef.conceal.01.thing_hidden", "any UAP"),),
+                metadata=(
+                    ArgumentMetadataV1(
+                        role_definition_id="lc.roledef.conceal.01.thing_hidden",
+                        surface_text="any UAP",
+                        reference_kind="quantified",
+                        quantifier="none",
+                    ),
+                ),
+            ),
+        ),
+    )
+    g_broad_yes = ExtractedGraphV1(
+        text="Officials hid a UAP.",
+        assertions=(
+            _mk_assertion(
+                "e1",
+                "hid",
+                "lc:hide.01",
+                scope=ScopeJudgmentV1(polarity="affirmed", modality="actual", aspect="completed"),
+                bindings=(("lc.roledef.hide.01.thing_hidden", "any UAP"),),
+                metadata=(
+                    ArgumentMetadataV1(
+                        role_definition_id="lc.roledef.hide.01.thing_hidden",
+                        surface_text="any UAP",
+                        reference_kind="generic",
+                        quantifier="exists",
+                    ),
+                ),
+            ),
+        ),
+    )
+    g_narrow_no = ExtractedGraphV1(
+        text="Officials did not conceal a flying disc.",
+        assertions=(
+            _mk_assertion(
+                "e1",
+                "conceal",
+                "lc:conceal.01",
+                scope=ScopeJudgmentV1(polarity="negated", modality="actual", aspect="completed"),
+                bindings=(("lc.roledef.conceal.01.thing_hidden", "a flying disc"),),
+                metadata=(
+                    ArgumentMetadataV1(
+                        role_definition_id="lc.roledef.conceal.01.thing_hidden",
+                        surface_text="a flying disc",
+                        reference_kind="generic",
+                        quantifier="none",
+                    ),
+                ),
+            ),
+        ),
+    )
+
+    with EntityResolver(":memory:") as resolver:
+        resolver.record_concept_relation("a flying disc", "any UAP", "subset", confidence=0.9, method="test")
+        snap = resolver.resolve()
+
+    # 1. Narrow YES ("a flying disc") vs Broad NO ("not any UAP") -> STRICT polarity_contradiction
+    strict = compare_graphs(lc_050, g_narrow_yes, g_broad_no, require_participant_overlap=True, resolution=snap)
+    assert len(strict.polarity_contradictions) == 1
+    assert len(strict.overlap_tensions) == 0
+    assert strict.polarity_contradictions[0].aligned_roles[0].match_relation == "subset"
+
+    # Symmetric order (Broad NO as A, Narrow YES as B) -> still STRICT polarity_contradiction
+    strict_rev = compare_graphs(lc_050, g_broad_no, g_narrow_yes, require_participant_overlap=True, resolution=snap)
+    assert len(strict_rev.polarity_contradictions) == 1
+    assert len(strict_rev.overlap_tensions) == 0
+    assert strict_rev.polarity_contradictions[0].aligned_roles[0].match_relation == "superset"
+
+    # 2. Broad YES ("a UAP") vs Narrow NO ("not a flying disc") -> compatible overlap_tension (NOT strict!)
+    compat = compare_graphs(lc_050, g_broad_yes, g_narrow_no, require_participant_overlap=True, resolution=snap)
+    assert len(compat.polarity_contradictions) == 0
+    assert len(compat.overlap_tensions) == 1
+    assert compat.overlap_tensions[0].reason.startswith("overlap_tension(superset:")
+
+
+def test_bitemporal_dateparser_and_temporal_change_classification(lc_050: LinguisticCoreV2) -> None:
+    """ADR-0045: non-overlapping real-world time windows classify as temporal_change, not contradiction."""
+    iv_2022 = parse_temporal_interval("in 2022")
+    iv_2025 = parse_temporal_interval("in 2025")
+    iv_since_2020 = parse_temporal_interval("since 2020")
+    iv_last_yr = parse_temporal_interval("last year", reference_time="2025-06-15")
+    iv_mar = parse_temporal_interval("in March 2023")
+    iv_range = parse_temporal_interval("from 2019 to 2022")
+    iv_pre1970 = parse_temporal_interval("before 1947")
+
+    assert iv_2022 and iv_2022.valid_at == "2022-01-01" and iv_2022.invalid_at == "2022-12-31"
+    assert iv_since_2020 and iv_since_2020.valid_at == "2020-01-01" and iv_since_2020.invalid_at is None
+    assert iv_last_yr and iv_last_yr.valid_at == "2024-01-01" and iv_last_yr.invalid_at == "2024-12-31"
+    assert iv_mar and iv_mar.valid_at == "2023-03-01" and iv_mar.invalid_at == "2023-03-31"
+    assert iv_range and iv_range.valid_at == "2019-01-01" and iv_range.invalid_at == "2022-12-31"
+    assert iv_pre1970 and iv_pre1970.valid_at is None and iv_pre1970.invalid_at == "1946-12-31"
+    assert intervals_overlap(iv_2022, iv_2025) is False
+    assert intervals_overlap(iv_2022, iv_since_2020) is True
+
+    g_2022 = ExtractedGraphV1(
+        text="Jane worked for Acme in 2022.",
+        assertions=(
+            _mk_assertion(
+                "e1",
+                "worked for",
+                "lc.state:employer",
+                kind="state_relation",
+                bindings=(
+                    ("lc.state.roledef.employer.employee", "Jane"),
+                    ("lc.state.roledef.employer.employer", "Acme"),
+                ),
+                modifiers=(UnmappedModifierV1(role_hint="time", text="in 2022"),),
+            ),
+        ),
+    )
+    g_2025 = ExtractedGraphV1(
+        text="Jane did not work for Acme last year.",
+        assertions=(
+            _mk_assertion(
+                "e1",
+                "work for",
+                "lc.state:employer",
+                kind="state_relation",
+                scope=ScopeJudgmentV1(polarity="negated", modality="actual", aspect="ongoing"),
+                bindings=(
+                    ("lc.state.roledef.employer.employee", "Jane"),
+                    ("lc.state.roledef.employer.employer", "Acme"),
+                ),
+                modifiers=(UnmappedModifierV1(role_hint="time", text="last year"),),
+            ),
+        ),
+    )
+    g_since_2020_no = ExtractedGraphV1(
+        text="Jane has not worked for Acme since 2020.",
+        assertions=(
+            _mk_assertion(
+                "e1",
+                "worked for",
+                "lc.state:employer",
+                kind="state_relation",
+                scope=ScopeJudgmentV1(polarity="negated", modality="actual", aspect="ongoing"),
+                bindings=(
+                    ("lc.state.roledef.employer.employee", "Jane"),
+                    ("lc.state.roledef.employer.employer", "Acme"),
+                ),
+                modifiers=(UnmappedModifierV1(role_hint="time", text="since 2020"),),
+            ),
+        ),
+    )
+
+    with EntityResolver(":memory:") as resolver:
+        resolver.ingest_graph("doc_2022", g_2022, published_at="2022-09-01")
+        resolver.ingest_graph("doc_2025", g_2025, published_at="2026-02-01")  # "last year" -> 2025!
+        resolver.ingest_graph("doc_dispute", g_since_2020_no, published_at="2026-03-01")
+        snap = resolver.resolve()
+
+        # Multi-source preservation: ingesting doc_dispute must NOT expire doc_2022's assertion!
+        assert snap.get_assertion_interval("doc_2022", "e1") is not None
+        assert snap.get_assertion_interval("doc_2025", "e1") is not None
+        assert snap.get_assertion_interval("doc_2025", "e1").valid_at == "2025-01-01"  # type: ignore[union-attr]
+
+    # 2022 (affirmed) vs 2025 (negated) -> temporal_change, NOT contradiction!
+    chg = compare_graphs(
+        lc_050,
+        g_2022,
+        g_2025,
+        require_participant_overlap=True,
+        resolution=snap,
+        doc_a_id="doc_2022",
+        doc_b_id="doc_2025",
+    )
+    assert len(chg.polarity_contradictions) == 0
+    assert len(chg.temporal_changes) == 1
+    assert chg.temporal_changes[0].reason.startswith("non_overlapping_time(")
+
+    # 2022 (affirmed) vs since 2020 (negated) -> overlapping window -> STRICT contradiction!
+    dispute = compare_graphs(
+        lc_050,
+        g_2022,
+        g_since_2020_no,
+        require_participant_overlap=True,
+        resolution=snap,
+        doc_a_id="doc_2022",
+        doc_b_id="doc_dispute",
+    )
+    assert len(dispute.polarity_contradictions) == 1
+    assert len(dispute.temporal_changes) == 0
+
+
+def test_datasketch_syndication_deduplication_and_sqlite_persistence(tmp_path: Path) -> None:
+    """ADR-0045: near-duplicate wire reposts collapse into 1 syndication group across DB restarts."""
+    db_file = tmp_path / "syndication.sqlite"
+    wire_1 = (
+        "Global semiconductor markets rallied sharply on Tuesday after central bank officials announced "
+        "an unexpected interest rate cut during the quarterly policy meeting in Washington."
+    )
+    wire_2 = (
+        "Global semiconductor markets rallied sharply on Tuesday following central bank officials announcing "
+        "an unexpected interest rate cut during the quarterly policy meeting in Washington today."
+    )
+    wire_3 = (
+        "Global semiconductor markets rallied sharply on Tuesday after central bank officials announced "
+        "an unexpected interest rate cut during the quarterly policy meeting in Washington, analysts said."
+    )
+    distinct_story = (
+        "City planning commissioners approved new downtown transit zoning rules for commercial buildings "
+        "and pedestrian plazas along the riverfront corridor."
+    )
+
+    with EntityResolver(db_file, syndication_threshold=0.5) as resolver:
+        resolver.ingest_graph("outlet_a", ExtractedGraphV1(text=wire_1))
+        resolver.ingest_graph("outlet_b", ExtractedGraphV1(text=wire_2))
+        resolver.ingest_graph("local_news", ExtractedGraphV1(text=distinct_story))
+        snap1 = resolver.resolve()
+        assert snap1.syndication_groups["outlet_a"] == snap1.syndication_groups["outlet_b"]
+        assert snap1.syndication_groups["outlet_a"] != snap1.syndication_groups["local_news"]
+        assert snap1.independent_source_count == 2
+
+    # Reopen persisted SQLite DB and ingest a 3rd syndicated repost -> LSH rebuild catches it!
+    with EntityResolver(db_file, syndication_threshold=0.5) as resolver2:
+        resolver2.ingest_graph("outlet_c", ExtractedGraphV1(text=wire_3))
+        snap2 = resolver2.resolve()
+        assert snap2.syndication_groups["outlet_c"] == snap2.syndication_groups["outlet_a"]
+        assert snap2.independent_source_count == 2
+
+
+def test_anti_bridge_clustering_prevents_bare_mention_chaining_homonyms() -> None:
+    """ADR-0045: a bare 'Alex Morgan' must never bridge 'Alex Morgan (surgeon)' and 'Alex Morgan (engineer)'."""
+    with EntityResolver(":memory:") as resolver:
+        resolver.ingest_graph(
+            "doc_surgeon",
+            ExtractedGraphV1(
+                text="Alex Morgan performed surgery.",
+                assertions=(
+                    _mk_assertion("e1", "performed", "lc:perform.01", bindings=(("lc.roledef.perform.01.agent", "Alex Morgan"),)),
+                ),
+            ),
+        )
+        resolver.ingest_graph(
+            "doc_bare",
+            ExtractedGraphV1(
+                text="Alex Morgan spoke at the conference.",
+                assertions=(
+                    _mk_assertion("e1", "spoke", "lc:speak.01", bindings=(("lc.roledef.speak.01.speaker", "Alex Morgan"),)),
+                ),
+            ),
+        )
+        resolver.ingest_graph(
+            "doc_engineer",
+            ExtractedGraphV1(
+                text="Alex Morgan wrote the compiler.",
+                assertions=(
+                    _mk_assertion("e1", "wrote", "lc:write.01", bindings=(("lc.roledef.write.01.writer", "Alex Morgan"),)),
+                ),
+            ),
+        )
+        resolver.record_property("doc_surgeon", "Alex Morgan", "lc.state:occupation", "surgeon")
+        resolver.record_property("doc_engineer", "Alex Morgan", "lc.state:occupation", "software engineer")
+
+        # Also check that non-overlapping time-varying employers do NOT falsely split the same person!
+        resolver.ingest_graph(
+            "doc_sam_1",
+            ExtractedGraphV1(
+                text="Sam Rivera worked at Acme.",
+                assertions=(
+                    _mk_assertion("e1", "worked", "lc:work.01", bindings=(("lc.roledef.work.01.worker", "Sam Rivera"),)),
+                ),
+            ),
+        )
+        resolver.ingest_graph(
+            "doc_sam_2",
+            ExtractedGraphV1(
+                text="Sam Rivera worked at Beta.",
+                assertions=(
+                    _mk_assertion("e1", "worked", "lc:work.01", bindings=(("lc.roledef.work.01.worker", "Sam Rivera"),)),
+                ),
+            ),
+        )
+        resolver.record_property(
+            "doc_sam_1", "Sam Rivera", "lc.state:employer", "Acme", valid_at="2019-01-01", invalid_at="2021-12-31"
+        )
+        resolver.record_property(
+            "doc_sam_2", "Sam Rivera", "lc.state:employer", "Beta", valid_at="2022-01-01", invalid_at="2025-12-31"
+        )
+
+        snap = resolver.resolve()
+
+        # Surgeon and software engineer stay separate, and bare mention does NOT bridge them!
+        assert snap.entities_match("Alex Morgan", "Alex Morgan", doc_a="doc_surgeon", doc_b="doc_engineer") is False
+        assert snap.entities_match("Alex Morgan", "Alex Morgan", doc_a="doc_surgeon", doc_b="doc_bare") is False
+        assert snap.entities_match("Alex Morgan", "Alex Morgan", doc_a="doc_engineer", doc_b="doc_bare") is False
+        assert any("disjoint_attribute_guard" in r for _, _, r in snap.blocked_merges)
+        assert any("ambiguous_bridge:alex morgan" in r for _, _, r in snap.blocked_merges)
+
+        # Sequential employers in non-overlapping years still merge cleanly!
+        assert snap.entities_match("Sam Rivera", "Sam Rivera", doc_a="doc_sam_1", doc_b="doc_sam_2") is True

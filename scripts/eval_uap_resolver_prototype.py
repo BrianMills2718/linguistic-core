@@ -84,11 +84,13 @@ def main() -> int:
     )
 
     # Arm A: Baseline (no resolution snapshot, strict token overlap >= 0.25)
-    base_matches = base_contra = base_div = 0
+    base_matches = base_contra = base_tension = base_temp = base_div = 0
     for sa, sb in itertools.combinations([s.slug for s in SOURCES], 2):
         cmp = compare_graphs(lc, graphs[sa], graphs[sb], require_participant_overlap=True, min_participant_overlap=0.25)
         base_matches += len(cmp.matches)
         base_contra += len(cmp.polarity_contradictions)
+        base_tension += len(cmp.overlap_tensions)
+        base_temp += len(cmp.temporal_changes)
         base_div += len(cmp.modality_divergences)
 
     # Arm B: ADR-0044 SQLite EntityResolver + candidate-event-driven Jev adjudication (decoupled from participant filter!)
@@ -109,7 +111,13 @@ def main() -> int:
             cand = compare_graphs(
                 lc, ga, gb, require_participant_overlap=False, resolution=prelim_snap, doc_a_id=sa, doc_b_id=sb
             )
-            for item in [*cand.polarity_contradictions, *cand.modality_divergences, *cand.matches]:
+            for item in [
+                *cand.polarity_contradictions,
+                *cand.overlap_tensions,
+                *cand.temporal_changes,
+                *cand.modality_divergences,
+                *cand.matches,
+            ]:
                 if item.shared_frame in ("Statement", "Text_creation", "Communication"):
                     continue
                 aa, ab = by_a[item.assertion_a_id], by_b[item.assertion_b_id]
@@ -163,9 +171,11 @@ def main() -> int:
     for ta, tb, rel, conf in con_res:
         print(f"    {ta!r} <-> {tb!r} => {rel} ({conf:.2f})")
 
-    # Re-run strict comparison with frozen ADR-0044 snapshot
+    # Re-run strict comparison with frozen ADR-0044/0045 snapshot
     res_matches: list[dict] = []
     res_contra: list[dict] = []
+    res_tensions: list[dict] = []
+    res_temp: list[dict] = []
     res_div: list[dict] = []
     for sa, sb in itertools.combinations([s.slug for s in SOURCES], 2):
         ga, gb = graphs[sa], graphs[sb]
@@ -181,7 +191,13 @@ def main() -> int:
             doc_a_id=sa,
             doc_b_id=sb,
         )
-        for bucket, items in ((res_matches, cmp.matches), (res_contra, cmp.polarity_contradictions), (res_div, cmp.modality_divergences)):
+        for bucket, items in (
+            (res_matches, cmp.matches),
+            (res_contra, cmp.polarity_contradictions),
+            (res_tensions, cmp.overlap_tensions),
+            (res_temp, cmp.temporal_changes),
+            (res_div, cmp.modality_divergences),
+        ):
             for it in items:
                 bucket.append(
                     {
@@ -194,17 +210,26 @@ def main() -> int:
                 )
 
     print("\n=== BEFORE vs. AFTER (Strict Participant-Anchored, overlap >= 0.25) ===")
-    print(f"  Arm A (Baseline, resolution=None):    matches={base_matches}, contradictions={base_contra}, divergences={base_div}")
-    print(f"  Arm B (ADR-0044 frozen snapshot):     matches={len(res_matches)}, contradictions={len(res_contra)}, divergences={len(res_div)}")
+    print(
+        f"  Arm A (Baseline, resolution=None):    matches={base_matches}, contradictions={base_contra}, "
+        f"overlap_tensions={base_tension}, temporal_changes={base_temp}, divergences={base_div}"
+    )
+    print(
+        f"  Arm B (ADR-0044/0045 snapshot):       matches={len(res_matches)}, contradictions={len(res_contra)}, "
+        f"overlap_tensions={len(res_tensions)}, temporal_changes={len(res_temp)}, divergences={len(res_div)}"
+    )
 
-    print("\n=== PROMOTED POLARITY CONTRADICTIONS (Arm B) ===")
-    for item in res_contra:
-        roles = "; ".join(f"{r['shared_role']}:{r['filler_a']}~{r['filler_b']}({r['filler_match']})" for r in item["aligned_roles"])
-        print(
-            f"  [{item['doc_a']}] {item['span_a']!r}({item['canonical_a']}) <-> "
-            f"[{item['doc_b']}] {item['span_b']!r}({item['canonical_b']}) "
-            f"| via={item['vocabulary_match_via']} | reason={item['reason']} | overlap={item['participant_overlap']} | {roles}"
-        )
+    print("\n=== PROMOTED STRICT CONTRADICTIONS & OVERLAP TENSIONS (Arm B) ===")
+    for label, bucket in (("STRICT CONTRADICTION", res_contra), ("OVERLAP TENSION", res_tensions)):
+        for item in bucket:
+            roles = "; ".join(
+                f"{r['shared_role']}:{r['filler_a']}~{r['filler_b']}({r['match_relation']})" for r in item["aligned_roles"]
+            )
+            print(
+                f"  [{label}] [{item['doc_a']}] {item['span_a']!r}({item['canonical_a']}) <-> "
+                f"[{item['doc_b']}] {item['span_b']!r}({item['canonical_b']}) "
+                f"| via={item['vocabulary_match_via']} | reason={item['reason']} | overlap={item['participant_overlap']} | {roles}"
+            )
 
     print("\n=== PROMOTED MODALITY DIVERGENCES (Arm B) ===")
     for item in res_div:
@@ -230,8 +255,21 @@ def main() -> int:
         "resolved_pronouns": resolved_pronouns,
         "ref_kind_counts": ref_kind_counts,
         "quant_counts": quant_counts,
-        "baseline_strict": {"matches": base_matches, "contradictions": base_contra, "divergences": base_div},
-        "resolved_strict": {"matches": len(res_matches), "contradictions": len(res_contra), "divergences": len(res_div)},
+        "baseline_strict": {
+            "matches": base_matches,
+            "contradictions": base_contra,
+            "overlap_tensions": base_tension,
+            "temporal_changes": base_temp,
+            "divergences": base_div,
+        },
+        "resolved_strict": {
+            "matches": len(res_matches),
+            "contradictions": len(res_contra),
+            "overlap_tensions": len(res_tensions),
+            "temporal_changes": len(res_temp),
+            "divergences": len(res_div),
+        },
+        "independent_source_count": final_snap.independent_source_count,
         "identity_verdicts": [
             {"a": ta, "b": tb, "verdict": v, "confidence": round(c, 4), "part_of_direction": p}
             for ta, tb, v, c, p in id_res
@@ -242,25 +280,27 @@ def main() -> int:
         ],
         "part_of_edges": [e.model_dump() for e in final_snap.entity_relations],
         "promoted_contradictions": res_contra,
+        "promoted_overlap_tensions": res_tensions,
+        "promoted_temporal_changes": res_temp,
         "promoted_divergences": res_div,
         "promoted_matches": res_matches,
     }
     (out_dir / "summary.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
 
     md = [
-        "# ADR-0044 Prototype Evaluation: Local Coref, Reversible Resolver & Quantifier-Aware Comparison",
+        "# ADR-0044/0045 Prototype Evaluation: Local Coref, Reversible Resolver & Graded Bi-Temporal Comparison",
         "",
-        f"- **Corpus:** Exact 5 verbatim CC BY-SA UAP excerpts from `evaluation/uap_framing_study/`",
+        f"- **Corpus:** Exact 5 verbatim CC BY-SA UAP excerpts from `evaluation/uap_framing_study/` (`{final_snap.independent_source_count}` independent syndication groups)",
         f"- **Cost:** `${extract_cost:.5f}` extraction + `${adj_cost:.5f}` Jev adjudication = **`${extract_cost + adj_cost:.5f}` total**",
         f"- **Local coreference:** `{resolved_pronouns} / {bare_pronouns}` bare pronouns resolved to verified in-passage antecedents",
         f"- **Reference kinds:** `{ref_kind_counts}` | **Quantifiers:** `{quant_counts}`",
         "",
         "## Before vs. After (`compare_graphs(require_participant_overlap=True, min_participant_overlap=0.25)`)",
         "",
-        "| Arm | Anchored Matches | Anchored Contradictions | Anchored Divergences |",
-        "| --- | ---: | ---: | ---: |",
-        f"| **Arm A — Baseline (`resolution=None`)** | `{base_matches}` | `{base_contra}` | `{base_div}` |",
-        f"| **Arm B — ADR-0044 Frozen Snapshot** | `{len(res_matches)}` | `{len(res_contra)}` | `{len(res_div)}` |",
+        "| Arm | Anchored Matches | Strict Contradictions | Overlap Tensions | Temporal Changes | Divergences |",
+        "| --- | ---: | ---: | ---: | ---: | ---: |",
+        f"| **Arm A — Baseline (`resolution=None`)** | `{base_matches}` | `{base_contra}` | `{base_tension}` | `{base_temp}` | `{base_div}` |",
+        f"| **Arm B — ADR-0044/0045 Frozen Snapshot** | `{len(res_matches)}` | `{len(res_contra)}` | `{len(res_tensions)}` | `{len(res_temp)}` | `{len(res_div)}` |",
         "",
         "## Adjudicated Identity & Directed `PART_OF` Verdicts",
         "",
@@ -280,17 +320,18 @@ def main() -> int:
         md.append(f"| `{ta}` | `{tb}` | `{r}` | `{conf:.2f}` |")
     md += [
         "",
-        "## Promoted Anchored Polarity Contradictions (Arm B)",
+        "## Promoted Strict Contradictions & Overlap Tensions (Arm B)",
         "",
-        "| Source A | Source B | Span A -> B | Matched Via | Reason | Overlap | Aligned Roles |",
-        "| --- | --- | --- | --- | --- | ---: | --- |",
+        "| Grade | Source A | Source B | Span A -> B | Matched Via | Reason | Overlap | Aligned Roles |",
+        "| --- | --- | --- | --- | --- | --- | ---: | --- |",
     ]
-    for it in res_contra:
-        roles = "; ".join(f"`{r['shared_role']}`: `{r['filler_a']}` ~ `{r['filler_b']}`" for r in it["aligned_roles"]) or "—"
-        md.append(
-            f"| `{it['doc_a']}` | `{it['doc_b']}` | `{it['span_a']}` (`{it['canonical_a']}`) <-> `{it['span_b']}` (`{it['canonical_b']}`) | "
-            f"`{it['vocabulary_match_via']}` | `{it['reason']}` | `{it['participant_overlap']:.2f}` | {roles} |"
-        )
+    for grade, bucket in (("`polarity_contradiction`", res_contra), ("`overlap_tension`", res_tensions)):
+        for it in bucket:
+            roles = "; ".join(f"`{r['shared_role']}`: `{r['filler_a']}` ~ `{r['filler_b']}` ({r['match_relation']})" for r in it["aligned_roles"]) or "—"
+            md.append(
+                f"| {grade} | `{it['doc_a']}` | `{it['doc_b']}` | `{it['span_a']}` (`{it['canonical_a']}`) <-> `{it['span_b']}` (`{it['canonical_b']}`) | "
+                f"`{it['vocabulary_match_via']}` | `{it['reason']}` | `{it['participant_overlap']:.2f}` | {roles} |"
+            )
     (out_dir / "REPORT.md").write_text("\n".join(md) + "\n", encoding="utf-8")
     return 0
 
