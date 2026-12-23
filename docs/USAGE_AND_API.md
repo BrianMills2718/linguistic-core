@@ -1,4 +1,4 @@
-# Usage & Python API Reference (`linguistic-core` v0.5.1)
+# Usage & Python API Reference (`linguistic-core` `main` / `v0.5.1` release)
 
 Practical guide to installing `linguistic-core`, running the CLI, and calling the v2 Python components (`LinguisticCoreV2`, `JevSumoRouter`, `MultiEventExtractor`, `compare_graphs`, `EntityResolver`, and `temporal`).
 
@@ -6,20 +6,24 @@ Practical guide to installing `linguistic-core`, running the CLI, and calling th
 
 ## 1. Installation & Environment
 
-### From the standalone `v0.5.1` wheel (no repo checkout required)
+### From the published `v0.5.1` wheel (pack `0.5.0`, router, extractor, 4-way `compare_graphs`)
 
 ```bash
 uv pip install https://github.com/BrianMills2718/linguistic-core/releases/download/v0.5.1/linguistic_core-0.5.1-py3-none-any.whl
 ```
 
-Runtime dependencies are minimal: `pydantic>=2.8.0`, `PyYAML>=6.0.1`, `dateparser>=1.5.1`, and `datasketch>=2.1.0` (Python `>=3.11`). Optional vector candidate retrieval (`[vector]`) adds `sqlite-vec>=0.1.9` and `fastembed>=0.10.0` (ONNX CPU, zero PyTorch). Both `ontology_packs/linguistic_core/0.5.0/` (plus `0.1.0`–`0.4.0`) and `data/sumo_plus.db` are bundled directly inside the wheel.
+The published `v0.5.1` wheel bundles `ontology_packs/linguistic_core/0.5.0/` (plus `0.1.0`–`0.4.0`) and `data/sumo_plus.db` with only `pydantic>=2.8.0` and `PyYAML>=6.0.1` (Python `>=3.11`).
 
-### From a local development checkout
+### From `main` (local checkout — includes ADRs `0044`–`0046`: `EntityResolver`, `temporal`, graded 6-way `compare_graphs`)
 
 ```bash
 uv sync --extra dev
-uv run --extra dev pytest -q
+# Optional ONNX CPU vector candidate retrieval (sqlite-vec + fastembed, zero PyTorch):
+uv sync --extra dev --extra vector
+uv run python -m pytest -q
 ```
+
+Runtime dependencies on `main` are `pydantic>=2.8.0`, `PyYAML>=6.0.1`, `dateparser>=1.5.1`, and `datasketch>=2.1.0` (Python `>=3.11`), plus optional `[vector]` (`sqlite-vec>=0.1.9`, `fastembed>=0.10.0`). Both `ontology_packs/linguistic_core/0.5.0/` (plus `0.1.0`–`0.4.0`) and `data/sumo_plus.db` remain bundled.
 
 ### API key for live Jev / Decomposer calls
 
@@ -184,7 +188,7 @@ Each `AssertionComparisonV1` reports:
 
 ---
 
-## 7. Reversible SQLite Entity Resolver & Bi-Temporal Helpers (`EntityResolver`, `temporal`)
+## 7. Reversible SQLite Entity Resolver & Bi-Temporal Helpers (`EntityResolver`, `temporal` — on `main`, post-`v0.5.1`)
 
 Modules: `src/linguistic_core/entity_resolver.py`, `src/linguistic_core/temporal.py` (see [ADR-0044](adr/0044-local-reference-grounding-and-quantified-comparison.md), [ADR-0045](adr/0045-bitemporal-graded-comparison-and-syndication-dedup.md), [ADR-0046](adr/0046-hybrid-sqlite-vec-and-event-first-candidate-generation.md))
 
