@@ -405,3 +405,199 @@ def test_compiler_refuses_duplicate_roles_and_050_pack_has_unique_roles(tmp_path
     assert {r["local_name"] for r in down_arg4} == {"axis", "anchor"}
     arg_pos_dups = [k for k, v in Counter((r["predicate_id"], r["arg_position"]) for r in rows).items() if v > 1]
     assert arg_pos_dups == [("lc:down.03", "ARG4")]
+
+
+def test_shared_framenet_opposites_never_match_or_contradict(lc_050: LinguisticCoreV2) -> None:
+    """Opposites in the same FrameNet frame (increase/decrease, win/lose, love/hate, buy/steal) return `related`."""
+    def _mk_pred(cid: str, pol: str, role_vals: list[tuple[int, str]]) -> ExtractedAssertionV1:
+        p = lc_050.get_predicate(cid)
+        assert p is not None
+        return _mk_assertion(
+            "e1",
+            cid,
+            cid,
+            scope=ScopeJudgmentV1(polarity=pol, modality="actual", aspect="completed"),  # type: ignore[arg-type]
+            bindings=tuple((p.roles[idx].role_definition_id, val) for idx, val in role_vals),
+        )
+
+    pairs = [
+        (_mk_pred("lc:increase.01", "affirmed", [(1, "rates")]), _mk_pred("lc:decrease.01", "affirmed", [(1, "rates")])),
+        (_mk_pred("lc:increase.01", "affirmed", [(1, "rates")]), _mk_pred("lc:decrease.01", "negated", [(1, "rates")])),
+        (_mk_pred("lc:win.01", "affirmed", [(0, "Alice"), (1, "race")]), _mk_pred("lc:lose.03", "affirmed", [(0, "Alice"), (1, "race")])),
+        (_mk_pred("lc:love.01", "affirmed", [(0, "Alice"), (1, "Bob")]), _mk_pred("lc:hate.01", "affirmed", [(0, "Alice"), (1, "Bob")])),
+        (_mk_pred("lc:buy.01", "affirmed", [(0, "Alice"), (1, "car")]), _mk_pred("lc:steal.01", "negated", [(0, "Alice"), (1, "car")])),
+    ]
+    for a, b in pairs:
+        cmp = compare_assertions(lc_050, a, b)
+        assert cmp.relation in ("related", "undecidable"), f"{a.canonical_id} vs {b.canonical_id} got {cmp.relation}"
+        assert cmp.relation not in ("match", "polarity_contradiction")
+
+
+def test_asymmetric_unbound_roles_nested_contradiction_multi_filler_and_unicode(lc_050: LinguisticCoreV2) -> None:
+    """Guard against asymmetric missing roles, contradictory nested events, multi-filler truncation, and Unicode names."""
+    acq = lc_050.get_predicate("acquire.01")
+    own = lc_050.get_predicate("own.01")
+    assert acq is not None and own is not None
+    r0 = next(r.role_definition_id for r in acq.roles if r.arg_position == "ARG0")
+    r1 = next(r.role_definition_id for r in acq.roles if r.arg_position == "ARG1")
+
+    # 1. Asymmetric unbound role: "Alice acquired [unbound]" vs "Alice did not acquire Beta" -> undecidable!
+    a_unbound = _mk_assertion("e1", "acquired", "lc:acquire.01", bindings=((r0, "Alice"),))
+    b_bound = _mk_assertion(
+        "e1", "acquire", "lc:acquire.01", scope=ScopeJudgmentV1(polarity="negated"), bindings=((r0, "Alice"), (r1, "Beta"))
+    )
+    cmp_asym = compare_assertions(lc_050, a_unbound, b_bound)
+    assert cmp_asym.relation == "undecidable"
+    assert cmp_asym.reason.startswith("asymmetric_unbound_roles(")
+
+    # 2. Cross-linked state with unaligned object role: "Meta owns WhatsApp" vs "Instagram is not owned by Meta" -> undecidable!
+    a_own = _mk_assertion(
+        "e1", "owns", "lc:own.01", bindings=((own.roles[0].role_definition_id, "Meta"), (own.roles[1].role_definition_id, "WhatsApp"))
+    ).model_copy(update={"related_state_ids": ("lc.state:owned_by",)})
+    b_own = _mk_assertion(
+        "e1",
+        "owned by",
+        "lc.state:owned_by",
+        kind="state_relation",
+        scope=ScopeJudgmentV1(polarity="negated"),
+        bindings=(("lc.state.roledef.owned_by.owned_entity", "Instagram"), ("lc.state.roledef.owned_by.owner", "Meta")),
+    )
+    assert compare_assertions(lc_050, a_own, b_own).relation == "undecidable"
+
+    # 3. Nested contradictory child events must NEVER make outer claims match!
+    g_claim_yes = ExtractedGraphV1(
+        text="Bob claimed Alice acquired Acme.",
+        assertions=(
+            _mk_assertion("e1", "acquired", "lc:acquire.01", bindings=((r0, "Alice"), (r1, "Acme"))),
+            _mk_assertion(
+                "e2",
+                "claimed",
+                "lc:claim.01",
+                bindings=(("lc.roledef.claim.01.claimer_asserter", "Bob"),),
+                event_bindings=(("lc.roledef.claim.01.thing_claimed", "e1"),),
+            ),
+        ),
+    )
+    g_claim_no = ExtractedGraphV1(
+        text="Bob claimed Alice did not acquire Acme.",
+        assertions=(
+            _mk_assertion(
+                "e1", "acquire", "lc:acquire.01", scope=ScopeJudgmentV1(polarity="negated"), bindings=((r0, "Alice"), (r1, "Acme"))
+            ),
+            _mk_assertion(
+                "e2",
+                "claimed",
+                "lc:claim.01",
+                bindings=(("lc.roledef.claim.01.claimer_asserter", "Bob"),),
+                event_bindings=(("lc.roledef.claim.01.thing_claimed", "e1"),),
+            ),
+        ),
+    )
+    cmp_nested = compare_graphs(lc_050, g_claim_yes, g_claim_no)
+    assert len(cmp_nested.matches) == 0
+    assert len(cmp_nested.polarity_contradictions) == 1
+
+    # 4. Multi-filler role comparison is order-independent and never drops fillers after index 0
+    a_multi = _mk_assertion("e1", "acquired", "lc:acquire.01", bindings=((r0, "Alice"), (r0, "Bob"), (r1, "Acme")))
+    b_multi_diff = _mk_assertion(
+        "e1", "acquire", "lc:acquire.01", scope=ScopeJudgmentV1(polarity="negated"), bindings=((r0, "Alice"), (r0, "Carol"), (r1, "Acme"))
+    )
+    b_multi_reordered = _mk_assertion("e1", "acquired", "lc:acquire.01", bindings=((r0, "Bob"), (r0, "Alice"), (r1, "Acme")))
+    assert compare_assertions(lc_050, a_multi, b_multi_diff).relation == "distinct"
+    assert compare_assertions(lc_050, a_multi, b_multi_reordered).relation == "match"
+
+    # 5. Symmetric state relation (spouse(Alice, Bob) == spouse(Bob, Alice)) + Unicode names
+    sp_a = _mk_assertion(
+        "e1", "married", "lc.state:spouse", kind="state_relation",
+        bindings=(("lc.state.roledef.spouse.subject", "Иван Иванов"), ("lc.state.roledef.spouse.object", "Анна Петрова")),
+    )
+    sp_b = _mk_assertion(
+        "e1", "married", "lc.state:spouse", kind="state_relation",
+        bindings=(("lc.state.roledef.spouse.subject", "Анна Петрова"), ("lc.state.roledef.spouse.object", "Иван Иванов")),
+    )
+    assert compare_assertions(lc_050, sp_a, sp_b).relation == "match"
+
+
+def test_pronoun_overwrite_directed_part_of_fts_reingest_and_temporal_determinism(lc_050: LinguisticCoreV2) -> None:
+    """Reproduce and verify fixes for multi-speaker pronouns, directed is_related, FTS re-ingest, and temporal determinism."""
+    from linguistic_core import ArgumentMetadataV1, EntityResolver, intervals_overlap, parse_temporal_interval
+
+    # 1. Multi-speaker document with repeated "he" must NOT overwrite earlier speaker in EntityResolver
+    g_two = ExtractedGraphV1(
+        text="Grusch testified he saw craft. Kirkpatrick said he found nothing.",
+        assertions=(
+            _mk_assertion(
+                "e1", "saw", "lc:see.01",
+                bindings=(("lc.roledef.see.01.viewer", "he"), ("lc.roledef.see.01.thing_viewed", "craft")),
+            ).model_copy(
+                update={
+                    "argument_metadata": (
+                        ArgumentMetadataV1(
+                            role_definition_id="lc.roledef.see.01.viewer",
+                            surface_text="he",
+                            reference_kind="individual",
+                            antecedent_text="Grusch",
+                        ),
+                    )
+                }
+            ),
+            _mk_assertion(
+                "e2", "found", "lc:find.01",
+                bindings=(("lc.roledef.find.01.finder", "he"), ("lc.roledef.find.01.thing_found", "nothing")),
+            ).model_copy(
+                update={
+                    "argument_metadata": (
+                        ArgumentMetadataV1(
+                            role_definition_id="lc.roledef.find.01.finder",
+                            surface_text="he",
+                            reference_kind="individual",
+                            antecedent_text="Kirkpatrick",
+                        ),
+                    )
+                }
+            ),
+        ),
+    )
+    g_other = ExtractedGraphV1(
+        text="Kirkpatrick did not see craft.",
+        assertions=(
+            _mk_assertion(
+                "e1", "see", "lc:see.01",
+                scope=ScopeJudgmentV1(polarity="negated"),
+                bindings=(("lc.roledef.see.01.viewer", "Kirkpatrick"), ("lc.roledef.see.01.thing_viewed", "craft")),
+            ),
+        ),
+    )
+    with EntityResolver(":memory:") as er:
+        er.ingest_graph("doc1", g_two)
+        er.ingest_graph("doc2", g_other)
+        # Re-ingesting doc2 must NOT duplicate mentions_fts rows
+        fts_before = er._conn.execute("SELECT COUNT(*) FROM mentions_fts").fetchone()[0]
+        er.ingest_graph("doc2", g_other)
+        fts_after = er._conn.execute("SELECT COUNT(*) FROM mentions_fts").fetchone()[0]
+        assert fts_after == fts_before
+
+        # Directed part_of must NOT return True in reversed direction
+        er.record_entity_relation("AARO", "lc.state:part_of", "Department of Defense")
+        snap = er.resolve()
+        assert snap.is_related("AARO", "Department of Defense", relation_id="lc.state:part_of") is True
+        assert snap.is_related("Department of Defense", "AARO", relation_id="lc.state:part_of") is False
+        assert snap.is_related("Department of Defense", "AARO", relation_id="lc.state:part_of", directed=False) is True
+
+        cmp = compare_graphs(lc_050, g_two, g_other, resolution=snap, doc_a_id="doc1", doc_b_id="doc2")
+        assert len(cmp.polarity_contradictions) == 0
+
+    # 2. Temporal determinism & exclusive "after YYYY" + decade support
+    iv_after = parse_temporal_interval("after 2023")
+    iv_2023 = parse_temporal_interval("in 2023")
+    assert iv_after is not None and iv_after.valid_at == "2024-01-01" and iv_after.invalid_at is None
+    assert intervals_overlap(iv_after, iv_2023) is False
+
+    iv_90s = parse_temporal_interval("in the 1990s")
+    assert iv_90s is not None and iv_90s.valid_at == "1990-01-01" and iv_90s.invalid_at == "1999-12-31"
+    assert intervals_overlap(iv_90s, parse_temporal_interval("in 1995")) is True
+
+    # Without reference_time, relative/year-less expressions MUST return None (never anchor to system clock!)
+    assert parse_temporal_interval("March 15") is None
+    assert parse_temporal_interval("yesterday") is None
+    assert parse_temporal_interval("5 years") is None

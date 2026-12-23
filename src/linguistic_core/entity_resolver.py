@@ -217,6 +217,7 @@ class ResolutionSnapshotV1(_Strict):
     cluster_by_doc_mention: dict[tuple[str, str], str] = {}
     cluster_by_norm: dict[str, str] = {}
     local_antecedents: dict[tuple[str, str], str] = {}
+    local_antecedents_by_assertion: dict[tuple[str, str, str], str] = {}
     entity_relations: tuple[EntityRelationEdgeV1, ...] = ()
     concept_relations: dict[tuple[str, str], ConceptRelation] = {}
     blocked_merges: tuple[tuple[str, str, str], ...] = ()
@@ -229,10 +230,21 @@ class ResolutionSnapshotV1(_Strict):
             return None
         return self.assertion_intervals.get((doc_id, assertion_id))
 
-    def resolve_local_text(self, text: str, *, doc_id: str | None = None) -> str:
-        """Resolve a verified document-local antecedent (e.g. 'He' -> 'Grusch') if present."""
+    def resolve_local_text(
+        self,
+        text: str,
+        *,
+        doc_id: str | None = None,
+        assertion_id: str | None = None,
+    ) -> str:
+        """Resolve a verified document-local antecedent (assertion-scoped first, then unambiguous doc-wide)."""
         if doc_id is not None:
-            ant = self.local_antecedents.get((doc_id, text.strip().lower()))
+            key = text.strip().lower()
+            if assertion_id is not None:
+                scoped = self.local_antecedents_by_assertion.get((doc_id, assertion_id, key))
+                if scoped:
+                    return scoped
+            ant = self.local_antecedents.get((doc_id, key))
             if ant:
                 return ant
         return text
@@ -289,6 +301,7 @@ class ResolutionSnapshotV1(_Strict):
         relation_id: str = "lc.state:part_of",
         doc_a: str | None = None,
         doc_b: str | None = None,
+        directed: bool = True,
     ) -> bool:
         ea = self.resolve_entity_id(a, doc_id=doc_a) or normalize_mention_text(a)
         eb = self.resolve_entity_id(b, doc_id=doc_b) or normalize_mention_text(b)
@@ -297,7 +310,9 @@ class ResolutionSnapshotV1(_Strict):
                 continue
             es = self.cluster_by_norm.get(edge.subject_key, edge.subject_key)
             eo = self.cluster_by_norm.get(edge.object_key, edge.object_key)
-            if (es == ea and eo == eb) or (es == eb and eo == ea):
+            if es == ea and eo == eb:
+                return True
+            if not directed and es == eb and eo == ea:
                 return True
         return False
 
@@ -670,6 +685,12 @@ class EntityResolver:
                 method="explicit_text_acronym",
                 evidence=f"doc={doc_id}: combined parenthetical acronym",
             )
+
+        # Remove any stale FTS5 rows for this doc_id before re-inserting so re-ingest never duplicates FTS entries
+        cur.execute(
+            "DELETE FROM mentions_fts WHERE mention_id IN (SELECT mention_id FROM mentions WHERE doc_id = ?)",
+            (doc_id,),
+        )
 
         inserted = 0
         for a in graph.assertions:
@@ -1219,25 +1240,33 @@ class EntityResolver:
         self._version += 1
         cur = self._conn.cursor()
 
-        # 1. Load immutable mentions & document-local antecedents
-        local_ants: dict[tuple[str, str], str] = {}
+        # 1. Load immutable mentions & document-local antecedents (assertion-scoped + unambiguous doc-wide)
+        local_ants_candidates: dict[tuple[str, str], set[str]] = {}
+        local_ants_by_assertion: dict[tuple[str, str, str], str] = {}
         doc_norm_nodes: set[tuple[str, str]] = set()
         mention_rows = cur.execute(
-            "SELECT doc_id, surface_text, normalized_text, reference_kind, antecedent_text FROM mentions"
+            "SELECT doc_id, assertion_id, surface_text, normalized_text, reference_kind, antecedent_text FROM mentions"
         ).fetchall()
         for r in mention_rows:
             doc_id = str(r["doc_id"])
+            aid = str(r["assertion_id"])
             surf = str(r["surface_text"])
             norm = str(r["normalized_text"])
             rk = str(r["reference_kind"])
             ant = r["antecedent_text"]
             if ant:
-                local_ants[(doc_id, surf.strip().lower())] = str(ant)
+                key = surf.strip().lower()
+                local_ants_by_assertion[(doc_id, aid, key)] = str(ant)
+                local_ants_candidates.setdefault((doc_id, key), set()).add(str(ant))
             if rk in ("generic", "quantified"):
                 continue
             if _is_bare_pronoun(ant or surf) or not norm:
                 continue
             doc_norm_nodes.add((doc_id, norm))
+        # Only expose doc-wide fallback when a pronoun/surface has ONE unambiguous antecedent in the doc
+        local_ants: dict[tuple[str, str], str] = {
+            k: next(iter(vals)) for k, vals in local_ants_candidates.items() if len(vals) == 1
+        }
 
         # 2. Load raw mention-level properties (with bi-temporal bounds)
         props_by_doc_norm: dict[tuple[str, str], dict[str, list[tuple[str, TemporalIntervalV1 | None]]]] = {}
@@ -1426,6 +1455,7 @@ class EntityResolver:
             cluster_by_doc_mention=cluster_by_doc_mention,
             cluster_by_norm=cluster_by_norm,
             local_antecedents=local_ants,
+            local_antecedents_by_assertion=local_ants_by_assertion,
             entity_relations=rel_edges,
             concept_relations=concept_map,
             blocked_merges=tuple(blocked),

@@ -315,8 +315,15 @@ class SumoMergeHierarchy:
         self.attribute_nodes: frozenset[str] = self._collect_descendants("Attribute")
 
     @classmethod
-    def load(cls, sumo_db_path: Path) -> "SumoMergeHierarchy":
-        conn = sqlite3.connect(sumo_db_path)
+    def load(cls, sumo_path: Path) -> "SumoMergeHierarchy":
+        if sumo_path.suffix.lower() == ".json":
+            data = json.loads(sumo_path.read_text(encoding="utf-8"))
+            return cls(
+                children={str(k): tuple(str(x) for x in v) for k, v in (data.get("children") or {}).items()},
+                parents={str(k): tuple(str(x) for x in v) for k, v in (data.get("parents") or {}).items()},
+                descriptions={str(k): str(v) for k, v in (data.get("descriptions") or {}).items()},
+            )
+        conn = sqlite3.connect(sumo_path)
         try:
             cur = conn.cursor()
             ch_map: dict[str, set[str]] = collections.defaultdict(set)
@@ -571,9 +578,9 @@ class JevSumoRouter:
         """Build a router directly from a pack containing `jev_sumo_classified` / `linguist_native` SUMO links."""
 
         if sumo_db_path is None:
-            from linguistic_core.packaged_assets import installed_sumo_db_path
+            from linguistic_core.packaged_assets import installed_sumo_hierarchy_path
 
-            sumo_db_path = installed_sumo_db_path()
+            sumo_db_path = installed_sumo_hierarchy_path()
         hierarchy = SumoMergeHierarchy.load(sumo_db_path)
         valid_nodes = hierarchy.process_nodes | hierarchy.attribute_nodes
         mappings: list[PredicateSumoMappingV1] = []

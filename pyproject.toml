@@ -7,7 +7,7 @@ name = "linguistic-core"
 version = "0.5.1"
 description = "SUMO/PropBank/FrameNet-derived predicate vocabulary pack, compiler, and donor-mapping verification tooling"
 readme = "README.md"
-license = "GPL-3.0-or-later"
+license = "GPL-3.0-only"
 requires-python = ">=3.11"
 dependencies = [
   "datasketch>=2.1.0",
@@ -44,7 +44,7 @@ packages = ["src/linguistic_core"]
 [tool.hatch.build.targets.wheel.force-include]
 "ontology_packs/linguistic_core" = "linguistic_core/ontology_packs/linguistic_core"
 "linguistic_trace_adjuncts/linguistic_core" = "linguistic_core/linguistic_trace_adjuncts/linguistic_core"
-"data/sumo_plus.db" = "linguistic_core/data/sumo_plus.db"
+"data/sumo_merge_kif.json" = "linguistic_core/data/sumo_merge_kif.json"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

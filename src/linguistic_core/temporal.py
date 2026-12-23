@@ -39,6 +39,7 @@ _MONTH_MAP = {
 }
 
 _ISO_DATE_RE = re.compile(r"^\s*(\d{4})-(\d{2})-(\d{2})\s*$")
+_DECADE_RE = re.compile(r"^\s*(?:in\s+(?:the\s+)?|during\s+(?:the\s+)?)?(\d{3})0s\s*$", flags=re.IGNORECASE)
 _YEAR_ONLY_RE = re.compile(r"^\s*(?:in\s+|during\s+|circa\s+|around\s+)?(\d{4})\s*$", flags=re.IGNORECASE)
 _MONTH_YEAR_RE = re.compile(
     rf"^\s*(?:in\s+|during\s+)?({_MONTH_NAMES})\.?\s*,?\s*(\d{{4}})\s*$",
@@ -48,9 +49,11 @@ _RANGE_RE = re.compile(
     r"^\s*(?:from\s+|between\s+)?(.+?)\s+(?:to|through|until|and|-|–|—)\s+(.+?)\s*$",
     flags=re.IGNORECASE,
 )
-_SINCE_RE = re.compile(r"^\s*(?:since|from|after|starting\s+(?:in|on)?)\s+(.+?)\s*$", flags=re.IGNORECASE)
+_SINCE_RE = re.compile(r"^\s*(?:since|from|starting\s+(?:in|on)?)\s+(.+?)\s*$", flags=re.IGNORECASE)
+_AFTER_RE = re.compile(r"^\s*after\s+(.+?)\s*$", flags=re.IGNORECASE)
 _UNTIL_RE = re.compile(r"^\s*(?:until|through|up\s+to|by)\s+(.+?)\s*$", flags=re.IGNORECASE)
 _BEFORE_RE = re.compile(r"^\s*(?:before|prior\s+to)\s+(.+?)\s*$", flags=re.IGNORECASE)
+_BARE_DURATION_RE = re.compile(r"^\s*(?:for\s+)?\d+\s+(?:days?|weeks?|months?|years?)\s*$", flags=re.IGNORECASE)
 _REL_YEAR_RE = re.compile(r"\b(last|this|next)\s+year\b", flags=re.IGNORECASE)
 _REL_MONTH_RE = re.compile(r"\b(last|this|next)\s+month\b", flags=re.IGNORECASE)
 _AMBIGUOUS_SINGLE_WORDS = frozenset({"may", "march", "sat", "sun", "mon", "tue", "wed", "thu", "fri", "now"})
@@ -106,6 +109,12 @@ def _parse_single_span(
         iso = f"{m_iso.group(1)}-{m_iso.group(2)}-{m_iso.group(3)}"
         return iso, iso
 
+    m_dec = _DECADE_RE.match(raw)
+    if m_dec:
+        start_y = int(m_dec.group(1)) * 10
+        if 1000 <= start_y <= 2990:
+            return f"{start_y:04d}-01-01", f"{start_y + 9:04d}-12-31"
+
     m_year = _YEAR_ONLY_RE.match(raw)
     if m_year:
         y = int(m_year.group(1))
@@ -120,18 +129,32 @@ def _parse_single_span(
             return _month_bounds(year, month)
 
     m_ry = _REL_YEAR_RE.search(raw)
-    if m_ry and ref_dt is not None:
+    if m_ry:
+        if ref_dt is None:
+            return None
         delta = {"last": -1, "this": 0, "next": 1}[m_ry.group(1).lower()]
         return _year_bounds(ref_dt.year + delta)
 
     m_rm = _REL_MONTH_RE.search(raw)
-    if m_rm and ref_dt is not None:
+    if m_rm:
+        if ref_dt is None:
+            return None
         delta = {"last": -1, "this": 0, "next": 1}[m_rm.group(1).lower()]
         total_m = (ref_dt.year * 12 + (ref_dt.month - 1)) + delta
         return _month_bounds(total_m // 12, (total_m % 12) + 1)
 
+    # Never turn bare durations ("5 years", "for 3 months") into wall-clock past dates
+    if _BARE_DURATION_RE.match(raw):
+        return None
+
+    # Determinism guard: without an explicit reference_time, NEVER anchor relative or year-less
+    # expressions ("yesterday", "March 15", "2 days ago") to the current system clock!
+    has_explicit_year = bool(re.search(r"\b(?:1[0-9]{3}|2[0-9]{3})\b", raw))
+    if ref_dt is None and not has_explicit_year:
+        return None
+
     settings: dict[str, object] = {
-        "STRICT_PARSING": False,
+        "STRICT_PARSING": ref_dt is None,
         "PREFER_DATES_FROM": "past",
         "RETURN_AS_TIMEZONE_AWARE": False,
     }
@@ -166,7 +189,15 @@ def parse_temporal_interval(
         if left and right and left[0] <= right[1]:
             return TemporalIntervalV1(valid_at=left[0], invalid_at=right[1], raw_text=raw)
 
-    # 2. Lower-bounded open ranges ("since 2019", "after July 2023")
+    # 2. Lower-bounded open ranges ("since 2019" inclusive vs. "after 2023" exclusive)
+    m_after = _AFTER_RE.match(raw)
+    if m_after:
+        span = _parse_single_span(m_after.group(1), ref_dt=ref_dt)
+        if span:
+            end_dt = datetime.strptime(span[1], "%Y-%m-%d").replace(tzinfo=timezone.utc)
+            next_day = (end_dt + timedelta(days=1)).strftime("%Y-%m-%d")
+            return TemporalIntervalV1(valid_at=next_day, invalid_at=None, raw_text=raw)
+
     m_since = _SINCE_RE.match(raw)
     if m_since:
         span = _parse_single_span(m_since.group(1), ref_dt=ref_dt)

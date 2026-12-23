@@ -1,0 +1,4238 @@
+{
+  "children": {
+    "Abstract": [
+      "Attribute",
+      "List",
+      "Proposition",
+      "Quantity",
+      "Relation",
+      "SetOrClass"
+    ],
+    "Ambulating": [
+      "Running",
+      "Walking"
+    ],
+    "AnatomicalStructure": [
+      "AbnormalAnatomicalStructure",
+      "AnimalAnatomicalStructure",
+      "BodyPart",
+      "PlantAnatomicalStructure"
+    ],
+    "AngleMeasure": [
+      "PlaneAngleMeasure",
+      "SolidAngleMeasure"
+    ],
+    "Animal": [
+      "Invertebrate",
+      "Vertebrate"
+    ],
+    "AnimalAnatomicalStructure": [
+      "Egg"
+    ],
+    "AnimalSubstance": [
+      "BoneTissue",
+      "Meat",
+      "MuscleTissue"
+    ],
+    "AntisymmetricRelation": [
+      "AsymmetricRelation",
+      "PartialOrderingRelation"
+    ],
+    "Argument": [
+      "DeductiveArgument",
+      "InductiveArgument"
+    ],
+    "ArtWork": [
+      "RepresentationalArtWork"
+    ],
+    "Arthropod": [
+      "Arachnid",
+      "Crustacean",
+      "Insect",
+      "Myriapod"
+    ],
+    "Artifact": [
+      "ArtWork",
+      "Device",
+      "Fabric",
+      "Product",
+      "StationaryArtifact",
+      "Text",
+      "WearableItem"
+    ],
+    "ArtificialLanguage": [
+      "ComputerLanguage",
+      "ConstructedLanguage"
+    ],
+    "AsymmetricRelation": [
+      "CaseRole",
+      "PropositionalAttitude"
+    ],
+    "Attaching": [
+      "Grabbing"
+    ],
+    "Attribute": [
+      "InternalAttribute",
+      "PerceptualAttribute",
+      "RelationalAttribute"
+    ],
+    "AutonomicProcess": [
+      "Breathing",
+      "Digesting",
+      "Growth",
+      "OrganOrTissueProcess"
+    ],
+    "AutonomousAgent": [
+      "CommercialAgent",
+      "GeopoliticalArea",
+      "Group",
+      "Organism",
+      "Organization",
+      "SentientAgent"
+    ],
+    "BeliefGroup": [
+      "ReligiousOrganization"
+    ],
+    "BinaryFunction": [
+      "AssociativeFunction",
+      "CommutativeFunction"
+    ],
+    "BinaryPredicate": [
+      "CaseRole"
+    ],
+    "BinaryRelation": [
+      "AntisymmetricRelation",
+      "BinaryPredicate",
+      "IntransitiveRelation",
+      "IrreflexiveRelation",
+      "ReflexiveRelation",
+      "SymmetricRelation",
+      "TransitiveRelation",
+      "TrichotomizingRelation",
+      "UnaryFunction"
+    ],
+    "BiologicalAttribute": [
+      "AnimacyAttribute",
+      "BodyPosition",
+      "DevelopmentalAttribute",
+      "DiseaseOrSyndrome",
+      "PsychologicalAttribute",
+      "SexAttribute"
+    ],
+    "BiologicalProcess": [
+      "PathologicProcess",
+      "PhysiologicProcess",
+      "PsychologicalProcess"
+    ],
+    "BiologicallyActiveSubstance": [
+      "Hormone",
+      "Nutrient"
+    ],
+    "BodyCavity": [
+      "BodyVessel"
+    ],
+    "BodyMotion": [
+      "Ambulating",
+      "Dancing",
+      "Gesture",
+      "Swimming"
+    ],
+    "BodyPart": [
+      "BodyCavity",
+      "BodyCovering",
+      "BodyJunction",
+      "Bone",
+      "Cell",
+      "Muscle",
+      "Organ",
+      "ReproductiveBody"
+    ],
+    "BodySubstance": [
+      "AnimalSubstance",
+      "Blood",
+      "Hormone",
+      "PlantSubstance",
+      "Tissue"
+    ],
+    "Building": [
+      "ResidentialBuilding"
+    ],
+    "Calculating": [
+      "Counting",
+      "Measuring"
+    ],
+    "Carnivore": [
+      "Canine",
+      "Feline"
+    ],
+    "Certificate": [
+      "FinancialInstrument",
+      "Patent"
+    ],
+    "ChangeOfPossession": [
+      "Getting",
+      "Giving",
+      "Transaction"
+    ],
+    "ChemicalDecomposition": [
+      "Combustion"
+    ],
+    "ChemicalProcess": [
+      "ChemicalDecomposition",
+      "ChemicalSynthesis"
+    ],
+    "Cloud": [
+      "Smoke",
+      "WaterCloud"
+    ],
+    "CognitiveAgent": [
+      "Human",
+      "Organization"
+    ],
+    "ColdBloodedVertebrate": [
+      "Amphibian",
+      "Fish",
+      "Reptile"
+    ],
+    "Collection": [
+      "Group"
+    ],
+    "ColorAttribute": [
+      "PrimaryColor"
+    ],
+    "Combining": [
+      "ChemicalSynthesis"
+    ],
+    "CommercialAgent": [
+      "Corporation",
+      "Hotel"
+    ],
+    "Committing": [
+      "Offering"
+    ],
+    "Communication": [
+      "Disseminating",
+      "Expressing",
+      "Gesture",
+      "LinguisticCommunication"
+    ],
+    "CompositeUnitOfMeasure": [
+      "UnitOfArea",
+      "UnitOfAtmosphericPressure",
+      "UnitOfVolume"
+    ],
+    "CompoundSubstance": [
+      "Carbohydrate",
+      "Molecule",
+      "Water"
+    ],
+    "ConnectiveTissue": [
+      "BoneTissue",
+      "FatTissue"
+    ],
+    "ConstantQuantity": [
+      "AngleMeasure",
+      "CurrencyMeasure",
+      "InformationMeasure",
+      "LengthMeasure",
+      "MassMeasure",
+      "NonCompositeUnitOfMeasure",
+      "TemperatureMeasure",
+      "TimeMeasure"
+    ],
+    "ContentBearingObject": [
+      "Recording",
+      "Text"
+    ],
+    "ContentBearingPhysical": [
+      "ContentBearingObject",
+      "ContentBearingProcess",
+      "Icon",
+      "LinguisticExpression",
+      "SymbolicString"
+    ],
+    "ContentBearingProcess": [
+      "Communication"
+    ],
+    "ContentDevelopment": [
+      "ComputerProgramming",
+      "Designing",
+      "Publication",
+      "Reading",
+      "Translating",
+      "Writing"
+    ],
+    "Contest": [
+      "Game",
+      "LegalAction",
+      "ViolentContest"
+    ],
+    "Corporation": [
+      "Manufacturer",
+      "MercantileOrganization"
+    ],
+    "CorpuscularObject": [
+      "ContentBearingObject",
+      "OrganicObject"
+    ],
+    "Creation": [
+      "Making"
+    ],
+    "Damaging": [
+      "Breaking",
+      "Destruction",
+      "Injuring"
+    ],
+    "Day": [
+      "Friday",
+      "Monday",
+      "Saturday",
+      "Sunday",
+      "Thursday",
+      "Tuesday",
+      "Wednesday"
+    ],
+    "DayTime": [
+      "Afternoon",
+      "Morning"
+    ],
+    "Declaring": [
+      "LegalDecision",
+      "Naming"
+    ],
+    "Decreasing": [
+      "Cooling"
+    ],
+    "DeductiveArgument": [
+      "Explanation",
+      "InvalidDeductiveArgument",
+      "ValidDeductiveArgument"
+    ],
+    "Destruction": [
+      "Killing"
+    ],
+    "Detaching": [
+      "Ungrasping"
+    ],
+    "Device": [
+      "AttachingDevice",
+      "EngineeringComponent",
+      "Machine",
+      "MeasuringDevice",
+      "MusicalInstrument",
+      "TransportationDevice",
+      "Weapon"
+    ],
+    "DirectedGraph": [
+      "GraphPath",
+      "Tree"
+    ],
+    "Directing": [
+      "Ordering",
+      "Questioning",
+      "Requesting"
+    ],
+    "DiseaseOrSyndrome": [
+      "PsychologicalDysfunction"
+    ],
+    "Disseminating": [
+      "Advertising",
+      "Demonstrating"
+    ],
+    "DualObjectProcess": [
+      "Attaching",
+      "Combining",
+      "Comparing",
+      "Detaching",
+      "Separating",
+      "Substituting",
+      "Transaction",
+      "Translating"
+    ],
+    "ElementalSubstance": [
+      "Atom",
+      "Metal",
+      "SubatomicParticle"
+    ],
+    "EngineeringComponent": [
+      "EngineeringConnection"
+    ],
+    "Entity": [
+      "Abstract",
+      "Physical"
+    ],
+    "Falling": [
+      "Precipitation"
+    ],
+    "FinancialInstrument": [
+      "Currency"
+    ],
+    "FinancialTransaction": [
+      "Betting",
+      "Buying",
+      "CommercialService",
+      "Selling"
+    ],
+    "Function": [
+      "BinaryFunction",
+      "ContinuousFunction",
+      "QuaternaryFunction",
+      "TernaryFunction",
+      "UnaryFunction"
+    ],
+    "FunctionQuantity": [
+      "AreaMeasure",
+      "CompositeUnitOfMeasure",
+      "UnaryConstantFunctionQuantity",
+      "VolumeMeasure"
+    ],
+    "Game": [
+      "Sport"
+    ],
+    "GasMixture": [
+      "Air",
+      "Cloud",
+      "Suspension"
+    ],
+    "GasMotion": [
+      "Wind"
+    ],
+    "GeographicArea": [
+      "GeopoliticalArea",
+      "LandArea",
+      "LocalizablePlace",
+      "WaterArea"
+    ],
+    "GeometricFigure": [
+      "GeometricPoint",
+      "OneDimensionalFigure",
+      "ThreeDimensionalFigure",
+      "TwoDimensionalFigure"
+    ],
+    "GeopoliticalArea": [
+      "City",
+      "County",
+      "Nation",
+      "StateOrProvince"
+    ],
+    "Getting": [
+      "Borrowing",
+      "UnilateralGetting"
+    ],
+    "Giving": [
+      "Funding",
+      "GivingBack",
+      "Lending",
+      "UnilateralGiving"
+    ],
+    "GovernmentOrganization": [
+      "Government",
+      "JudicialOrganization",
+      "MilitaryOrganization",
+      "PoliceOrganization"
+    ],
+    "Graph": [
+      "DirectedGraph",
+      "MultiGraph",
+      "PseudoGraph"
+    ],
+    "GraphArc": [
+      "GraphLoop"
+    ],
+    "GraphElement": [
+      "GraphArc",
+      "GraphNode"
+    ],
+    "GraphPath": [
+      "GraphCircuit"
+    ],
+    "Group": [
+      "GroupOfPeople",
+      "Organization"
+    ],
+    "GroupOfPeople": [
+      "AgeGroup",
+      "BeliefGroup",
+      "EthnicGroup",
+      "FamilyGroup",
+      "SocialUnit"
+    ],
+    "Guiding": [
+      "Driving",
+      "EducationalProcess",
+      "Managing",
+      "RegulatoryProcess"
+    ],
+    "Hearing": [
+      "Listening"
+    ],
+    "HoleRegion": [
+      "Crater"
+    ],
+    "Hominid": [
+      "Human"
+    ],
+    "Human": [
+      "Man",
+      "Woman"
+    ],
+    "HumanLanguage": [
+      "ConstructedLanguage",
+      "ManualHumanLanguage",
+      "NaturalLanguage",
+      "SpokenHumanLanguage",
+      "WrittenHumanLanguage"
+    ],
+    "Icon": [
+      "RepresentationalArtWork"
+    ],
+    "Impelling": [
+      "Shooting"
+    ],
+    "Increasing": [
+      "Heating"
+    ],
+    "Ingesting": [
+      "Drinking",
+      "Eating"
+    ],
+    "InheritableRelation": [
+      "BinaryFunction",
+      "BinaryPredicate",
+      "BinaryRelation",
+      "CaseRole",
+      "Function",
+      "IntentionalRelation",
+      "ObjectAttitude",
+      "Predicate",
+      "ProbabilityRelation",
+      "PropositionalAttitude",
+      "QuaternaryFunction",
+      "QuaternaryPredicate",
+      "QuaternaryRelation",
+      "QuintaryPredicate",
+      "QuintaryRelation",
+      "RelationExtendedToQuantities",
+      "SingleValuedRelation",
+      "SpatialRelation",
+      "TemporalRelation",
+      "TernaryFunction",
+      "TernaryPredicate",
+      "TernaryRelation",
+      "TotalValuedRelation",
+      "UnaryFunction"
+    ],
+    "Injuring": [
+      "Poisoning"
+    ],
+    "Inserting": [
+      "Injecting"
+    ],
+    "Integer": [
+      "EvenInteger",
+      "NegativeInteger",
+      "NonnegativeInteger",
+      "OddInteger",
+      "PrimeNumber"
+    ],
+    "IntentionalProcess": [
+      "Ambulating",
+      "ContentDevelopment",
+      "Designing",
+      "Guiding",
+      "IntentionalPsychologicalProcess",
+      "Investigating",
+      "Keeping",
+      "Listening",
+      "Looking",
+      "Maintaining",
+      "Making",
+      "Maneuver",
+      "OrganizationalProcess",
+      "Poking",
+      "Pursuing",
+      "RecreationOrExercise",
+      "Repairing",
+      "SocialInteraction",
+      "Swimming"
+    ],
+    "IntentionalPsychologicalProcess": [
+      "Calculating",
+      "Classifying",
+      "Comparing",
+      "Discovering",
+      "Interpreting",
+      "Investigating",
+      "Learning",
+      "Planning",
+      "Predicting",
+      "Reasoning",
+      "Selecting"
+    ],
+    "IntentionalRelation": [
+      "ObjectAttitude",
+      "PropositionalAttitude"
+    ],
+    "InternalAttribute": [
+      "BiologicalAttribute",
+      "ColorAttribute",
+      "PerceptualAttribute",
+      "PhysicalAttribute",
+      "PhysicalState",
+      "SaturationAttribute",
+      "ShapeAttribute"
+    ],
+    "InternalChange": [
+      "BiologicalProcess",
+      "ChemicalProcess",
+      "Creation",
+      "Damaging",
+      "GeologicalProcess",
+      "QuantityChange",
+      "ShapeChange",
+      "StateChange",
+      "SurfaceChange"
+    ],
+    "Invertebrate": [
+      "Arthropod",
+      "Mollusk",
+      "Worm"
+    ],
+    "Investigating": [
+      "DiagnosticProcess",
+      "Experimenting",
+      "Searching"
+    ],
+    "IrreflexiveRelation": [
+      "AsymmetricRelation"
+    ],
+    "JoiningAnOrganization": [
+      "Hiring",
+      "Matriculation"
+    ],
+    "JudicialProcess": [
+      "LegalDecision"
+    ],
+    "Keeping": [
+      "Confining"
+    ],
+    "LandArea": [
+      "City",
+      "Continent",
+      "County",
+      "Island",
+      "LandTransitway",
+      "Nation",
+      "ShoreArea",
+      "StateOrProvince"
+    ],
+    "LandTransitway": [
+      "Roadway"
+    ],
+    "Language": [
+      "AnimalLanguage",
+      "ArtificialLanguage",
+      "HumanLanguage",
+      "WrittenLanguage"
+    ],
+    "LeavingAnOrganization": [
+      "Graduation",
+      "Quitting",
+      "TerminatingEmployment"
+    ],
+    "LinguisticCommunication": [
+      "Committing",
+      "Declaring",
+      "Directing",
+      "Stating",
+      "Supposing"
+    ],
+    "LinguisticExpression": [
+      "Language",
+      "Morpheme",
+      "Phrase",
+      "Sentence",
+      "Text",
+      "Word"
+    ],
+    "LiquidMixture": [
+      "Solution",
+      "Suspension"
+    ],
+    "LiquidMotion": [
+      "WaterMotion"
+    ],
+    "List": [
+      "UniqueList"
+    ],
+    "Making": [
+      "Constructing",
+      "Cooking",
+      "Manufacture"
+    ],
+    "MakingMusic": [
+      "MakingInstrumentalMusic",
+      "MakingVocalMusic"
+    ],
+    "MakingVocalMusic": [
+      "Singing"
+    ],
+    "Mammal": [
+      "AquaticMammal",
+      "HoofedMammal",
+      "Marsupial",
+      "Primate",
+      "Rodent"
+    ],
+    "Maneuver": [
+      "Attack",
+      "DefensiveManeuver"
+    ],
+    "Meat": [
+      "Egg"
+    ],
+    "Microorganism": [
+      "Bacterium",
+      "Virus"
+    ],
+    "MilitaryForce": [
+      "MilitaryOrganization",
+      "ParamilitaryOrganization"
+    ],
+    "Mixture": [
+      "GasMixture",
+      "LiquidMixture"
+    ],
+    "Month": [
+      "April",
+      "August",
+      "December",
+      "February",
+      "January",
+      "July",
+      "June",
+      "March",
+      "May",
+      "November",
+      "October",
+      "September"
+    ],
+    "Motion": [
+      "BodyMotion",
+      "DirectionChange",
+      "GasMotion",
+      "GeologicalProcess",
+      "LiquidMotion",
+      "MotionDownward",
+      "MotionUpward",
+      "Radiating",
+      "Translocation",
+      "WeatherProcess"
+    ],
+    "MotionDownward": [
+      "Falling"
+    ],
+    "Music": [
+      "Singing"
+    ],
+    "NaturalProcess": [
+      "GeologicalProcess"
+    ],
+    "NegativeRealNumber": [
+      "NegativeInteger"
+    ],
+    "NightTime": [
+      "Evening"
+    ],
+    "NonCompositeUnitOfMeasure": [
+      "UnitOfAngularMeasure",
+      "UnitOfCurrency",
+      "UnitOfDuration",
+      "UnitOfInformation",
+      "UnitOfLength",
+      "UnitOfMass",
+      "UnitOfTemperature"
+    ],
+    "NonFloweringPlant": [
+      "Alga",
+      "Fern",
+      "Moss"
+    ],
+    "NonnegativeInteger": [
+      "PositiveInteger"
+    ],
+    "NonnegativeRealNumber": [
+      "NonnegativeInteger",
+      "PositiveRealNumber"
+    ],
+    "NormativeAttribute": [
+      "ObjectiveNorm",
+      "SubjectiveAssessmentAttribute"
+    ],
+    "Number": [
+      "ComplexNumber",
+      "ImaginaryNumber",
+      "RealNumber"
+    ],
+    "Nutrient": [
+      "Carbohydrate",
+      "Protein",
+      "Vitamin"
+    ],
+    "Object": [
+      "Artifact",
+      "AstronomicalBody",
+      "AutonomousAgent",
+      "Region",
+      "SelfConnectedObject"
+    ],
+    "ObjectiveNorm": [
+      "AlethicAttribute",
+      "ContestAttribute",
+      "DeonticAttribute",
+      "ProbabilityAttribute"
+    ],
+    "Offering": [
+      "Volunteering"
+    ],
+    "OneToOneFunction": [
+      "SequenceFunction"
+    ],
+    "OpenTwoDimensionalFigure": [
+      "TwoDimensionalAngle"
+    ],
+    "Organ": [
+      "Gland"
+    ],
+    "OrganicObject": [
+      "AnatomicalStructure",
+      "Organism"
+    ],
+    "OrganicThing": [
+      "OrganicObject"
+    ],
+    "Organism": [
+      "Animal",
+      "Carnivore",
+      "Fungus",
+      "Microorganism",
+      "Plant"
+    ],
+    "OrganismProcess": [
+      "Birth",
+      "Breathing",
+      "Death",
+      "Digesting",
+      "Ingesting",
+      "Replication",
+      "Vocalizing"
+    ],
+    "Organization": [
+      "Corporation",
+      "EducationalOrganization",
+      "GovernmentOrganization",
+      "PoliticalOrganization",
+      "ReligiousOrganization"
+    ],
+    "OrganizationalProcess": [
+      "Election",
+      "Firing",
+      "Hiring",
+      "JoiningAnOrganization",
+      "LeavingAnOrganization",
+      "Managing",
+      "MilitaryProcess",
+      "PoliticalProcess",
+      "ReligiousProcess"
+    ],
+    "PartialOrderingRelation": [
+      "TotalOrderingRelation"
+    ],
+    "PathologicProcess": [
+      "Injuring"
+    ],
+    "Perception": [
+      "Hearing",
+      "Seeing",
+      "Smelling",
+      "TactilePerception",
+      "Tasting"
+    ],
+    "PerceptualAttribute": [
+      "OlfactoryAttribute",
+      "SoundAttribute",
+      "TasteAttribute",
+      "TextureAttribute",
+      "VisualAttribute"
+    ],
+    "PermanentResidence": [
+      "SingleFamilyResidence"
+    ],
+    "Phrase": [
+      "NounPhrase",
+      "PrepositionalPhrase",
+      "VerbPhrase"
+    ],
+    "Physical": [
+      "Collection",
+      "ContentBearingPhysical",
+      "Object",
+      "PhysicalSystem",
+      "Process"
+    ],
+    "PhysicalQuantity": [
+      "ConstantQuantity",
+      "FunctionQuantity",
+      "UnitOfMeasure"
+    ],
+    "PhysiologicProcess": [
+      "AutonomicProcess",
+      "OrganismProcess"
+    ],
+    "Plant": [
+      "FloweringPlant",
+      "NonFloweringPlant"
+    ],
+    "PlantAnatomicalStructure": [
+      "FruitOrVegetable",
+      "Pollen",
+      "Seed",
+      "Spore"
+    ],
+    "Poking": [
+      "Cutting"
+    ],
+    "PoliticalOrganization": [
+      "MilitaryForce"
+    ],
+    "PoliticalProcess": [
+      "JudicialProcess",
+      "MilitaryProcess"
+    ],
+    "PositionalAttribute": [
+      "AntiSymmetricPositionalAttribute",
+      "DirectionalAttribute",
+      "SymmetricPositionalAttribute"
+    ],
+    "PositiveRealNumber": [
+      "PositiveInteger"
+    ],
+    "Predicate": [
+      "BinaryPredicate",
+      "ClosedWorldPredicate",
+      "LogicalOperator",
+      "QuaternaryPredicate",
+      "QuintaryPredicate",
+      "TernaryPredicate"
+    ],
+    "Primate": [
+      "Ape",
+      "Hominid",
+      "Monkey"
+    ],
+    "Procedure": [
+      "ComputerProgram",
+      "Plan"
+    ],
+    "Process": [
+      "ContentBearingProcess",
+      "DualObjectProcess",
+      "IntentionalProcess",
+      "InternalChange",
+      "Motion",
+      "NaturalProcess",
+      "SingleAgentProcess"
+    ],
+    "Proposition": [
+      "Argument",
+      "FieldOfStudy",
+      "Graph",
+      "GraphElement",
+      "Procedure"
+    ],
+    "Protein": [
+      "Enzyme"
+    ],
+    "PsychologicalAttribute": [
+      "PsychologicalDysfunction",
+      "StateOfMind",
+      "TraitAttribute"
+    ],
+    "PsychologicalProcess": [
+      "IntentionalPsychologicalProcess",
+      "Perception",
+      "Remembering",
+      "Sleeping"
+    ],
+    "PureSubstance": [
+      "CompoundSubstance",
+      "ElementalSubstance"
+    ],
+    "Pursuing": [
+      "Hunting"
+    ],
+    "Putting": [
+      "Covering",
+      "Inserting",
+      "Wetting"
+    ],
+    "Quantity": [
+      "Number",
+      "PhysicalQuantity"
+    ],
+    "QuantityChange": [
+      "Decreasing",
+      "Increasing"
+    ],
+    "QuaternaryRelation": [
+      "QuaternaryPredicate",
+      "TernaryFunction"
+    ],
+    "QuintaryRelation": [
+      "QuaternaryFunction",
+      "QuintaryPredicate"
+    ],
+    "Radiating": [
+      "RadiatingElectromagnetic",
+      "RadiatingNuclear",
+      "RadiatingSound"
+    ],
+    "RadiatingElectromagnetic": [
+      "RadiatingInfrared",
+      "RadiatingLight",
+      "RadiatingXRay"
+    ],
+    "RadiatingSound": [
+      "MakingMusic",
+      "Music",
+      "Vocalizing"
+    ],
+    "RationalNumber": [
+      "Integer"
+    ],
+    "RealNumber": [
+      "BinaryNumber",
+      "IrrationalNumber",
+      "NegativeRealNumber",
+      "NonnegativeRealNumber",
+      "RationalNumber"
+    ],
+    "Recording": [
+      "MotionPicture"
+    ],
+    "RecreationOrExercise": [
+      "Game"
+    ],
+    "ReflexiveRelation": [
+      "EquivalenceRelation",
+      "PartialOrderingRelation"
+    ],
+    "Region": [
+      "GeographicArea",
+      "HoleRegion",
+      "Transitway"
+    ],
+    "Relation": [
+      "BinaryRelation",
+      "InheritableRelation",
+      "IntentionalRelation",
+      "PartialValuedRelation",
+      "Predicate",
+      "ProbabilityRelation",
+      "QuaternaryRelation",
+      "QuintaryRelation",
+      "RelationExtendedToQuantities",
+      "SingleValuedRelation",
+      "SpatialRelation",
+      "TemporalRelation",
+      "TernaryRelation",
+      "TotalValuedRelation",
+      "VariableArityRelation"
+    ],
+    "RelationalAttribute": [
+      "NormativeAttribute",
+      "PerceptualAttribute",
+      "PositionalAttribute",
+      "SocialRole",
+      "SoundAttribute",
+      "TimeZone",
+      "TruthValue"
+    ],
+    "Removing": [
+      "Drying",
+      "Uncovering"
+    ],
+    "Repairing": [
+      "TherapeuticProcess"
+    ],
+    "Replication": [
+      "AsexualReproduction",
+      "SexualReproduction"
+    ],
+    "ReproductiveBody": [
+      "Egg",
+      "FruitOrVegetable",
+      "Pollen",
+      "Seed",
+      "Spore"
+    ],
+    "Residence": [
+      "PermanentResidence",
+      "ResidentialBuilding",
+      "TemporaryResidence"
+    ],
+    "ResidentialBuilding": [
+      "Hotel",
+      "House"
+    ],
+    "Seeing": [
+      "Looking"
+    ],
+    "Selecting": [
+      "Deciding",
+      "Judging",
+      "Voting"
+    ],
+    "SelfConnectedObject": [
+      "CorpuscularObject",
+      "Food",
+      "OrganicThing",
+      "Substance",
+      "Transitway"
+    ],
+    "Sentence": [
+      "Formula"
+    ],
+    "SentientAgent": [
+      "CognitiveAgent"
+    ],
+    "Separating": [
+      "Breaking",
+      "ChemicalDecomposition"
+    ],
+    "Series": [
+      "Periodical"
+    ],
+    "ServiceProcess": [
+      "CommercialService"
+    ],
+    "Set": [
+      "FiniteSet",
+      "NonNullSet",
+      "NullSet"
+    ],
+    "SetOrClass": [
+      "Class",
+      "MutuallyDisjointClass",
+      "PairwiseDisjointClass",
+      "Set"
+    ],
+    "ShapeAttribute": [
+      "GeometricFigure"
+    ],
+    "SingleFamilyResidence": [
+      "House"
+    ],
+    "SingleValuedRelation": [
+      "Function"
+    ],
+    "SocialInteraction": [
+      "ChangeOfPossession",
+      "Communication",
+      "Contest",
+      "Cooperation",
+      "Meeting",
+      "Pretending",
+      "ServiceProcess"
+    ],
+    "SocialRole": [
+      "Position"
+    ],
+    "Speaking": [
+      "Singing"
+    ],
+    "StateChange": [
+      "Boiling",
+      "Condensing",
+      "Evaporating",
+      "Freezing",
+      "Melting"
+    ],
+    "StateOfMind": [
+      "ConsciousnessAttribute",
+      "EmotionalState"
+    ],
+    "Stating": [
+      "Disagreeing"
+    ],
+    "StationaryArtifact": [
+      "Building",
+      "Residence",
+      "Room"
+    ],
+    "SubatomicParticle": [
+      "AtomicNucleus",
+      "Electron",
+      "Neutron",
+      "Proton"
+    ],
+    "SubjectiveAssessmentAttribute": [
+      "SubjectiveStrongNegativeAttribute",
+      "SubjectiveStrongPositiveAttribute",
+      "SubjectiveWeakNegativeAttribute",
+      "SubjectiveWeakPositiveAttribute"
+    ],
+    "Substance": [
+      "Beverage",
+      "BiologicallyActiveSubstance",
+      "BodySubstance",
+      "Mineral",
+      "Mixture",
+      "NaturalSubstance",
+      "PureSubstance",
+      "SyntheticSubstance"
+    ],
+    "SurfaceChange": [
+      "Coloring"
+    ],
+    "SymbolicString": [
+      "Character"
+    ],
+    "SymmetricRelation": [
+      "EquivalenceRelation"
+    ],
+    "TemporaryResidence": [
+      "Hotel"
+    ],
+    "TernaryRelation": [
+      "BinaryFunction",
+      "TernaryPredicate"
+    ],
+    "Text": [
+      "Article",
+      "Book",
+      "Certificate",
+      "FactualText",
+      "FictionalText",
+      "MotionPicture",
+      "Series",
+      "Summary"
+    ],
+    "TherapeuticProcess": [
+      "Surgery"
+    ],
+    "TimeDependentQuantity": [
+      "FrequencyMeasure"
+    ],
+    "TimeInterval": [
+      "Day",
+      "DayTime",
+      "Decade",
+      "Hour",
+      "Minute",
+      "Month",
+      "NightTime",
+      "QuarterYear",
+      "Second",
+      "Sunrise",
+      "Sunset",
+      "Week",
+      "Year"
+    ],
+    "TimeMeasure": [
+      "TimeDuration",
+      "TimePosition"
+    ],
+    "TimePoint": [
+      "Midnight",
+      "Noon"
+    ],
+    "TimePosition": [
+      "TimeInterval",
+      "TimePoint"
+    ],
+    "Tissue": [
+      "ConnectiveTissue",
+      "EpithelialTissue",
+      "MuscleTissue",
+      "NervousTissue"
+    ],
+    "TotalValuedRelation": [
+      "PartialOrderingRelation",
+      "UnitOfMeasureMultiplier"
+    ],
+    "Touching": [
+      "Grabbing",
+      "Impacting"
+    ],
+    "Transaction": [
+      "FinancialTransaction"
+    ],
+    "Transfer": [
+      "Carrying",
+      "Impelling",
+      "Ingesting",
+      "Putting",
+      "Releasing",
+      "Removing",
+      "Substituting",
+      "Touching"
+    ],
+    "TransitiveRelation": [
+      "EquivalenceRelation",
+      "PartialOrderingRelation"
+    ],
+    "Transitway": [
+      "LandTransitway"
+    ],
+    "Translocation": [
+      "Ambulating",
+      "Falling",
+      "Transfer",
+      "Transportation"
+    ],
+    "Transportation": [
+      "Driving"
+    ],
+    "TransportationDevice": [
+      "Vehicle"
+    ],
+    "TrichotomizingRelation": [
+      "TotalOrderingRelation"
+    ],
+    "TwoDimensionalFigure": [
+      "ClosedTwoDimensionalFigure",
+      "OpenTwoDimensionalFigure"
+    ],
+    "UnaryConstantFunctionQuantity": [
+      "TimeDependentQuantity"
+    ],
+    "UnaryFunction": [
+      "OneToOneFunction",
+      "UnitOfMeasureMultiplier"
+    ],
+    "UnitOfMeasure": [
+      "CompositeUnitOfMeasure",
+      "NonCompositeUnitOfMeasure",
+      "SoundPressureLevelUnit",
+      "SystemeInternationalUnit"
+    ],
+    "Vertebrate": [
+      "ColdBloodedVertebrate",
+      "WarmBloodedVertebrate"
+    ],
+    "ViolentContest": [
+      "Battle",
+      "War"
+    ],
+    "VisualAttribute": [
+      "ColorAttribute"
+    ],
+    "Vocalizing": [
+      "MakingVocalMusic"
+    ],
+    "WarmBloodedVertebrate": [
+      "Bird",
+      "Mammal"
+    ],
+    "WaterArea": [
+      "FreshWaterArea",
+      "SaltWaterArea",
+      "StaticWaterArea",
+      "StreamWaterArea"
+    ],
+    "WaterMotion": [
+      "Precipitation"
+    ],
+    "WearableItem": [
+      "Clothing"
+    ],
+    "WeatherProcess": [
+      "Precipitation"
+    ],
+    "Word": [
+      "Adjective",
+      "Adverb",
+      "Noun",
+      "ParticleWord",
+      "Verb"
+    ],
+    "Worm": [
+      "Leech"
+    ],
+    "Year": [
+      "LeapYear"
+    ]
+  },
+  "descriptions": {
+    "AbnormalAnatomicalStructure": "Any AnatomicalStructure which is not normally found in the Organism of which it is a part, i.e. it is the result of a PathologicProcess. This class covers tumors, birth marks, goiters, etc.",
+    "Abstract": "Properties or qualities as distinguished from any particular embodiment of the properties/qualities in a physical medium. Instances of Abstract can be said to exist in the same sense as mathematical objects such as sets ",
+    "Adjective": "One of the parts of speech. The Class of Words that conventionally denote Attributes of Objects.",
+    "Adverb": "One of the parts of speech. The Class of Words that conventionally denote Attributes of Processes.",
+    "Advertising": "A Disseminating whose purpose is to promote the sale of an Object represented in a Text or Icon (the advertisement).",
+    "Afternoon": "The class of TimeIntervals that begin at noon and end at Sunset.",
+    "AgeGroup": "A GroupOfPeople whose members all have the same age.",
+    "Air": "Air is the gaseous stuff that makes up the atmosphere surrounding Earth.",
+    "AlethicAttribute": "A Class containing all of the Attributes relating to the notions of possibility and necessity.",
+    "Alga": "A chiefly aquatic plant that contains chlorophyll, but does not form embryos during development and lacks vascular tissue.",
+    "Ambulating": "Any BodyMotion which is accomplished by means of the legs of an Animal for the purpose of moving from one point to another.",
+    "Amphibian": "A cold-blooded, smooth-skinned Vertebrate which characteristically hatches as an aquatic larva, breathing by gills. When mature, the Amphibian breathes with Lungs.",
+    "AnatomicalStructure": "A normal or pathological part of the anatomy or structural organization of an Organism. This class covers BodyParts, as well as structures that are given off by Organisms, e.g. ReproductiveBodies.",
+    "AngleMeasure": "The value of an angle in a plane or in a solid.",
+    "AnimacyAttribute": "Attributes that indicate whether an Organism is alive or not.",
+    "Animal": "An Organism with eukaryotic Cells, and lacking stiff cell walls, plastids, and photosynthetic pigments.",
+    "AnimalAnatomicalStructure": "AnatomicalStructures that are possessed exclusively by Animals.",
+    "AnimalLanguage": "The subclass of Languages used by Animals other than Humans.",
+    "AnimalSubstance": "BodySubstances that are produced exclusively by Animals.",
+    "AntiSymmetricPositionalAttribute": "AntiSymmetricPositionalAttribute is the class of PositionalAttribute that hold in only one direction. I.e. two objects cannot simulataneously be On each other.",
+    "Ape": "Various Primates with no tails or only short tails.",
+    "April": "The Class of all Months which are April.",
+    "AquaticMammal": "The Class of Mammals that dwell chiefly in the water. Includes whales, dolphins, manatees, seals, and walruses.",
+    "Arachnid": "A Class of Arthropods that includes ticks and spiders.",
+    "AreaMeasure": "Measures of the amount of space in two dimensions.",
+    "Argument": "Any proposition which has the form of a deductive or inductive argument, i.e. a set of premises which, it is claimed, imply a conclusion.",
+    "ArtWork": "Artifacts that are created primarily for aesthetic appreciation. Note that this Class does not include most examples of architecture, which belong under StationaryArtifact.",
+    "Arthropod": "A Class of Invertebrate that includes Arachnids and Insects.",
+    "Article": "A relatively short Text that either is unbound or is ;;bound with other Articles in a Book.",
+    "Artifact": "An Object that is the product of a Making.",
+    "ArtificialLanguage": "The subclass of Languages that are designed by Humans.",
+    "AsexualReproduction": "Asexual Processes of biological reproduction.",
+    "AssociativeFunction": "A BinaryFunction is associative if bracketing has no effect on the value returned by the Function. More precisely, a Function ?FUNCTION is associative just in case (?FUNCTION ?INST1 (?FUNCTION ?INST2 ?INST3)) is equal to",
+    "AstronomicalBody": "The Class of all astronomical objects of significant size. It includes SelfConnectedObjects like planets, stars, and asteroids, as well as Collections like nebulae, galaxies, and constellations. Note that the planet Eart",
+    "AsymmetricRelation": "A BinaryRelation is asymmetric if and only if it is both an AntisymmetricRelation and an IrreflexiveRelation.",
+    "Atom": "An extremely small unit of matter that retains its identity in Chemical reactions. It consists of an AtomicNucleus and Electrons surrounding the AtomicNucleus.",
+    "AtomicNucleus": "The core of the Atom. It is composed of Protons and Neutrons.",
+    "Attaching": "A Process where one Object becomes attached to another Object. Note that this differs from Putting in that two things which are attached may already be in the same location. Note that Combining is different from Attachin",
+    "AttachingDevice": "A Device whose purpose is to attach one thing to something else, e.g. nails, screws, buttons, etc.",
+    "Attack": "A Maneuver in a ViolentContest where the agent attempts to inflict damage on the patient.",
+    "Attribute": "Qualities which we cannot or choose not to reify into subclasses of.",
+    "August": "The Class of all Months which are August.",
+    "AutonomicProcess": "The class of PhysiologicProcesses of which there is not conscious awareness and control.",
+    "AutonomousAgent": "Something or someone that can act on its own and produce changes in the world.",
+    "Bacterium": "A small, typically one_celled, prokaryotic Microorganism.",
+    "Battle": "A ViolentContest between two or more military units within the context of a war. Note that this does not cover the metaphorical sense of 'battle', which simply means a struggle of some sort. This sense should be represen",
+    "BeliefGroup": "A GroupOfPeople whose members share a belief or set of beliefs.",
+    "Betting": "A FinancialTransaction where an instance of CurrencyMeasure is exchanged for the possibility of winning a larger instance of CurrencyMeasure within the context of some sort of Game.",
+    "Beverage": "Any food, excluding water that is ingested by Drinking. Note that this class is disjoint Meat and FruitOrVegetable.",
+    "BinaryFunction": "The Class of Functions that require two arguments.",
+    "BinaryNumber": "Elements from the number system with base 2. Every BinaryNumber is expressed as a sequence of the digits 1 and 0.",
+    "BinaryPredicate": "A Predicate relating two items - its valence is two.",
+    "BiologicalAttribute": "Attributes that apply specifically to instances of OrganicObject (Organism or AnatomicalStructure).",
+    "BiologicalProcess": "A Process embodied in an Organism.",
+    "BiologicallyActiveSubstance": "A Substance that is capable of inducing a change in the structure or functioning of an Organism. This Class includes Substances used in the treatment, diagnosis, prevention or analysis of normal and abnormal body functio",
+    "Bird": "A Vertebrate having a constant body temperature and characterized by the presence of feathers.",
+    "Birth": "The Process of being born.",
+    "Blood": "A fluid present in Animals that transports Nutrients to and waste products away from various BodyParts.",
+    "BodyCavity": "Any BodyPart which contains an unfilled space, e.g. BodyVessels, the atria and ventricles of the heart, the lungs, etc.",
+    "BodyCovering": "Any BodyPart which is a covering of another BodyPart or of an entire Organism. This would include the rinds of FruitOrVegetables and the skins of Animals.",
+    "BodyJunction": "The place where two BodyParts meet or connect.",
+    "BodyMotion": "Any Motion where the agent is an Organism and the patient is a BodyPart.",
+    "BodyPart": "A collection of Cells and Tissues which are localized to a specific area of an Organism and which are not pathological. The instances of this Class range from gross structures to small components of complex Organs.",
+    "BodyPosition": "The class of Attributes expressing configurations of bodies or parts of bodies of animals or humans, e.g. standing, sitting, kneeling, lying down, etc.",
+    "BodySubstance": "Extracellular material and mixtures of cells and extracellular material that are produced, excreted or accreted by an Organism. Included here are Substances such as saliva, dental enamel, sweat, hormones, and gastric aci",
+    "BodyVessel": "Any tube-like structure which occurs naturally in an Organism and through which a BodySubstance can circulate.",
+    "Boiling": "The Class of Processes where a Substance is heated and converted from a Liquid to a Gas.",
+    "Bone": "A Bone that is (or was) part of a Primate.",
+    "BoneTissue": "Rigid Tissue composed largely of calcium that makes up the skeleton of Vertebrates. Note that this Class also includes teeth.",
+    "Book": "A Text that has pages and is bound.",
+    "Borrowing": "The subclass of Getting Processes where the agent gets something for a limited period of time with the expectation that it will be returned later (perhaps with interest).",
+    "Breaking": "A Damaging that involves Separating the parts of a CorpuscularObject.",
+    "Breathing": "The Process of respiration, by which oxygen is made available to an Animal. This covers processes of inhalation, exhalation, and alternations between the two.",
+    "Building": "The Class of StationaryArtifacts which are intended to house Humans and their activities.",
+    "Buying": "A FinancialTransaction in which an instance of CurrencyMeasure is exchanged for an instance of Physical.",
+    "Calculating": "IntentionalPsychologicalProcesses which involve the consideration and/or manipulation of instances of Quantity.",
+    "Canine": "The Class of Carnivores with completely separable toes, nonretractable claws, and long muzzles.",
+    "Carbohydrate": "A compound of living cells and a source of energy for Animals. This class includes both simple Carbohydrates, i.e. sugars, and complex Carbohydrates, i.e. starches.",
+    "Carnivore": "The Class of flesh-eating Organisms. Members of this Class typically have four or five claws on each paw. Includes cats, dogs, bears, racoons, and skunks.",
+    "Carrying": "Transfer from one point to another by means of an Animal or Human.",
+    "CaseRole": "The Class of Predicates relating the spatially distinguished parts of a Process. CaseRoles include, for example, the agent, patient or destination of an action, the flammable substance in a burning process, or the water ",
+    "Cell": "The fundamental structural and functional unit of living Organisms.",
+    "Certificate": "A Text that confers a right or obligation on the holder of the Certificate. Note that the right or obligation need not be a legal one, as in the case of an academic diploma that grants certain privileges in the professio",
+    "ChangeOfPossession": "The Class of Processes where ownership of something is transferred from one AutonomousAgent to another.",
+    "Character": "An element of an alphabet, a set of numerals, etc. Note that a Character may or may not be part of a Language. Character is a subclass of SymbolicString, because every instance of Character is an alphanumeric sequence co",
+    "ChemicalDecomposition": "The Class of ChemicalProcesses in which a CompoundSubstance breaks down into simpler products.",
+    "ChemicalProcess": "A ChemicalProcess occurs whenever chemical compounds (CompoundSubstances) are formed or decomposed. For example, reactants disappear as chemical change occurs, and products appear as chemical change occurs. In a chemical",
+    "ChemicalSynthesis": "The Class of ChemicalProcesses in which a CompoundSubstance is formed from simpler reactants.",
+    "City": "A LandArea of relatively small size, inhabited by a community of people, and having some sort of political structure. Note that this class includes both large cities and small settlements like towns, villages, hamlets, e",
+    "Class": "Classes differ from Sets in three important respects. First, Classes are not assumed to be extensional. That is, distinct Classes might well have exactly the same instances. Second, Classes typically have an associated `",
+    "Classifying": "The Class of IntentionalPsychologicalProcesses which involve attaching a name or category to a thing or set of things. Note that Classifying is distinguished from Learning by the fact that the latter covers the acquisiti",
+    "ClosedTwoDimensionalFigure": "Any TwoDimensionalFigure which has a well defined interior and exterior.",
+    "ClosedWorldPredicate": "",
+    "Cloud": "Any GasMixture that is visible, e.g. Smoke produced by a fire or clouds of water vapor in the sky.",
+    "CognitiveAgent": "A CognitiveAgent is an AutonomousAgent that has the ability to reason, deliberate, make plans, and experience emotions. Although Human is a subclass of CognitiveAgent, there may be instances of CognitiveAgent which are n",
+    "ColdBloodedVertebrate": "Vertebrates whose body temperature is not internally regulated.",
+    "Collection": "Collections have members like Classes, but, unlike Classes, they have a position in space-time and members can be added and subtracted without thereby changing the identity of the Collection. Some examples are toolkits, ",
+    "ColorAttribute": "The Class of Attributes relating to the color of Objects.",
+    "Coloring": "The subclass of SurfaceChange where a ColorAttribute of the patient is altered. Note that the change in color may apply to just part of the object.",
+    "Combining": "A Process where two or more SelfConnectedObjects are incorporated into a single SelfConnectedObject. Note that Combining is different from Attaching in that the former results in one of the objects being part of the othe",
+    "Combustion": "The Class of ChemicalProcesses in which an Object reacts with oxygen and gives off heat. This includes all Processes in which something is burning.",
+    "CommercialAgent": "An AutonomousAgent that provides products and/or services for a fee with the aim of making a profit.",
+    "CommercialService": "Any FinancialTransaction by a CommercialAgent where the aim is to produce a profit.",
+    "Committing": "Instances of this Class commit the agent to some future course of action. For example, Bob promised Susan that he would be home by 11pm.",
+    "CommutativeFunction": "A BinaryFunction is commutative if the ordering of the arguments of the function has no effect on the value returned by the function. More precisely, a function ?FUNCTION is commutative just in case (?FUNCTION ?INST1 ?IN",
+    "Comparing": "The Class of IntentionalPsychologicalProcesses which involve comparing, relating, contrasting, etc. the properties of two or more Entities.",
+    "ComplexNumber": "A Number that has the form: x + yi, where x and y are RealNumbers and i is the square root of -1.",
+    "CompositeUnitOfMeasure": "Instances of this Class are UnitsOfMeasure defined by the functional composition of other units, each of which might be a CompositeUnitOfMeasure or a NonCompositeUnitOfMeasure.",
+    "CompoundSubstance": "The Class of Substances that contain two or more elements (ElementalSubstances) in definite proportion by weight. The composition of a pure compound will be invariant, regardless of the method of preparation. Compounds a",
+    "ComputerProgram": "A set of instructions in a computer programming language that can be executed by a computer.",
+    "ComputerProgramming": "The process of developing a ComputerProgram",
+    "Condensing": "The Class of Processes where an Object is cooled and converted from a Gas to a Liquid.",
+    "Confining": "The Class of Keeping Processes where the patient is a Human or an Animal and is kept involuntarily. This covers caging, imprisonment, jailing, etc.",
+    "ConnectiveTissue": "Connective tissue is one of the four basic types of animal tissue, along with EpithelialTissue, MuscleTissue, and NervousTissue. It develops from the mesoderm. Connective tissue is found in between other tissues everywhe",
+    "ConsciousnessAttribute": "Attributes that indicate whether an Organism is conscious or the qualitative degree of consciousness of an Organism.",
+    "ConstantQuantity": "A ConstantQuantity is a PhysicalQuantity that has a constant value, e.g. 3 Meters and 5 HourDurations. The magnitude (see MagnitudeFn) of every ConstantQuantity is a RealNumber. ConstantQuantity is distinguished from Fun",
+    "ConstructedLanguage": "An ConstructedLanguage is a HumanLanguage that did not evolve spontaneously within a language community, but rather had its core grammar and vocabulary invented by one or more language experts, often with an aim to produ",
+    "Constructing": "The subclass of Making in which a StationaryArtifact is built.",
+    "ContentBearingObject": "Any SelfConnectedObject that expresses content. This content may be a Proposition, e.g. when the ContentBearingObject is a Sentence or Text, or it may be a representation of an abstract or physical object, as with an Ico",
+    "ContentBearingPhysical": "Any Object or Process that expresses content. This covers Objects that contain a Proposition, such as a book, as well as ManualSignLanguage, which may similarly contain a Proposition.",
+    "ContentBearingProcess": "Any Process, for example ManualHumanLanguage, which may contain a Proposition.",
+    "ContentDevelopment": "A subclass of IntentionalProcess in which content is modified, its form is altered or it is created anew.",
+    "Contest": "A SocialInteraction where the agent and patient are CognitiveAgents who are trying to defeat one another. Note that this concept is often applied in a metaphorical sense in natural language, when we speak, e.g., of the s",
+    "ContestAttribute": "A Class containing Attributes that are specific to participants in a Contest. In particular, these Attributes indicate the position of one of the agents in the Contest with respect to other agent(s) in the Contest. Some ",
+    "Continent": "As defined in the CIA World Fact Book, Continent covers seven land masses: Africa, NorthAmerica, SouthAmerica, Antarctica, Europe, Asia, and Oceania. Note that Australia, counted as a continent in some other systems, is ",
+    "ContinuousFunction": "Functions which are continuous. This concept is taken as primitive until representations for limits are devised.",
+    "Cooking": "The Making of an instance of Food. Note that this can cover any preparation of Food, e.g. making a salad, cutting up fruit, etc. It does not necessarily involve the application of heat.",
+    "Cooling": "Any Decreasing Process where the PhysicalQuantity decreased is a TemperatureMeasure.",
+    "Cooperation": "The subclass of SocialInteraction where the participants involved work together for the achievement of a common goal.",
+    "Corporation": "An Organization that has a special legal status that allows a group of persons to act as a CommercialAgent and that insulates the owners (shareholders) from many liabilities that might result from the corporation's opera",
+    "CorpuscularObject": "A SelfConnectedObject whose parts have properties that are not shared by the whole.",
+    "Counting": "Enumerating something. The Class of Calculating Processes where the aim is to determine the Number corresponding to the patient.",
+    "County": "A GeopoliticalArea that is larger than a city, usually encompassing several cities, and smaller than a StateOrProvince. Aside from City, this is the smallest geopolitical subdivision, and it is known by various names in ",
+    "Covering": "The Class of Putting processes where the agent covers the patient, either completely or only partially, with something else.",
+    "Crater": "A bowl-shaped depression formed by the impact of a meteorite, a bomb, or a volcanic eruption.",
+    "Creation": "The subclass of Process in which something is created. Note that the thing created is specified with the result CaseRole.",
+    "Crustacean": "A Class of Arthropods that mainly dwells in water and has a segmented body and a chitinous exoskeleton. Includes lobsters, crabs, shrimp, and barnacles.",
+    "Currency": "Any element of the official currency of some Nation. This covers both CurrencyBills and CurrencyCoins.",
+    "CurrencyMeasure": "Instances of this subclass of ConstantQuantity are measures of monetaryValue stated in terms of some UnitOfCurrency such as UnitedStatesDollar, UnitedStatesCent, RMB, Lira, Yen, etc.",
+    "Cutting": "The subclass of Poking Processes which involve a sharp instrument.",
+    "Damaging": "The Class of Processes where the agent brings about a situation where the patient no longer functions normally or as intended.",
+    "Dancing": "Any BodyMotion of Humans which is deliberately coordinated with music.",
+    "Day": "The Class of all calendar Days.",
+    "DayTime": "The class of TimeIntervals that begin at Sunrise and end at Sunset.",
+    "Death": "The Process of dying.",
+    "Decade": "The Class of all calendar Decades.",
+    "December": "The Class of all Months which are December.",
+    "Deciding": "The subclass of Selecting where the agent opts for one course of action out of a set of multiple possibilities that are open to him/her.",
+    "Declaring": "The Class of LinguisticCommunications that effect an institutional alteration when performed by competent authority. Some examples are nominating, marrying, and excommunicating.",
+    "Decreasing": "Any QuantityChange where the PhysicalQuantity is decreased.",
+    "DeductiveArgument": "An Argument which has the form of a deduction, i.e. it is claimed that the set of premises entails the conclusion.",
+    "DefensiveManeuver": "A Maneuver in a ViolentContest where the agent attempts to avoid being damaged.",
+    "Demonstrating": "Exhibiting something or a range of things before the public in a particular location. This would cover software demos, theatrical plays, lectures, dance and music recitals, museum exhibitions, etc.",
+    "DeonticAttribute": "A Class containing all of the Attributes relating to the notions of permission, obligation, and prohibition.",
+    "Designing": "The spatial analogue of Planning. Designing a Collection of Objects involves determining a placement of the Objects with respect to one another and perhaps other Objects as well, in order to satisfy a particular purpose.",
+    "Destruction": "The subclass of Damagings in which the patient (or an essential element of the patient) is destroyed. Note that the difference between this concept and its superclass is solely one of extent.",
+    "Detaching": "A Process where the agent detaches one thing from something else. Note that Detaching is different from Separating in that the latter applies to Substances, while the former applies to CorpuscularObjects. Note too that D",
+    "DevelopmentalAttribute": "Attributes that indicate the stage of development of an Organism.",
+    "Device": "A Device is an Artifact whose purpose is to serve as an instrument in a specific subclass of Process.",
+    "DiagnosticProcess": "A Process that is carried out for the purpose of determining the nature of a DiseaseOrSyndrome.",
+    "Digesting": "The Process by which food that has been ingested is broken down into simpler chemical compounds and absorbed by the Organism.",
+    "DirectedGraph": "The Class of directed graphs. A directed graph is a Graph in which all GraphArcs have direction, i.e. every GraphArc has an initial node (see InitialNodeFn) and a terminal node (see TerminalNodeFn).",
+    "Directing": "Instances of this Class urge some further action among the receivers. A Directing can be an Ordering, a Requesting or a Questioning.",
+    "DirectionChange": "The act of changing the direction in which the patient of the act is oriented.",
+    "DirectionalAttribute": "The subclass of PositionalAttributes that concern compass directions.",
+    "Disagreeing": "A Stating in which two Agents have contradictory statements. This is distinguished from Arguing in that the statement in dispute may be a simple assertion, rather than a chain of deduction, and that two entities must be ",
+    "Discovering": "Finding something that was sought. Note that this class is restricted to cases of discovering something Physical. For cases involving the acquisition of knowledge, the class Learning should be used.",
+    "DiseaseOrSyndrome": "A BiologicalAttribute which qualifies something that alters or interferes with a normal process, state or activity of an Organism. It is usually characterized by the abnormal functioning of one or more of the host's syst",
+    "Disseminating": "Any Communication that involves a single agent and many destinations. This covers the release of a published book, broadcasting, a theatrical performance, giving orders to assembled troops, delivering a public lecture, e",
+    "Drinking": "The Process by which liquid food, i.e. Beverages, are incorporated into an Animal.",
+    "Driving": "Controlling the direction and/or speed of a Vehicle. This includes navigating a ship, driving a car or truck, operating a train, etc.",
+    "Drying": "The Class of Processes where a Liquid is removed from an Object.",
+    "DualObjectProcess": "Any Process that requires two, nonidentical patients.",
+    "EducationalOrganization": "A EducationalOrganization is an institution of learning. Some examples are public and private K-12 schools, and colleges and universities.",
+    "EducationalProcess": "Any Process which is intended to result in Learning.",
+    "Egg": "The fertilized or unfertilized female ReproductiveBody of an Animal. This includes Bird and Reptile eggs, as well as mammalian ova.",
+    "Election": "Election is the class of events conducted by an organization, in which qualified participants vote for officers, adopt resolutions, or settle other issues in that Organization.",
+    "Electron": "SubatomicParticles that surround the AtomicNucleus. They have a negative charge.",
+    "ElementalSubstance": "The Class of PureSubstances that cannot be separated into two or more Substances by ordinary chemical (or physical) means. This excludes nuclear reactions. ElementalSubstances are composed of only one kind of atom. Examp",
+    "EmotionalState": "The Class of Attributes that denote emotional states of CognitiveAgent.",
+    "EngineeringComponent": "A fundamental concept that applies in many engineering domains. An EngineeringComponent is an element of a Device that is a physically whole object, such as one might see listed as standard parts in a catalog. The main d",
+    "EngineeringConnection": "An EngineeringConnection is an EngineeringComponent that represents a connection relationship between two other EngineeringComponents. It is a reification of the Predicate connectedEngineeringComponents. That means that ",
+    "Entity": "The universal class of individuals. This is the root node of the ontology.",
+    "Enzyme": "A complex Protein that is produced by living cells and which catalyzes specific biochemical reactions. There are six main types of enzymes: oxidoreductases, transferases, hydrolases, lyases, isomerases, and ligases.",
+    "EpithelialTissue": "Epithelium is one of the four basic types of animal Tissue, along with ConnectiveTissue, MuscleTissue and NervousTissue. It is a thin, continuous, protective layer of cells. Epithelial tissues line the outer surfaces of ",
+    "EquivalenceRelation": "A BinaryRelation is an equivalence relation if it is a ReflexiveRelation, a SymmetricRelation, and a TransitiveRelation.",
+    "EthnicGroup": "A GroupOfPeople whose members originate from the same GeographicArea or share the same Language and/or cultural practices.",
+    "Evaporating": "The Class of Processes where a Substance is converted from a Liquid to a Gas at a temperature below its Boiling point.",
+    "EvenInteger": "An Integer that is evenly divisible by 2.",
+    "Evening": "The class of TimeIntervals that begin at Sunset, which is the end of Afternoon, and end at midnight.",
+    "Experimenting": "Investigating the truth of a Proposition by constructing and observing a trial. Note that the trial may be either controlled or uncontrolled, blind or not blind.",
+    "Explanation": "An Argument where the conclusion is an observed fact and the premises are other facts which collectively imply the conclusion. Note that this is the hypothetico-deductive model of explanation.",
+    "Expressing": "Instances of this Class express a state of the agent.For example, Jane thanked Barbara for the present she had given her. The thanking in this case expresses the gratitude of Jane towards Barbara. Note that Expressing, u",
+    "Fabric": "Artifacts that are created by weaving together natural or synthetic fibers or by treating the skins of certain sorts of Animals. Note that this Class includes articles that are created by stitching together various types",
+    "FactualText": "The class of Texts that purport to reveal facts about the world. Such texts are often known as information or as non-fiction. Note that something can be an instance of FactualText, even if it is wholly inaccurate. Whethe",
+    "Falling": "Falling is the class of events in which something moves from a higher location to a lower location under the force of gravity.",
+    "FamilyGroup": "A GroupOfPeople whose members bear familyRelations to one another.",
+    "FatTissue": "Nonrigid Tissue that is composed largely of fat cells.",
+    "February": "The Class of all Months which are February.",
+    "Feline": "The Class of Carnivores with completely separable toes, slim bodies, and rounded heads. All felines other than the cheetah have retractable claws.",
+    "Fern": "A NonFloweringPlant that contains vascular tissue. This class includes true ferns, as well as horsetails, club mosses, and whisk ferns.",
+    "FictionalText": "The class of Texts that purport to be largely a product of the author's imagination, i.e. the author does not believe that most of the content conveyed by the text is an accurate depiction of the real world. Note that so",
+    "FieldOfStudy": "An academic or applied discipline with recognized experts and with a core of accepted theory or practice. Note that FieldOfStudy is a subclass of Proposition, because a FieldOfStudy is understood to be a body of abstract",
+    "FinancialInstrument": "A document having monetary value or recording a monetary transaction",
+    "FiniteSet": "A Set containing a finite number of elements.",
+    "Firing": "The OrganizationalProcess of leaving an Organization involuntarily. Although initiated by the organization, sometimes an employee may want to be fired because of compensation from the organization or labor law issues.",
+    "Fish": "A cold-blooded aquatic Vertebrate characterized by fins and breathing by gills. Included here are Fish having either a bony skeleton, such as a perch, or a cartilaginous skeleton, such as a shark. Also included are those",
+    "FloweringPlant": "A Plant that produces seeds and flowers. This class includes trees, shrubs, herbs, and flowers.",
+    "Food": "Food that is fit for Human.",
+    "Formula": "A syntactically well-formed formula in the SUO-KIF knowledge representation language.",
+    "Freezing": "The Class of Processes where an Object is cooled and converted from a Liquid to a Solid.",
+    "FrequencyMeasure": "Instances of FrequencyMeasure are measures of frequency stated in units of UnitOfFrequency.",
+    "FreshWaterArea": "A WaterArea whose Water is not saline, e.g. most rivers and lakes.",
+    "Friday": "The Class of all calendar Fridays.",
+    "FruitOrVegetable": "Any fruit or vegetable, i.e. a ripened ReproductiveBody of a Plant. Note that FruitOrVegetable is not a subclass of Food, because some fruits, e.g. poisonous berries, are not edible.",
+    "Function": "A Function is a term-forming Relation that maps from a n-tuple of arguments to a range and that associates this n-tuple with at most one range element. Note that the range is a Class, and each element of the range is an ",
+    "FunctionQuantity": "A FunctionQuantity is a PhysicalQuantity that is returned by a Function that maps from one or more instances of ConstantQuantity to another instance of ConstantQuantity. For example, the velocity of a particle would be r",
+    "Funding": "Any instance of Giving where the patient is an instance of Currency. Note that this class covers both financing, e.g. where a firm funds a software company with venture capital with the agreement that a certain percentag",
+    "Fungus": "A eukaryotic Organism characterized by the absence of chlorophyll and the presence of rigid cell walls. Included here are both slime molds and true fungi such as yeasts, molds, mildews, and mushrooms.",
+    "Game": "A Contest whose purpose is the enjoyment/stimulation of the participants or spectators of the Game.",
+    "GasMixture": "Any Mixture that satisfies two conditions, viz. it is made up predominantly of things which are a Gas and any component other than Gas in the Mixture is in the form of fine particles which are suspended in the Gas.",
+    "GasMotion": "Any Motion where the patient is a Gas. This class would cover, in particular, the motion of Air, e.g. a breeze or wind.",
+    "GeographicArea": "A geographic location, generally having definite boundaries. Note that this differs from its immediate superclass Region in that a GeographicArea is a three-dimensional Region of the earth. Accordingly, all astronomical ",
+    "GeologicalProcess": "The class of activities that are caused by geological forces and affect geological features, and which may affect the biosphere as well.",
+    "GeometricFigure": "The class of all geometric figures, i.e. the class of all abstract, spatial representations. The instances of this class are GeometricPoints, TwoDimensionalFigures or ThreeDimensionalFigures.",
+    "GeometricPoint": "The class of zero-dimensional GeometricFigures, i.e. the class of GeometricFigures that have position but lack extension in any dimension.",
+    "GeopoliticalArea": "Any GeographicArea which is associated with some sort of political structure. This class includes LandArea, Cities, districts of cities, counties, etc. Note that the identity of a GeopoliticalArea may remain constant aft",
+    "Gesture": "Any BodyMotion, e.g. a hand wave, a nod of the head, a smile, which is also an instance of Communication.",
+    "Getting": "The subclass of ChangeOfPossession where the agent gets something. Note that the source from which something is obtained is specified with the origin CaseRole.",
+    "Giving": "The subclass of ChangeOfPossession where the agent gives the destination something.",
+    "GivingBack": "Any instance of Giving where the agent gives something to the destination which was previously given to the agent by the destination, e.g. returing a book that was borrowed from someone.",
+    "Gland": "An Organ that removes Substances from the Blood,alters them in some way, and then releases them.",
+    "Government": "The ruling body of a GeopoliticalArea.",
+    "GovernmentOrganization": "GovernmentOrganization is the class of official Organizations that are concerned with the government of a GeopoliticalArea at some level. They may be a subOrganization of a government.",
+    "Grabbing": "Any instance of Touching which results in a situation where the agent grasps the patient of the Touching.",
+    "Graduation": "The OrganizationalProcess of graduating from an EducationalOrganization.",
+    "Graph": "The Class of graphs, where a graph is understood to be a set of GraphNodes connected by GraphArcs. Note that this Class includes only connected graphs, i.e. graphs in which there is a GraphPath between any two GraphNodes",
+    "GraphArc": "Graphs are comprised of GraphNodes and GraphArcs. Every GraphArc links two GraphNodes.",
+    "GraphCircuit": "A GraphPath that begins (see BeginNodeFn) and ends (see EndNodeFn) at the same GraphNode.",
+    "GraphElement": "Noncompositional parts of Graphs. These parts are restricted to GraphNodes and GraphArcs.",
+    "GraphLoop": "A GraphArc in which a GraphNode is linked to itself.",
+    "GraphNode": "Graphs are comprised of GraphNodes and GraphArcs. Every GraphNode is linked by a GraphArc.",
+    "GraphPath": "Informally, a single, directed route between two GraphNodes in a Graph. Formally, a DirectedGraph that is a subGraph of the original Graph and such that no two GraphArcs in the DirectedGraph have the same initial node (s",
+    "Group": "A Collection of Agents, e.g. a flock of sheep, a herd of goats, or the local Boy Scout troop.",
+    "GroupOfPeople": "Any Group whose members are exclusively Humans.",
+    "Growth": "The Process of biological development in which an Organism or part of an Organism changes its form or its size.",
+    "Guiding": "Any IntentionalProcess where the agent tries to direct the behavior of another Object, whether an AutonomousAgent or not.",
+    "Hearing": "The subclass of Perception in which the sensing is done by an auditory Organ.",
+    "Heating": "Any Increasing Process where the PhysicalQuantity increased is a TemperatureMeasure.",
+    "Hiring": "OrganizationalProcesses where someone is made an employee of an Organization.",
+    "HoleRegion": "A hole is an immaterial body located at the surface of an Object. Since every HoleRegion is ontologically dependent on its host (i.e., the object in which it is a hole), being a HoleRegion is defined as being a hole in s",
+    "Hominid": "Includes Humans and relatively recent ancestors of Humans.",
+    "HoofedMammal": "The Class of quadruped Mammals with hooves. Includes horses, cows, sheep, pigs, antelope, etc.",
+    "Hormone": "In Animals, a chemical secreted by an endocrine gland whose products are released into the circulating fluid. Plant hormones or synthetic hormones which are used only to alter or control various physiologic processes, e.",
+    "Hotel": "A ResidentialBuilding which provides temporary ;;accommodations to guests in exchange for money.",
+    "Hour": "The Class of all clock Hours.",
+    "House": "A ResidentialBuilding which is intended to be inhabited by members of the same SocialUnit. Houses are distinguished from temporary housing like hotels and multi-family dwellings like condominium and apartment buildings.",
+    "Human": "Modern man, the only remaining species of the Homo genus.",
+    "HumanLanguage": "The subclass of Languages used by Humans.",
+    "Hunting": "Hunting is the class of Processes in which an animal or animals are pursued and sometimes captured and/or killed.",
+    "Icon": "This is the subclass of ContentBearingPhysical which are not part of a Language and which have some sort of similarity with the Objects that they represent. This Class would include symbolic roadway signs, representation",
+    "ImaginaryNumber": "Any Number that is the result of multiplying a RealNumber by the square root of -1.",
+    "Impacting": "Any Touching where something comes into sudden, forceful, physical contact with something else. Some examples would be striking, knocking, whipping etc.",
+    "Impelling": "The subclass of Transfer where the patient travels through space by means of a sudden, forceful event. Some examples would be shooting, throwing, tossing, etc.",
+    "Increasing": "Any QuantityChange where the PhysicalQuantity is increased.",
+    "InductiveArgument": "An Argument which is inductive, i.e. it is claimed that a set of specific cases makes the conclusion, which generalizes these cases, more likely to be true.",
+    "InformationMeasure": "Measures of the amount of information. Includes Bit, Byte, and multiples of these, e.g. KiloByte and MegaByte.",
+    "Ingesting": "The Process by which food or Medicine is taken into an Animal.",
+    "InheritableRelation": "The class of Relations whose properties can be inherited downward in the class hierarchy via the subrelation Predicate.",
+    "Injecting": "Inserting a BiologicallyActiveSubstance into an Animal or a Human with a syringe.",
+    "Injuring": "The process of creating a traumatic wound or injury. Since Injuring is not possible without some biologic function of the organism being injured, it is a subclass of BiologicalProcess.",
+    "Insect": "A Class of small Arthropods that are air-breathing and that are distinguished by appearance.",
+    "Inserting": "Putting one thing inside of another thing.",
+    "Integer": "A negative or nonnegative whole number.",
+    "IntentionalProcess": "A Process that has a specific purpose for the AutonomousAgent who performs it.",
+    "IntentionalPsychologicalProcess": "An IntentionalProcess is a process that can be realized entirely within the mind or brain of an Organism. Thus,for example, Reasoning is a subclass of IntentionalPsychologicalProcess, because one can reason simply by exe",
+    "InternalAttribute": "Any Attribute of an Entity that is an internal property of the Entity, e.g. its shape, its color, its fragility, etc.",
+    "InternalChange": "Processes which involve altering an internal property of an Object, e.g. the shape of the Object, its coloring, its structure, etc. Processes that are not instances of this class include changes that only affect the rela",
+    "Interpreting": "Any Process of assigning a Proposition to a Text, i.e. understanding the Text.",
+    "IntransitiveRelation": "A BinaryRelation ?REL is intransitive only if (?REL ?INST1 ?INST2) and (?REL ?INST2 ?INST3) imply not (?REL ?INST1 ?INST3), for all ?INST1, ?INST2, and ?INST3.",
+    "InvalidDeductiveArgument": "DeductiveArguments that are not ValidDeductiveArguments, i.e. it is not the case that the set of premises in fact entails the conclusion.",
+    "Invertebrate": "An Animal which has no spinal column.",
+    "Investigating": "The class of IntentionalPsychologicalProcesses where the agent attempts to obtain information (i.e. a Proposition denoted by a Formula).",
+    "IrrationalNumber": "Any RealNumber that is not also a RationalNumber.",
+    "IrreflexiveRelation": "Relation ?REL is irreflexive iff (?REL ?INST ?INST) holds for no value of ?INST.",
+    "Island": "A LandArea that is completely surrounded by a WaterArea.",
+    "January": "The Class of all Months which are January.",
+    "JoiningAnOrganization": "The OrganizationalProcess of becoming a member of an Organization.",
+    "Judging": "The subclass of Selecting where the agent opts for one belief out of a set of multiple possibilities that are available to him/her.",
+    "JudicialOrganization": "JudicialOrganization is the class of Organizations whose primary purpose is to render judgments according to the statutes or regulations of a government or other organization. Judicial bodies are not necessarily governme",
+    "JudicialProcess": "Any legal proceeding which is conducted by a JudicialOrganization. Note that there is an important difference between the concepts LegalAction and JudicialProcess. The former refers to legal claims that are brought by a ",
+    "July": "The Class of all Months which are July.",
+    "June": "The Class of all Months which are June.",
+    "Keeping": "The Class of Processes where the agent keeps something in a particular location for an extended period of time.",
+    "LandArea": "An area which is predominantly solid ground, e.g. a Nation, a mountain, a desert, etc. Note that a LandArea may contain some relatively small WaterAreas. For example, Australia is a LandArea even though it contains vario",
+    "LandTransitway": "LandTransitway is the subclass of Transitway that represents areas intended for motion over the ground.",
+    "Language": "A system of signs for expressing thought. The system can be either natural or artificial, i.e. something that emerges gradually as a cultural artifact or something that is intentionally created by a person or group of pe",
+    "LeapYear": "The Class of all leap years. These are years which are either (i.) evenly divisible by 4 and not by 100 or (ii.) evenly divisible by 400 (this latter case is known as a leap century).",
+    "Learning": "The Class of Processes which relate to the acquisition of information.",
+    "LeavingAnOrganization": "The OrganizationalProcess of leaving an Organization, initiated voluntarily by the employee.",
+    "Leech": "Leeches are segmented parasitic or predatory Worms that comprise the subclass Hirudinea within the phylum Annelida. The best-known species, such as the medicinal leech, Hirudo medicinalis, are hematophagous, attaching th",
+    "LegalAction": "Any Process where a CognitiveAgent seeks to obtain something through a court of law.",
+    "LegalDecision": "A decision issued by a court with respect to a LegalAction. Note that a LegalDecision is the act of Declaring a decision of a court, it is not the act of judge or jury Deciding the merits of a particular LegalAction.",
+    "Lending": "The subclass of Giving Processes where the agent gives the destination something for a limited period of time with the expectation that it will be returned later (perhaps with interest).",
+    "LengthMeasure": "A subclass of ConstantQuantity, instances of which are measures of length.",
+    "LinguisticCommunication": "A Communication that involves the transfer of information via a LinguisticExpression.",
+    "LinguisticExpression": "This is the subclass of ContentBearingPhysical which are language-related. Note that this Class encompasses both Language and the the elements of Languages, e.g. Words.",
+    "LiquidMixture": "Any Mixture that satisfies two conditions, viz. it is made up predominantly of things which are a Liquid and any component other than Liquid in the Mixture is in the form of fine particles which are suspended in the Liqu",
+    "LiquidMotion": "Any Motion where the patient is a Liquid. This class would cover, in particular, the flow of Water.",
+    "List": "Every List is a particular ordered n-tuple of items. Generally speaking, Lists are created by means of the ListFn Function, which takes any number of items as arguments and returns a List with the items in the same order",
+    "Listening": "Any instance of Hearing which is intentional.",
+    "LocalizablePlace": "",
+    "LogicalOperator": "This Class comprises all of the logical operators (viz. 'and', 'or', 'not', '=>', and '<=>').",
+    "Looking": "Any instance of Seeing which is intentional.",
+    "Machine": "Machines are Devices that that have a well-defined resource and result and that automatically convert the resource into the result.",
+    "Maintaining": "The Class of Processes where the agent cares for or maintains the Object.",
+    "Making": "The subclass of Creation in which an individual Artifact or a type of Artifact is made.",
+    "MakingInstrumentalMusic": "MakingInstrumentalMusic is a type of MakingMusic which is produced using some kind of MusicalInstrument",
+    "MakingMusic": "MakingMusic is a type of RadiatingSound where the result is intended to be melodic and is produced delibrately",
+    "MakingVocalMusic": "MakingVocalMusic is a type of MakingMusic which is produced by using the vocal cords",
+    "Mammal": "A Vertebrate having a constant body temperature and characterized by the presence of hair, mammary glands, and sweat glands.",
+    "Man": "The class of Male Humans.",
+    "Managing": "OrganizationalProcesses that involve overseeing the activities of others. Note the key differences between RegulatoryProcess and its sibling Managing. The latter implies a long-term relationship between the manager and t",
+    "Maneuver": "An intentional move or play within a Contest. In many cases, a Maneuver is a realization of part of a strategy for winning the Contest, but it also may be just an arbitrary or semi-arbitrary division of the overarching C",
+    "ManualHumanLanguage": "A ManualHumanLanguage is a HumanLanguage which has as its medium gestures and movement, such as the shape, position, and movement of the hands.",
+    "Manufacture": "The Making of Artifacts on a mass scale.",
+    "Manufacturer": "Any Corporation which manufactures Products.",
+    "March": "The Class of all Months which are March.",
+    "Marsupial": "The Class of Mammals which have a pouch for their young.",
+    "MassMeasure": "A subclass of ConstantQuantity, instances of which are measures of the amount of matter in an Object.",
+    "Matriculation": "The OrganizationalProcess of joining an EducationalOrganization as a student.",
+    "May": "The Class of all Months which are May.",
+    "Measuring": "The Class of Calculating Processes where the aim is to determine the PhysicalQuantity of some aspect of the patient.",
+    "MeasuringDevice": "Any Device whose purpose is to measure a PhysicalQuantity.",
+    "Meat": "Any food which was originally part of an Animal and is not ingested by drinking, including eggs and animal blood that is eaten as food. Note that this class covers both raw meat and meat that has been prepared in some wa",
+    "Meeting": "The coming together of two or more CognitiveAgents for the purpose of Communication. This covers informal meetings, e.g. visits with family members, and formal meetings, e.g. a board of directors meeting.",
+    "Melting": "The Class of Processes where an Object is heated and converted from a Solid to a Liquid.",
+    "MercantileOrganization": "Any Corporation which sells goods or services to customers for a profit.",
+    "Metal": "A Metal is an ElementalSubstance that conducts heat and electricity, is shiny and reflects many colors of light, and can be hammered into sheets or drawn into wire. About 80% of the known chemical elements (ElementalSubs",
+    "Microorganism": "An Organism that can be seen only with the aid of a microscope.",
+    "Midnight": "",
+    "MilitaryForce": "MilitaryForce is the subclass of Organizations that are organized along military lines and for the purpose of either defensive or offensive combat, whether or not the force is an official GovernmentOrganization.",
+    "MilitaryOrganization": "Any heavily armed Organization that is part of a Government and that is charged with representing the Government in international conflicts.",
+    "MilitaryProcess": "Process that is carried out by a military organization. Note that this class covers Processes, e.g. military operations, that are the result of careful planning, as well as those which are unscripted.",
+    "Mineral": "Any of various naturally occurring homogeneous substances (such as stone, coal, salt, sulfur, sand, petroleum), or synthetic substances having the chemical composition and crystalline form and properties of a naturally o",
+    "Minute": "The Class of all clock Minutes.",
+    "Mixture": "A Mixture is two or more PureSubstances, combined in varying proportions - each retaining its own specific properties. The components of a Mixture can be separated by physical means, i.e. without the making and breaking ",
+    "Molecule": "A molecule is the smallest unit of matter of a CompoundSubstance that retains all the physical and chemical properties of that substance, e.g., Ne, H2, H2O. A molecule is two or more Atoms linked by a chemical bond.",
+    "Mollusk": "Soft-bodied Invertebrate that is usually contained in a shell. Includes oysters, clams, mussels, snails, slugs, octopi, and squid.",
+    "Monday": "The Class of all calendar Mondays.",
+    "Monkey": "Various Primates with relatively long tails.",
+    "Month": "The Class of all calendar Months.",
+    "Morning": "The class of TimeIntervals that begin at Sunrise and end at noon.",
+    "Morpheme": "Part of a Word which cannot be subdivided and which expresses a meaning.",
+    "Moss": "A NonFloweringPlant without true roots and little if any vascular tissue.",
+    "Motion": "Any Process of movement.",
+    "MotionDownward": "Motion where an Object is moving toward the ground.",
+    "MotionPicture": "A ContentBearingObject which depicts motion (and which may have an audio or text component as well). This Class covers films, videos, etc.",
+    "MotionUpward": "Motion where an Object is moving away from the ground.",
+    "MultiGraph": "The Class of multigraphs. A multigraph is a Graph containing at least one pair of GraphNodes that are connected by more than one GraphArc.",
+    "Muscle": "",
+    "MuscleTissue": "Nonrigid Tissue appearing only in Animals and composed largely of contractile cells.",
+    "Music": "The subclass of RadiatingSound where the ;;sound is intended to be melodic and is produced deliberately.",
+    "MusicalInstrument": "A Device which is manipulated by a Human and whose purpose is MakingMusic.",
+    "MutuallyDisjointClass": "A SetOrClass is a MutuallyDisjointClass just in case there exists nothing which is an instance of all of the instances of the original SetOrClass.",
+    "Myriapod": "A Class of Arthropods that includes centipedes and millipedes.",
+    "Naming": "The Process of assigning a name to someone or something.",
+    "Nation": "The broadest GeopoliticalArea, i.e. Nations are GeopoliticalAreas that are not part of any other overarching and comprehensive governance structure (excepting commonwealths and other sorts of loose international organiza",
+    "NaturalLanguage": "The subclass of HumanLanguages which are not designed and which evolve from generation to generation. This Class includes all of the national languages, e.g. English, Spanish, Japanese, etc. Note that this class includes",
+    "NaturalProcess": "A Process that take place in nature spontanously.",
+    "NaturalSubstance": "Any Substance that is not the result of an IntentionalProcess, i.e. any substance that occurs naturally.",
+    "NegativeInteger": "An Integer that is less than zero.",
+    "NegativeRealNumber": "A RealNumber that is less than zero.",
+    "NervousTissue": "The type of Tissue that makes up NerveCells.",
+    "Neutron": "Components of the AtomicNucleus. They have no charge.",
+    "NightTime": "The class of TimeIntervals that begin at Sunset and end at Sunrise.",
+    "NonCompositeUnitOfMeasure": "Instances of this Class are UnitsOfMeasure that are applied to a single dimension, and so are not intrinsically defined by the functional composition of other units.",
+    "NonFloweringPlant": "A Plant that reproduces with spores and does not produce flowers.",
+    "NonNullSet": "Any Set that has at least one element.",
+    "NonnegativeInteger": "An Integer that is greater than or equal to zero.",
+    "NonnegativeRealNumber": "A RealNumber that is greater than or equal to zero.",
+    "Noon": "The Class of all TimePoints that are at noon.",
+    "NormativeAttribute": "A Class containing all of the Attributes that are specific to morality, legality, aesthetics, etiquette, etc. Many of these attributes express a judgement that something ought or ought not to be the case.",
+    "Noun": "One of the parts of speech. The Class of Words that conventionally denote Objects.",
+    "NounPhrase": "A Phrase that has the same function as a Noun.",
+    "November": "The Class of all Months which are November.",
+    "NullSet": "Any Set that contains no elements.",
+    "Number": "A measure of how many things there are, or how much there is, of a certain kind. Numbers are subclassed into RealNumber, ComplexNumber, and ImaginaryNumber.",
+    "Nutrient": "A BiologicallyActiveSubstance required by an Organism. It is generally ingested as food, and it is of primary interest because of its role in the biologic functioning of the Organism.",
+    "Object": "Corresponds roughly to the class of ordinary objects. Examples include normal physical objects, geographical regions, and locations of Processes, the complement of Objects in the Physical class. In a 4D ontology, an Obje",
+    "ObjectAttitude": "The Class of IntentionalRelations where the AutonomousAgent has awareness of an instance of Physical.",
+    "ObjectiveNorm": "The Class of NormativeAttributes that are associated with an objective criterion for their attribution, i.e. there is broad consensus about the cases where these attributes are applicable.",
+    "October": "The Class of all Months which are October.",
+    "OddInteger": "An Integer that is not evenly divisible by 2.",
+    "Offering": "The subclass of Committing in which a CognitiveAgent offers something Physical to another agent. Offerings may be unconditional (in which case they are a promise to effect a UnilateralGiving) or conditional (in which cas",
+    "OlfactoryAttribute": "The Class of properties that are detectable by smell.",
+    "OneDimensionalFigure": "The class of GeometricFigures that have position and an extension along a single dimension, viz. straight lines.",
+    "OneToOneFunction": "The Class of UnaryFunctions which are one to one. A function F is one to one just in case for all X, Y in the domain of F, if X is not identical to Y, then F(X) is not identical to F(Y).",
+    "OpenTwoDimensionalFigure": "The class of TwoDimensionalFigures that are not ClosedTwoDimensionalFigures.",
+    "Ordering": "A Directing in which the receiver is commanded to realize the content of a ContentBearingObject. Orders are injunctions, the disobedience of which involves sanctions, or which express an obligation upon the part of the o",
+    "Organ": "A somewhat independent BodyPart that performs a specialized function. Note that this functional definition covers bodily systems, e.g. the digestive system or the central nervous system.",
+    "OrganOrTissueProcess": "A PhysiologicProcess of a particular Organ or Tissue.",
+    "OrganicThing": "A SelfConnectedObject that is produced by a non-intentional process from an Organism. Note that this refers only to the primary cause. That is, a PlantAgriculturalProduct is firstly produced by a Plant, and only secondar",
+    "Organism": "Generally, a living individual, including all Plants and Animals.",
+    "OrganismProcess": "A physiologic function of the Organism as a whole, of multiple organ systems or of multiple Organs or Tissues.",
+    "Organization": "An Organization is a corporate or similar institution. The members of an Organization typically have a common purpose or function. Note that this class also covers divisions, departments, etc. of organizations. For examp",
+    "OrganizationalProcess": "An IntentionalProcess that involves an Organization.",
+    "PairwiseDisjointClass": "A SetOrClass is a PairwiseDisjointClass just in case every instance of the SetOrClass is either equal to or disjoint from every other instance of the SetOrClass.",
+    "ParamilitaryOrganization": "An Organization which is much like a MilitaryOrganization, e.g. it is made up of armed fighters, except that it is not associated with a Government.",
+    "PartialOrderingRelation": "A BinaryRelation is a partial ordering if it is a ReflexiveRelation, an AntisymmetricRelation, and a TransitiveRelation.",
+    "PartialValuedRelation": "A Relation is a PartialValuedRelation just in case it is not a TotalValuedRelation, i.e. just in case assigning values to every argument position except the last one does not necessarily mean that there is a value assign",
+    "ParticleWord": "An umbrella Class for any Word that does not fit into the other subclasses of Word. A ParticleWord is generally a small term that serves a grammatical or logical function, e.g. 'and', 'of', 'since', etc. At some point, t",
+    "Patent": "A Certificate that expresses the content of an invention that has been accorded legal protection by a governemental entity.",
+    "PathologicProcess": "A disordered process, activity, or state of the Organism as a whole, of a body system or systems, or of multiple Organs or Tissues. Included here are normal responses to a negative stimulus as well as patholologic condit",
+    "Perception": "Sensing some aspect of the material world. Note that the agent of this sensing is assumed to be an Animal.",
+    "PerceptualAttribute": "Any Attribute whose presence is detected by an act of Perception.",
+    "Periodical": "A Series whose elements are published separately ;;and on a periodic basis.",
+    "PermanentResidence": "A Residence where people live, i.e. where people have a home.",
+    "Phrase": "A set of Words in a Language which form a unit, i.e. express a meaning in the Language.",
+    "Physical": "An entity that has a location in space-time. Note that locations are themselves understood to have a location in space-time.",
+    "PhysicalAttribute": "An InternalAttribute given by physical properties of the object.",
+    "PhysicalQuantity": "A PhysicalQuantity is a measure of some quantifiable aspect of the modeled world, such as 'the earth's diameter' (a constant length) and 'the stress in a loaded deformable solid' (a measure of stress, which is a function",
+    "PhysicalState": "The physical state of an Object. There are three reified instances of this Class: Solid, Liquid, and Gas. Physical changes are not characterized by the transformation of one substance into another, but rather by the chan",
+    "PhysicalSystem": "PhysicalSystem is the class of complex Physical things. A PhysicalSystem may have one or more corresponding abstract Graph representations.",
+    "PhysiologicProcess": "A normal process of an Organism or part of an Organism.",
+    "Plan": "A specification of a sequence of Processes which is intended to satisfy a specified purpose at some future time.",
+    "PlaneAngleMeasure": "The value of an angle in a plane.",
+    "Planning": "Specifying a set of actions in order to meet a set of goals or objectives.",
+    "Plant": "An Organism having cellulose cell walls, growing by synthesis of Substances, generally distinguished by the presence of chlorophyll, and lacking the power of locomotion.",
+    "PlantAnatomicalStructure": "AnatomicalStructures that are possessed exclusively by Plants.",
+    "PlantSubstance": "BodySubstances that are produced exclusively by Plants.",
+    "Poisoning": "A Poisoning is caused by an external substance. Since Poisoning is not possible without some biologic function which affects the Organism being injured, it is a subclass of BiologicalProcess.",
+    "Poking": "The Class of Processes where the agent pierces the surface of the Object with an instrument.",
+    "PoliceOrganization": "Any GovernmentOrganization that is charged with domestic enforcement of the laws of the Government.",
+    "PoliticalOrganization": "An Organization that is attempting to bring about some sort of political change.",
+    "PoliticalProcess": "An OrganizationalProcess carried out by, for or against officially constituted governments. Some examples would be voting on proposed legislation, electing a government representative, or even overthrowing a government i",
+    "Pollen": "A powder produced by FloweringPlants that contains male gametes and is capable of fertilizing the seeds of FloweringPlants of the same species.",
+    "Position": "A formal position of responsibility within an Organization. Examples of Positions include president, laboratory director, senior researcher, sales representative, etc.",
+    "PositionalAttribute": "Attributes characterizing the orientation of an Object, e.g. Vertical versus Horizontal, Left versus Right etc.",
+    "PositiveInteger": "An Integer that is greater than zero.",
+    "PositiveRealNumber": "A RealNumber that is greater than zero.",
+    "Precipitation": "Precipitation is the process of water molecules falling from the air to the ground, in either a liquid or frozen state.",
+    "Predicate": "A Predicate is a sentence-forming Relation. Each tuple in the Relation is a finite, ordered sequence of objects. The fact that a particular tuple is an element of a Predicate is denoted by '(*predicate* arg_1 arg_2 .. ar",
+    "Predicting": "The Class of IntentionalPsychologicalProcesses which involve the formulation of a Proposition about a state of affairs which might be realized in the future.",
+    "PrepositionalPhrase": "A Phrase that begins with a preposition and that functions as an Adjective or an Adverb.",
+    "Pretending": "Any SocialInteraction where a CognitiveAgent or Group of CognitiveAgents attempts to make another CognitiveAgent or Group of CognitiveAgents believe something that is false. This covers deceit, affectation, impersonation",
+    "PrimaryColor": "Colors which can be blended to form any color and which cannot be derived from any other colors.",
+    "Primate": "The Class of Mammals which are Primates.",
+    "PrimeNumber": "An Integer that is evenly divisible only by itself and 1.",
+    "ProbabilityAttribute": "A class containing all of the Attributes relating to objective, qualitative assessments of probability, e.g. Likely and Unlikely.",
+    "ProbabilityRelation": "The Class of Relations that permit assessment of the probability of an event or situation.",
+    "Process": "The class of things that happen and have temporal parts or stages. Examples include extended events like a football match or a race, actions like Pursuing and Reading, and biological processes. The formal definition is: ",
+    "Product": "An Artifact that is produced by Manufacture.",
+    "Proposition": "Propositions are Abstract entities that express a complete thought or a set of such thoughts. As an example, the formula '(instance Yojo Cat)' expresses the Proposition that the entity named Yojo is an element of the Cla",
+    "PropositionalAttitude": "The Class of IntentionalRelations where the AutonomousAgent has awareness of a Proposition.",
+    "Protein": "A Nutrient made up of amino acids joined by peptide bonds.",
+    "Proton": "Components of the AtomicNucleus. They have a positive charge.",
+    "PseudoGraph": "The Class of pseudographs. A pseudograph is a Graph containing at least one GraphLoop.",
+    "PsychologicalAttribute": "Attributes that characterize the mental or behavioral life of an Organism.",
+    "PsychologicalDysfunction": "A clinically significant dysfunction whose major manifestation is behavioral or psychological. These dysfunctions may have identified or presumed biological etiologies or manifestations.",
+    "PsychologicalProcess": "A BiologicalProcess which takes place in the mind or brain of an Organism and which may be manifested in the behavior of the Organism.",
+    "Publication": "The Manufacture of Texts. Note that there is no implication that the Texts are distributed. Such distribution, when it occurs, is an instance of Dissemination.",
+    "PureSubstance": "The Class of Substances with constant composition. A PureSubstance can be either an element (ElementalSubstance) or a compound of elements (CompoundSubstance). Examples: Table salt (sodium chloride, NaCl), sugar (sucrose",
+    "Pursuing": "The class of IntentionalProcesses where something is sought. Some examples would be hunting, shopping, trawling, and stalking.",
+    "Putting": "The Class of Processes where something is put in a location. Note that the location is specified with the CaseRole destination.",
+    "Quantity": "Any specification of how many or how much of something there is. Accordingly, there are two subclasses of Quantity: Number (how many) and PhysicalQuantity (how much).",
+    "QuantityChange": "Any InternalChange where a PhysicalQuantity associated with the patient is altered.",
+    "QuarterYear": "A period of three months.",
+    "QuaternaryFunction": "The Class of Functions that require exactly four arguments.",
+    "QuaternaryPredicate": "The Class of Predicates that require four arguments.",
+    "QuaternaryRelation": "QuaternaryRelations relate four items. The two subclasses of QuaternaryRelation are QuaternaryPredicate and TernaryFunction.",
+    "Questioning": "A request for information. For example, John asked Bill if the President had said anything about taxes in his State of the Union address.",
+    "QuintaryPredicate": "The Class of Predicates that require five arguments.",
+    "QuintaryRelation": "QuintaryRelations relate five items. The two subclasses of QuintaryRelation are QuintaryPredicate and QuaternaryFunction.",
+    "Quitting": "",
+    "Radiating": "Processes in which some form of electromagnetic radiation, e.g. radio waves, light waves, electrical energy, etc., is given off or absorbed by something else.",
+    "RadiatingElectromagnetic": "RadiatingElectromagnetic is the subclass of Radiating processes in which electromagnetic radiation is transmitted or absorbed.",
+    "RadiatingInfrared": "Any instance of Radiating where the wavelengths are longer than those of visible light and shorter than those of radio emissions.",
+    "RadiatingLight": "The subclass of Radiating in which light is given off or absorbed. Some examples include blinking, flashing, and glittering.",
+    "RadiatingNuclear": "Releasing atomic energy, i.e. energy from a nuclear reaction.",
+    "RadiatingSound": "The subclass of Radiating in which sound waves are given off or absorbed. Some examples include creaking, roaring, and whistling.",
+    "RadiatingXRay": "A form of RadiatingElectromagnetic with wavelength ranging from 0.01 to 10 Nanometers, corresponding to frequencies in the range 30 petahertz to 30 exahertz and energies in the range 100 eV to 100 keV.",
+    "RationalNumber": "Any RealNumber that is the product of dividing two Integers.",
+    "Reading": "A subclass of ContentDevelopment in which content is converted from a written form into a spoken representation. Note that the class Interpreting should be used in cases where a Text is read silently.",
+    "RealNumber": "Any Number that can be expressed as a (possibly infinite) decimal, i.e. any Number that has a position on the number line.",
+    "Reasoning": "The Class of IntentionalPsychologicalProcesses which involve concluding, on the basis of either deductive or inductive evidence, that a particular Proposition or Sentence is true.",
+    "Recording": "Recording refers to a ContentBearingObject that represents some Process that happened in real life",
+    "RecreationOrExercise": "A Process that is carried out for the purpose of recreation or exercise. Since RecreationOrExercise is a subclass of IntentionalProcess, the intent of a process determines whether or not it is an instance of the class. H",
+    "ReflexiveRelation": "Relation ?REL is reflexive iff (?REL ?INST ?INST) for all ?INST.",
+    "Region": "A topographic location. Regions encompass surfaces of Objects, imaginary places, and GeographicAreas. Note that a Region is the only kind of Object which can be located at itself. Note too that Region is not a subclass o",
+    "RegulatoryProcess": "An Guiding whose aim is the enforcement of rules or regulations. Note the key differences between RegulatoryProcess and the related concept Managing. The latter implies a long-term relationship between a single manager a",
+    "Relation": "The Class of relations.There are two kinds of Relation: Predicate and Function. Predicates and Functions both denote sets of ordered n-tuples. The difference between these two Classes is that Predicates cover formula-for",
+    "RelationExtendedToQuantities": "A RelationExtendedToQuantities is a Relation that, when it is true on a sequence of arguments that are RealNumbers, it is also true on a sequence of instances of ConstantQuantity with those magnitudes in some unit of mea",
+    "Releasing": "Any instance of Transfer which results in a situation where it is not the case that the agent grasps something which he/she grasps previously.",
+    "ReligiousOrganization": "An Organization whose members share a set of religious beliefs.",
+    "Remembering": "The Class of PsychologicalProcesses which involve the recollection of prior experiences and/or of knowledge which was previously acquired.",
+    "Removing": "The Class of Processes where something is taken away from a location. Note that the thing removed and the location are specified with the CaseRoles patient and origin, respectively.",
+    "Repairing": "The Class of Processes where the agent makes a modification or series of modifications to an Object that is not functioning as intended so that it works properly.",
+    "Replication": "The Process of biological reproduction. This can be either a sexual or an asexual process.",
+    "RepresentationalArtWork": "Any ArtWork that represents something Physical.",
+    "ReproductiveBody": "Reproductive structure of Organisms. Consists of an Embryonic Object and a nutritive/protective envelope. Note that this class includes seeds, spores, and FruitOrVegetables, as well as the eggs produced by Animals.",
+    "Reptile": "A ColdBloodedVertebrate having an external covering of scales or horny plates. Reptiles breathe by means of Lungs and generally lay eggs.",
+    "Requesting": "A request expresses a desire that some future action be performed. For example, the 5th Battalion requested air support from the 3rd Bomber Group. Note that this class covers proposals, recommendations, suggestions, etc.",
+    "Residence": "A Building or part of a Building which provides some accomodation for sleeping.",
+    "ResidentialBuilding": "A Building which provides some accommodation for sleeping. Note that this class does not cover just permanent residences, e.g. Houses and condominium and apartment buildings, but also temporary residences, e.g. hotels an",
+    "Roadway": "Roadway is the subclass of LandTransitways that are areas intended for surface travel by self-powered, wheeled vehicles, excluding those that travel on tracks. Roadways have been at least minimally improved to enable the",
+    "Rodent": "The Class of Mammals with one or two pairs of incisors for gnawing. Includes rats, mice, guinea pigs, and rabbits.",
+    "Room": "A properPart of a Building which is separated from the exterior of the Building and/or other Rooms of the Building by walls. Some Rooms may have a specific purpose, e.g. sleeping, bathing, cooking, entertainment, etc.",
+    "Running": "Ambulating relatively quickly, i.e. moving in such a way that, with each step, neither foot is in contact with the ground for a period of time.",
+    "SaltWaterArea": "A WaterArea whose Water is saline, e.g. oceans and seas.",
+    "SaturationAttribute": "A Class of Attributes that specify, in a qualitative manner, the extent of the presence of one kind of Object in another kind of Object.",
+    "Saturday": "The Class of all calendar Saturdays.",
+    "Searching": "An IntentionalProcess which has the purpose for a CognitiveAgent to learn the location of a Physical.",
+    "Second": "The Class of all clock Seconds.",
+    "Seed": "The fertilized or unfertilized female ReproductiveBody of a FloweringPlant.",
+    "Seeing": "The subclass of Perception in which the sensing is done by an ocular Organ.",
+    "Selecting": "The Class of IntentionalPsychologicalProcesses which involve opting for one or more Entity out of a larger set of Entities. Note that this covers all cases of judging or evaluating.",
+    "SelfConnectedObject": "A SelfConnectedObject is any Object that does not consist of two or more disconnected parts.",
+    "Selling": "A FinancialTransaction in which an instance of Physical is exchanged for an instance of CurrencyMeasure.",
+    "Sentence": "A syntactically well-formed formula of a Language. It includes, at minimum, a predicate and a subject (which may be explicit or implicit), and it expresses a Proposition.",
+    "SentientAgent": "A SentientAgent is an AutonomousAgent that is capable of Perception and experiences some level of consciousness (see ConsciousnessAttribute). If the AutonomousAgent is able to reason at a comparatively high level (evince",
+    "Separating": "A Process where a SelfConnectedObject is separated into (some of) its parts. Note that Separating is different from Detaching in that the latter only results in the two objects not being connected. Note too that Separati",
+    "September": "The Class of all Months which are September.",
+    "SequenceFunction": "The Class of OneToOneFunctions whose rangeis a subclass of the PositiveIntegers.",
+    "Series": "A Text consisting of multiple self-contained units. ;;Some examples are an encyclopedia containing a couple dozen volumes, a television ;;series made up of many episodes, a film serial, etc.",
+    "ServiceProcess": "ServiceProcess denotes the class of events in which one agent performs a service for another. The service need not be commercial, and it need not be the case that the serviceRecipient pays or recompenses the serviceProvi",
+    "Set": "A SetOrClass that satisfies extensionality as well as other constraints specified by some choice of set theory. Sets differ from Classes in two important respects. First, Sets are extensional - two Sets with the same ele",
+    "SetOrClass": "The SetOrClass of Sets and Classes, i.e. any instance of Abstract that has elements or instances.",
+    "SexAttribute": "Attributes that indicate the sex of an Organism.",
+    "SexualReproduction": "Sexual Processes of biological reproduction.",
+    "ShapeAttribute": "Any Attribute that relates to the shape of an Object.",
+    "ShapeChange": "The Process of changing the shape of an Object.",
+    "Shooting": "The subclass of Impelling where the patient is a projectile that is fired through the air by means of some sort of Device.",
+    "ShoreArea": "A ShoreArea is a LandArea approximately 1-3 km wide bordering a body of water, such as an ocean, bay, river, or lake. A ShoreArea may comprise a variety of LandForms, such as dunes, sloughs, and marshes.",
+    "Singing": "Singing is a type of MakingVocalMusic wherein words are produced by the singer. This is different from other forms of MakingVocalMusic such as humming or scatting or beatboxing, where the vocal cords are used to create t",
+    "SingleAgentProcess": "SingleAgentProcess is the Class of all Processes that require exactly one agent in order to occur.",
+    "SingleFamilyResidence": "A PermanentResidence which is intended to be the home of a single SocialUnit. This class covers Houses, ApartmentUnits, and CondominiumUnits.",
+    "SingleValuedRelation": "A Relation is a SingleValuedRelation just in case an assignment of values to every argument position except the last one determines at most one assignment for the last argument position. Note that not all SingleValuedRel",
+    "Sleeping": "The Process of Brain activity indicative of being Asleep.",
+    "Smelling": "The subclass of Perception in which the sensing is done by an olefactory Organ.",
+    "Smoke": "A mixture of fine particles suspended in a gas that is produced by Combustion.",
+    "SocialUnit": "A GroupOfPeople who all have the same home.",
+    "SolidAngleMeasure": "The value of an angle in a solid.",
+    "Solution": "A liquid mixture. The most abundant component in a solution is called the solvent. Other components are called solutes. A solution, though homogeneous, may nonetheless have variable composition. Any amount of salt, up to",
+    "SoundAttribute": "The volume of sound relative to a listener.",
+    "SoundPressureLevelUnit": "The Class of all UnitOfMeasure that measure a sound pressure level.",
+    "SpatialRelation": "The Class of Relations that are spatial in a wide sense. This Class includes mereological relations and topological relations.",
+    "Speaking": "Any LinguisticGeneration ;; which is also a Vocalizing, i.e. any LinguisticCommunication by a ;; Human which involves his/her vocal cords.",
+    "SpokenHumanLanguage": "A SpokenHumanLanguage is a HumanLanguage which has as its medium the human voice. It can also be represented visually through writing, although not all SpokenHumanLanguages have a codified written form.",
+    "Spore": "Any ReproductiveBody of a NonFloweringPlant.",
+    "Sport": "A Game which requires some degree of physical exercion from the participants of the game.",
+    "StateChange": "Any Process where the PhysicalState of part of the patient of the Process changes.",
+    "StateOfMind": "The class StateOfMind is distinguished from its complement TraitAttribute by the fact that instances of the former are transient while instances of the latter are persistent features of a creature's behavioral/psychologi",
+    "StateOrProvince": "Administrative subdivisions of a Nation that are broader than any other political subdivisions that may exist. This Class includes the states of the United States, as well as the provinces of Canada and European countrie",
+    "StaticWaterArea": "A WaterArea in which water does not flow ;;constantly or in the same direction, e.g. most lakes and ponds.",
+    "StationaryArtifact": "A StationaryArtifact is an Artifact that has a fixed spatial location. Most instances of this Class are architectural works, e.g. the Eiffel Tower, the Great Pyramids, office towers, single_family houses, etc.",
+    "StreamWaterArea": "A relatively narrow WaterArea where the ;;water flows constantly and in the same direction, e.g. a river, a stream, ;;etc.",
+    "SubatomicParticle": "The class of ElementalSubstances that are smaller than Atoms and compose Atoms.",
+    "SubjectiveAssessmentAttribute": "The Class of NormativeAttributes which lack an objective criterion for their attribution, i.e. the attribution of these Attributes varies from subject to subject and even with respect to the same subject over time. This ",
+    "SubjectiveStrongNegativeAttribute": "The Class of NormativeAttributes which lack an objective criterion for their attribution, though statistically tends to be used in a strongly negative sense. This Class is, generally speaking, only used when mapping exte",
+    "SubjectiveStrongPositiveAttribute": "The Class of NormativeAttributes which lack an objective criterion for their attribution, though statistically tends to be used in a strongly positive sense. This Class is, generally speaking, only used when mapping exte",
+    "SubjectiveWeakNegativeAttribute": "The Class of NormativeAttributes which lack an objective criterion for their attribution, though statistically tends to be used in a weakly negative sense. This Class is, generally speaking, only used when mapping extern",
+    "SubjectiveWeakPositiveAttribute": "The Class of NormativeAttributes which lack an objective criterion for their attribution, though statistically tends to be used in a weakly positive sense. This Class is, generally speaking, only used when mapping extern",
+    "Substance": "An Object in which every part is similar to every other in every relevant respect. More precisely, something is a Substance when it has only arbitrary pieces as parts - any parts have properties which are similar to thos",
+    "Substituting": "The Class of Transfers where one thing is replaced with something else.",
+    "Summary": "A short Text that is a summary of another, longer Text.",
+    "Sunday": "The Class of all calendar Sundays.",
+    "Sunrise": "The TimeInterval of each Day when the sun is rising and is partially overlapped by the horizon line.",
+    "Sunset": "The TimeInterval of each Day when the sun is setting and is partially overlapped by the horizon line.",
+    "Supposing": "Instances of this Class suppose, for the sake of argument, that a proposition is true. For example, John considered what he would do if he won the lottery.",
+    "SurfaceChange": "Processes which involve altering the properties that apply to the surface of an Object.",
+    "Surgery": "Any TherapeuticProcess that involves making an incision in the Animal that is the patient of the TherapeuticProcess.",
+    "Suspension": "A LiquidMixture where at least one of the components of the Mixture is equally distributed throughout the Mixture but is not dissolved in it.",
+    "Swimming": "Any deliberate and controlled BodyMotion through water that is accomplished by an Organism.",
+    "SymbolicString": "The Class of alphanumeric sequences.",
+    "SymmetricPositionalAttribute": "SymmetricAttribute is the class of PositionalAttribute that hold between two items regardless of their order or orientation.",
+    "SyntheticSubstance": "Any Substance that is the result of an IntentionalProcess, i.e. any substance that is created by Humans.",
+    "SystemeInternationalUnit": "The Class of Systeme International (SI) units.",
+    "TactilePerception": "The subclass of Perception in which the sensing is done by Touching. Note that Touching need not involve TactilePerception. For example, a person who has lost all sensation in both of his legs would have no TactilePercep",
+    "TasteAttribute": "The Class of Attributes relating to the taste of Objects.",
+    "Tasting": "The subclass of Perception in which the sensing is done by of an Organ which can discriminate various tastes.",
+    "TemperatureMeasure": "Measures of temperature. In scientific circles, the temperature of something is understood as the average velocity of the atoms or molecules that make up the thing.",
+    "TemporalRelation": "The Class of temporal Relations. This Class includes notions of (temporal) topology of intervals, (temporal) schemata, and (temporal) extension.",
+    "TemporaryResidence": "A Residence which is strictly temporary, i.e. where no one makes his/her home.",
+    "TerminatingEmployment": "OrganizationalProcesses where someone ceases to be an employee of an Organization. Note that this covers being laid off, being fired, and voluntarily leaving a job.",
+    "TernaryFunction": "The Class of Functions that require exactly three arguments.",
+    "TernaryPredicate": "The Class of Predicates that require exactly three arguments.",
+    "TernaryRelation": "TernaryRelations relate three items. The two subclasses of TernaryRelation are TernaryPredicate and BinaryFunction.",
+    "Text": "A LinguisticExpression or set of LinguisticExpressions that perform a specific function related to Communication, e.g. express a discourse about a particular topic, and that are inscribed in a CorpuscularObject by Humans",
+    "TextureAttribute": "Any Attribute that characterizes the texture of an Object.",
+    "TherapeuticProcess": "A Process that is carried out for the purpose of curing, improving or reducing the pain associated with a DiseaseOrSyndrome.",
+    "ThreeDimensionalFigure": "The class of GeometricFigures that have position and an extension along three dimensions, viz. geometric solids like polyhedrons and cylinders.",
+    "Thursday": "The Class of all calendar Thursdays.",
+    "TimeDependentQuantity": "A UnaryConstantFunctionQuantity of continuous time. All instances of this Class are returned by Functions that map a time quantity into another ConstantQuantity such as temperature. For example, 'the temperature at the t",
+    "TimeDuration": "Any measure of length of time, with or without respect to the universal timeline.",
+    "TimeMeasure": "The class of temporal durations (instances of TimeDuration) and positions of TimePoints and TimeIntervals along the universal timeline (instances of TimePosition).",
+    "TimePoint": "An extensionless point on the universal timeline. The TimePoints at which Processes occur can be known with various degrees of precision and approximation, but conceptually TimePoints are point-like and not interval-like",
+    "TimePosition": "Any TimePoint or TimeInterval along the universal timeline from NegativeInfinity to PositiveInfinity.",
+    "TimeZone": "An Attribute which is used to specify coordinates in which time measures are uniform, i.e. all time devices are synchronized to the same TimePositions.",
+    "Tissue": "An aggregation of similarly specialized Cells and the associated intercellular substance. Tissues are relatively non-localized in comparison to BodyParts, Organs or Organ components. The main features of Tissues are self",
+    "TotalOrderingRelation": "A BinaryRelation is a TotalOrderingRelation if it is a PartialOrderingRelation and a TrichotomizingRelation.",
+    "TotalValuedRelation": "A Relation is a TotalValuedRelation just in case there exists an assignment for the last argument position of the Relation given any assignment of values to every argument position except the last one. Note that declarin",
+    "Touching": "Any Transfer where two Objects are brought into immediate physical contact with one another.",
+    "TraitAttribute": "Attributes that indicate the the behavior/personality traits of an Organism.",
+    "Transaction": "The subclass of ChangeOfPossession where something is exchanged for something else.",
+    "Transfer": "Any instance of Translocation where the agent and the patient are not the same thing.",
+    "TransitiveRelation": "A BinaryRelation ?REL is transitive if (?REL ?INST1 ?INST2) and (?REL ?INST2 ?INST3) imply (?REL ?INST1 ?INST3), for all ?INST1, ?INST2, and ?INST3.",
+    "Transitway": "Transitway is the broadest class of regions which may be passed through as a path in instances of Translocation. Transitway includes land, air, and sea regions, and it includes both natural and artificial transitways.",
+    "Translating": "Converting content from one Language into another. This covers oral translation (i.e. interpreting) as well as written translation.",
+    "Transportation": "Motion from one point to another by means of a TransportationDevice.",
+    "TransportationDevice": "A TransportationDevice is a Device which serves as the instrument in a Transportation Process which carries the patient of the Process from one point to another.",
+    "Tree": "A Tree is a DirectedGraph that has no GraphLoops.",
+    "TrichotomizingRelation": "A BinaryRelation ?REL is a TrichotomizingRelation just in case all ordered pairs consisting of distinct individuals are elements of ?REL.",
+    "TruthValue": "The Class of truth values, e.g. True and False. These are Attributes of Sentences and Propositions.",
+    "Tuesday": "The Class of all calendar Tuesdays.",
+    "TwoDimensionalAngle": "Any two OneDimensionalFigures (i.e. straight lines) meeting at a single GeometricPoint.",
+    "TwoDimensionalFigure": "The class of GeometricFigures that have position and an extension along two dimensions, viz. plane figures like circles and polygons.",
+    "UnaryConstantFunctionQuantity": "A subclass of FunctionQuantity, instances of which are returned by UnaryFunctions that map from one instance of the Class ConstantQuantity to another instance of the Class ConstantQuantity.",
+    "UnaryFunction": "The Class of Functions that require a single argument.",
+    "Uncovering": "The Class of Removing processes where the agent uncovers the patient, either completely or only partially.",
+    "Ungrasping": "Any instance of Detaching which results in a situation where it is not the case that the agent grasps something which he/she grasps previously.",
+    "UnilateralGetting": "Any instance of Getting that is not part of a Transaction. In other words, any instance of Getting where nothing is given in return. Some examples of UnilateralGetting are: appropriating, commandeering, stealing, etc.",
+    "UnilateralGiving": "Any instance of Giving that is not part of a Transaction. In other words, any instance of Giving where nothing is received in return. Some examples of UnilateralGiving are: honorary awards, gifts, and financial grants.",
+    "UniqueList": "A List in which no item appears more than once,i.e. a List for which there are no distinct numbers ?NUMBER1 and ?NUMBER2 such that (ListOrderFn ?LIST ?NUMBER1) and (ListOrderFn ?LIST ?NUMBER2) return the same value.",
+    "UnitOfAngularMeasure": "Every instance of this Class is a UnitOfMeasure that can be used with MeasureFn to form instances of AngleMeasure.",
+    "UnitOfArea": "Every instance of this Class is a UnitOfMeasure that can be used with MeasureFn to form instances of AreaMeasure.",
+    "UnitOfAtmosphericPressure": "UnitOfAtmosphericPressure includes those instances of UnitOfMeasure used to measure atmospheric pressure (barometricPressure), e.g., InchMercury.",
+    "UnitOfCurrency": "Every instance of this Class is a UnitOfMeasure that can be used with MeasureFn to form instances of CurrencyMeasure.",
+    "UnitOfDuration": "Every instance of this Class is a UnitOfMeasure that can be used with MeasureFn to form instances of TimeDuration. Note that TimeDuration is a subclass of TimeMeasure.",
+    "UnitOfInformation": "Every instance of this Class is a UnitOfMeasure that can be used with MeasureFn to form instances of InformationMeasure.",
+    "UnitOfLength": "Every instance of this Class is a UnitOfMeasure that can be used with MeasureFn to form instances of LengthMeasure.",
+    "UnitOfMass": "Every instance of this Class is a UnitOfMeasure that can be used with MeasureFn to form instances of MassMeasure, which denote the amount of matter in PhysicalObjects.",
+    "UnitOfMeasure": "A standard of measurement for some dimension. For example, the Meter is a UnitOfMeasure for the dimension of length, as is the Inch. There is no intrinsic property of a UnitOfMeasure that makes it primitive or fundamenta",
+    "UnitOfMeasureMultiplier": "Each instance of this Class is a UnaryFunction that, when evaluated on its single argument, a UnitOfMeasure, produces another UnitOfMeasure that is a numeric multiple of the argument.",
+    "UnitOfTemperature": "Every instance of this Class is a UnitOfMeasure that can be used with MeasureFn to form instances of TemperatureMeasure.",
+    "UnitOfVolume": "Every instance of this Class is a UnitOfMeasure that can be used with MeasureFn to form instances of VolumeMeasure.",
+    "ValidDeductiveArgument": "A DeductiveArgument which is valid, i.e. the set of premises in fact entails the conclusion.",
+    "VariableArityRelation": "The Class of Relations that do not have a fixed number of arguments.",
+    "Vehicle": "Vehicle is the subclass of TransportationDevices that transport passengers or goods from one place to another by moving from one place to the other with them, e.g., cars, trucks, ferries, and airplanes. Contrast with dev",
+    "Verb": "One of the parts of speech. The Class of Words that conventionally denote Processes.",
+    "VerbPhrase": "A Phrase that has the same function as a Verb.",
+    "Vertebrate": "An Animal which has a spinal column.",
+    "ViolentContest": "A Contest where one participant attempts to physically injure another participant.",
+    "Virus": "An Organism consisting of a core of a single nucleic acid enclosed in a protective coat of protein. A virus may replicate only inside a host living cell. A virus exhibits some but not all of the usual characteristics of ",
+    "VisualAttribute": "The Class of visually discernible properties.",
+    "Vitamin": "A Nutrient present in natural products or made synthetically, which is essential in the diet of Humans and other higher Animals. Included here are Vitamin precursors and provitamins.",
+    "Vocalizing": "Any instance of RadiatingSound where the instrument is the vocal cord. This covers grunts, screams, roars, as well as Speaking.",
+    "VolumeMeasure": "Measures of the amount of space in three dimensions.",
+    "Volunteering": "Offering to work without financial compensation.",
+    "Voting": "Voting is the activity of voting in an Election. Voting is typically done by individuals, while Elections are conducted by Organizations. The voting process by an individual voter is part of an Election process.",
+    "Walking": "Ambulating relatively slowly, i.e. moving in such a way that at least one foot is always in contact with the ground.",
+    "War": "A military confrontation between two or more GeopoliticalAreas or Organizations whose members are GeopoliticalAreas. As the corresponding axiom specifies, a War is made up of Battles.",
+    "WarmBloodedVertebrate": "Vertebrates whose body temperature is internally regulated.",
+    "Water": "The Class of samples of the compound H20. Note that this Class covers both pure and impure Water.",
+    "WaterArea": "A body which is made up predominantly of water, e.g. rivers, lakes, oceans, etc.",
+    "WaterCloud": "Any Cloud that is composed primarily of water vapor.",
+    "WaterMotion": "Any LiquidMotion where the Liquid is Water.",
+    "Weapon": "The Class of Devices that are designed primarily to damage or destroy Humans/Animals, StationaryArtifacts or the places inhabited by Humans/Animals.",
+    "WearableItem": "WearableItem is the subclass of Artifacts that are made to be worn on the body.",
+    "WeatherProcess": "WeatherProcess is the broadest class of processes that involve weather, including weather seasons (not to be confused with instances of SeasonOfYear), weather systems, and short-term weather events.",
+    "Wednesday": "The Class of all calendar Wednesdays.",
+    "Week": "The Class of all calendar weeks.",
+    "Wetting": "The Class of Processes where a Liquid is added to an Object.",
+    "Wind": "Any Motion of Air.",
+    "Woman": "The class of Female Humans.",
+    "Word": "A term of a Language that represents a concept.",
+    "Worm": "Long, narrow, soft-bodied Invertebrates.",
+    "Writing": "A subclass of ContentDevelopment in which content is converted from one form (e.g. uttered, written or represented mentally) into a written form. Note that this class covers both transcription and original creation of wr",
+    "WrittenHumanLanguage": "The form of a HumanLanguage used in Writing. Not all HumanLanguages have a written form. There may be forms of a language in written form that are radically different for the same spoken form, i.e. Pinyin and written Chi",
+    "WrittenLanguage": "",
+    "Year": "The Class of all calendar Years."
+  },
+  "license": "IEEE-SUMO",
+  "parents": {
+    "AbnormalAnatomicalStructure": [
+      "AnatomicalStructure"
+    ],
+    "Abstract": [
+      "Entity"
+    ],
+    "Adjective": [
+      "Word"
+    ],
+    "Adverb": [
+      "Word"
+    ],
+    "Advertising": [
+      "Disseminating"
+    ],
+    "Afternoon": [
+      "DayTime"
+    ],
+    "AgeGroup": [
+      "GroupOfPeople"
+    ],
+    "Air": [
+      "GasMixture"
+    ],
+    "AlethicAttribute": [
+      "ObjectiveNorm"
+    ],
+    "Alga": [
+      "NonFloweringPlant"
+    ],
+    "Ambulating": [
+      "BodyMotion",
+      "IntentionalProcess",
+      "Translocation"
+    ],
+    "Amphibian": [
+      "ColdBloodedVertebrate"
+    ],
+    "AnatomicalStructure": [
+      "OrganicObject"
+    ],
+    "AngleMeasure": [
+      "ConstantQuantity"
+    ],
+    "AnimacyAttribute": [
+      "BiologicalAttribute"
+    ],
+    "Animal": [
+      "Organism"
+    ],
+    "AnimalAnatomicalStructure": [
+      "AnatomicalStructure"
+    ],
+    "AnimalLanguage": [
+      "Language"
+    ],
+    "AnimalSubstance": [
+      "BodySubstance"
+    ],
+    "AntiSymmetricPositionalAttribute": [
+      "PositionalAttribute"
+    ],
+    "AntisymmetricRelation": [
+      "BinaryRelation"
+    ],
+    "Ape": [
+      "Primate"
+    ],
+    "April": [
+      "Month"
+    ],
+    "AquaticMammal": [
+      "Mammal"
+    ],
+    "Arachnid": [
+      "Arthropod"
+    ],
+    "AreaMeasure": [
+      "FunctionQuantity"
+    ],
+    "Argument": [
+      "Proposition"
+    ],
+    "ArtWork": [
+      "Artifact"
+    ],
+    "Arthropod": [
+      "Invertebrate"
+    ],
+    "Article": [
+      "Text"
+    ],
+    "Artifact": [
+      "Object"
+    ],
+    "ArtificialLanguage": [
+      "Language"
+    ],
+    "AsexualReproduction": [
+      "Replication"
+    ],
+    "AssociativeFunction": [
+      "BinaryFunction"
+    ],
+    "AstronomicalBody": [
+      "Object"
+    ],
+    "AsymmetricRelation": [
+      "AntisymmetricRelation",
+      "IrreflexiveRelation"
+    ],
+    "Atom": [
+      "ElementalSubstance"
+    ],
+    "AtomicNucleus": [
+      "SubatomicParticle"
+    ],
+    "Attaching": [
+      "DualObjectProcess"
+    ],
+    "AttachingDevice": [
+      "Device"
+    ],
+    "Attack": [
+      "Maneuver"
+    ],
+    "Attribute": [
+      "Abstract"
+    ],
+    "August": [
+      "Month"
+    ],
+    "AutonomicProcess": [
+      "PhysiologicProcess"
+    ],
+    "AutonomousAgent": [
+      "Object"
+    ],
+    "Bacterium": [
+      "Microorganism"
+    ],
+    "Battle": [
+      "ViolentContest"
+    ],
+    "BeliefGroup": [
+      "GroupOfPeople"
+    ],
+    "Betting": [
+      "FinancialTransaction"
+    ],
+    "Beverage": [
+      "Substance"
+    ],
+    "BinaryFunction": [
+      "Function",
+      "InheritableRelation",
+      "TernaryRelation"
+    ],
+    "BinaryNumber": [
+      "RealNumber"
+    ],
+    "BinaryPredicate": [
+      "BinaryRelation",
+      "InheritableRelation",
+      "Predicate"
+    ],
+    "BinaryRelation": [
+      "InheritableRelation",
+      "Relation"
+    ],
+    "BiologicalAttribute": [
+      "InternalAttribute"
+    ],
+    "BiologicalProcess": [
+      "InternalChange"
+    ],
+    "BiologicallyActiveSubstance": [
+      "Substance"
+    ],
+    "Bird": [
+      "WarmBloodedVertebrate"
+    ],
+    "Birth": [
+      "OrganismProcess"
+    ],
+    "Blood": [
+      "BodySubstance"
+    ],
+    "BodyCavity": [
+      "BodyPart"
+    ],
+    "BodyCovering": [
+      "BodyPart"
+    ],
+    "BodyJunction": [
+      "BodyPart"
+    ],
+    "BodyMotion": [
+      "Motion"
+    ],
+    "BodyPart": [
+      "AnatomicalStructure"
+    ],
+    "BodyPosition": [
+      "BiologicalAttribute"
+    ],
+    "BodySubstance": [
+      "Substance"
+    ],
+    "BodyVessel": [
+      "BodyCavity"
+    ],
+    "Boiling": [
+      "StateChange"
+    ],
+    "Bone": [
+      "BodyPart"
+    ],
+    "BoneTissue": [
+      "AnimalSubstance",
+      "ConnectiveTissue"
+    ],
+    "Book": [
+      "Text"
+    ],
+    "Borrowing": [
+      "Getting"
+    ],
+    "Breaking": [
+      "Damaging",
+      "Separating"
+    ],
+    "Breathing": [
+      "AutonomicProcess",
+      "OrganismProcess"
+    ],
+    "Building": [
+      "StationaryArtifact"
+    ],
+    "Buying": [
+      "FinancialTransaction"
+    ],
+    "Calculating": [
+      "IntentionalPsychologicalProcess"
+    ],
+    "Canine": [
+      "Carnivore"
+    ],
+    "Carbohydrate": [
+      "CompoundSubstance",
+      "Nutrient"
+    ],
+    "Carnivore": [
+      "Organism"
+    ],
+    "Carrying": [
+      "Transfer"
+    ],
+    "CaseRole": [
+      "AsymmetricRelation",
+      "BinaryPredicate",
+      "InheritableRelation"
+    ],
+    "Cell": [
+      "BodyPart"
+    ],
+    "Certificate": [
+      "Text"
+    ],
+    "ChangeOfPossession": [
+      "SocialInteraction"
+    ],
+    "Character": [
+      "SymbolicString"
+    ],
+    "ChemicalDecomposition": [
+      "ChemicalProcess",
+      "Separating"
+    ],
+    "ChemicalProcess": [
+      "InternalChange"
+    ],
+    "ChemicalSynthesis": [
+      "ChemicalProcess",
+      "Combining"
+    ],
+    "City": [
+      "GeopoliticalArea",
+      "LandArea"
+    ],
+    "Class": [
+      "SetOrClass"
+    ],
+    "Classifying": [
+      "IntentionalPsychologicalProcess"
+    ],
+    "ClosedTwoDimensionalFigure": [
+      "TwoDimensionalFigure"
+    ],
+    "ClosedWorldPredicate": [
+      "Predicate"
+    ],
+    "Clothing": [
+      "WearableItem"
+    ],
+    "Cloud": [
+      "GasMixture"
+    ],
+    "CognitiveAgent": [
+      "SentientAgent"
+    ],
+    "ColdBloodedVertebrate": [
+      "Vertebrate"
+    ],
+    "Collection": [
+      "Physical"
+    ],
+    "ColorAttribute": [
+      "InternalAttribute",
+      "VisualAttribute"
+    ],
+    "Coloring": [
+      "SurfaceChange"
+    ],
+    "Combining": [
+      "DualObjectProcess"
+    ],
+    "Combustion": [
+      "ChemicalDecomposition"
+    ],
+    "CommercialAgent": [
+      "AutonomousAgent"
+    ],
+    "CommercialService": [
+      "FinancialTransaction",
+      "ServiceProcess"
+    ],
+    "Committing": [
+      "LinguisticCommunication"
+    ],
+    "Communication": [
+      "ContentBearingProcess",
+      "SocialInteraction"
+    ],
+    "CommutativeFunction": [
+      "BinaryFunction"
+    ],
+    "Comparing": [
+      "DualObjectProcess",
+      "IntentionalPsychologicalProcess"
+    ],
+    "ComplexNumber": [
+      "Number"
+    ],
+    "CompositeUnitOfMeasure": [
+      "FunctionQuantity",
+      "UnitOfMeasure"
+    ],
+    "CompoundSubstance": [
+      "PureSubstance"
+    ],
+    "ComputerLanguage": [
+      "ArtificialLanguage"
+    ],
+    "ComputerProgram": [
+      "Procedure"
+    ],
+    "ComputerProgramming": [
+      "ContentDevelopment"
+    ],
+    "Condensing": [
+      "StateChange"
+    ],
+    "Confining": [
+      "Keeping"
+    ],
+    "ConnectiveTissue": [
+      "Tissue"
+    ],
+    "ConsciousnessAttribute": [
+      "StateOfMind"
+    ],
+    "ConstantQuantity": [
+      "PhysicalQuantity"
+    ],
+    "ConstructedLanguage": [
+      "ArtificialLanguage",
+      "HumanLanguage"
+    ],
+    "Constructing": [
+      "Making"
+    ],
+    "ContentBearingObject": [
+      "ContentBearingPhysical",
+      "CorpuscularObject"
+    ],
+    "ContentBearingPhysical": [
+      "Physical"
+    ],
+    "ContentBearingProcess": [
+      "ContentBearingPhysical",
+      "Process"
+    ],
+    "ContentDevelopment": [
+      "IntentionalProcess"
+    ],
+    "Contest": [
+      "SocialInteraction"
+    ],
+    "ContestAttribute": [
+      "ObjectiveNorm"
+    ],
+    "Continent": [
+      "LandArea"
+    ],
+    "ContinuousFunction": [
+      "Function"
+    ],
+    "Cooking": [
+      "Making"
+    ],
+    "Cooling": [
+      "Decreasing"
+    ],
+    "Cooperation": [
+      "SocialInteraction"
+    ],
+    "Corporation": [
+      "CommercialAgent",
+      "Organization"
+    ],
+    "CorpuscularObject": [
+      "SelfConnectedObject"
+    ],
+    "Counting": [
+      "Calculating"
+    ],
+    "County": [
+      "GeopoliticalArea",
+      "LandArea"
+    ],
+    "Covering": [
+      "Putting"
+    ],
+    "Crater": [
+      "HoleRegion"
+    ],
+    "Creation": [
+      "InternalChange"
+    ],
+    "Crustacean": [
+      "Arthropod"
+    ],
+    "Currency": [
+      "FinancialInstrument"
+    ],
+    "CurrencyMeasure": [
+      "ConstantQuantity"
+    ],
+    "Cutting": [
+      "Poking"
+    ],
+    "Damaging": [
+      "InternalChange"
+    ],
+    "Dancing": [
+      "BodyMotion"
+    ],
+    "Day": [
+      "TimeInterval"
+    ],
+    "DayTime": [
+      "TimeInterval"
+    ],
+    "Death": [
+      "OrganismProcess"
+    ],
+    "Decade": [
+      "TimeInterval"
+    ],
+    "December": [
+      "Month"
+    ],
+    "Deciding": [
+      "Selecting"
+    ],
+    "Declaring": [
+      "LinguisticCommunication"
+    ],
+    "Decreasing": [
+      "QuantityChange"
+    ],
+    "DeductiveArgument": [
+      "Argument"
+    ],
+    "DefensiveManeuver": [
+      "Maneuver"
+    ],
+    "Demonstrating": [
+      "Disseminating"
+    ],
+    "DeonticAttribute": [
+      "ObjectiveNorm"
+    ],
+    "Designing": [
+      "ContentDevelopment",
+      "IntentionalProcess"
+    ],
+    "Destruction": [
+      "Damaging"
+    ],
+    "Detaching": [
+      "DualObjectProcess"
+    ],
+    "DevelopmentalAttribute": [
+      "BiologicalAttribute"
+    ],
+    "Device": [
+      "Artifact"
+    ],
+    "DiagnosticProcess": [
+      "Investigating"
+    ],
+    "Digesting": [
+      "AutonomicProcess",
+      "OrganismProcess"
+    ],
+    "DirectedGraph": [
+      "Graph"
+    ],
+    "Directing": [
+      "LinguisticCommunication"
+    ],
+    "DirectionChange": [
+      "Motion"
+    ],
+    "DirectionalAttribute": [
+      "PositionalAttribute"
+    ],
+    "Disagreeing": [
+      "Stating"
+    ],
+    "Discovering": [
+      "IntentionalPsychologicalProcess"
+    ],
+    "DiseaseOrSyndrome": [
+      "BiologicalAttribute"
+    ],
+    "Disseminating": [
+      "Communication"
+    ],
+    "Drinking": [
+      "Ingesting"
+    ],
+    "Driving": [
+      "Guiding",
+      "Transportation"
+    ],
+    "Drying": [
+      "Removing"
+    ],
+    "DualObjectProcess": [
+      "Process"
+    ],
+    "Eating": [
+      "Ingesting"
+    ],
+    "EducationalOrganization": [
+      "Organization"
+    ],
+    "EducationalProcess": [
+      "Guiding"
+    ],
+    "Egg": [
+      "AnimalAnatomicalStructure",
+      "Meat",
+      "ReproductiveBody"
+    ],
+    "Election": [
+      "OrganizationalProcess"
+    ],
+    "Electron": [
+      "SubatomicParticle"
+    ],
+    "ElementalSubstance": [
+      "PureSubstance"
+    ],
+    "EmotionalState": [
+      "StateOfMind"
+    ],
+    "EngineeringComponent": [
+      "Device"
+    ],
+    "EngineeringConnection": [
+      "EngineeringComponent"
+    ],
+    "Enzyme": [
+      "Protein"
+    ],
+    "EpithelialTissue": [
+      "Tissue"
+    ],
+    "EquivalenceRelation": [
+      "ReflexiveRelation",
+      "SymmetricRelation",
+      "TransitiveRelation"
+    ],
+    "EthnicGroup": [
+      "GroupOfPeople"
+    ],
+    "Evaporating": [
+      "StateChange"
+    ],
+    "EvenInteger": [
+      "Integer"
+    ],
+    "Evening": [
+      "NightTime"
+    ],
+    "Experimenting": [
+      "Investigating"
+    ],
+    "Explanation": [
+      "DeductiveArgument"
+    ],
+    "Expressing": [
+      "Communication"
+    ],
+    "Fabric": [
+      "Artifact"
+    ],
+    "FactualText": [
+      "Text"
+    ],
+    "Falling": [
+      "MotionDownward",
+      "Translocation"
+    ],
+    "FamilyGroup": [
+      "GroupOfPeople"
+    ],
+    "FatTissue": [
+      "ConnectiveTissue"
+    ],
+    "February": [
+      "Month"
+    ],
+    "Feline": [
+      "Carnivore"
+    ],
+    "Fern": [
+      "NonFloweringPlant"
+    ],
+    "FictionalText": [
+      "Text"
+    ],
+    "FieldOfStudy": [
+      "Proposition"
+    ],
+    "FinancialInstrument": [
+      "Certificate"
+    ],
+    "FinancialTransaction": [
+      "Transaction"
+    ],
+    "FiniteSet": [
+      "Set"
+    ],
+    "Firing": [
+      "OrganizationalProcess"
+    ],
+    "Fish": [
+      "ColdBloodedVertebrate"
+    ],
+    "FloweringPlant": [
+      "Plant"
+    ],
+    "Food": [
+      "SelfConnectedObject"
+    ],
+    "Formula": [
+      "Sentence"
+    ],
+    "Freezing": [
+      "StateChange"
+    ],
+    "FrequencyMeasure": [
+      "TimeDependentQuantity"
+    ],
+    "FreshWaterArea": [
+      "WaterArea"
+    ],
+    "Friday": [
+      "Day"
+    ],
+    "FruitOrVegetable": [
+      "PlantAnatomicalStructure",
+      "ReproductiveBody"
+    ],
+    "Function": [
+      "InheritableRelation",
+      "SingleValuedRelation"
+    ],
+    "FunctionQuantity": [
+      "PhysicalQuantity"
+    ],
+    "Funding": [
+      "Giving"
+    ],
+    "Fungus": [
+      "Organism"
+    ],
+    "Game": [
+      "Contest",
+      "RecreationOrExercise"
+    ],
+    "GasMixture": [
+      "Mixture"
+    ],
+    "GasMotion": [
+      "Motion"
+    ],
+    "GeographicArea": [
+      "Region"
+    ],
+    "GeologicalProcess": [
+      "InternalChange",
+      "Motion",
+      "NaturalProcess"
+    ],
+    "GeometricFigure": [
+      "ShapeAttribute"
+    ],
+    "GeometricPoint": [
+      "GeometricFigure"
+    ],
+    "GeopoliticalArea": [
+      "AutonomousAgent",
+      "GeographicArea"
+    ],
+    "Gesture": [
+      "BodyMotion",
+      "Communication"
+    ],
+    "Getting": [
+      "ChangeOfPossession"
+    ],
+    "Giving": [
+      "ChangeOfPossession"
+    ],
+    "GivingBack": [
+      "Giving"
+    ],
+    "Gland": [
+      "Organ"
+    ],
+    "Government": [
+      "GovernmentOrganization"
+    ],
+    "GovernmentOrganization": [
+      "Organization"
+    ],
+    "Grabbing": [
+      "Attaching",
+      "Touching"
+    ],
+    "Graduation": [
+      "LeavingAnOrganization"
+    ],
+    "Graph": [
+      "Proposition"
+    ],
+    "GraphArc": [
+      "GraphElement"
+    ],
+    "GraphCircuit": [
+      "GraphPath"
+    ],
+    "GraphElement": [
+      "Proposition"
+    ],
+    "GraphLoop": [
+      "GraphArc"
+    ],
+    "GraphNode": [
+      "GraphElement"
+    ],
+    "GraphPath": [
+      "DirectedGraph"
+    ],
+    "Group": [
+      "AutonomousAgent",
+      "Collection"
+    ],
+    "GroupOfPeople": [
+      "Group"
+    ],
+    "Growth": [
+      "AutonomicProcess"
+    ],
+    "Guiding": [
+      "IntentionalProcess"
+    ],
+    "Hearing": [
+      "Perception"
+    ],
+    "Heating": [
+      "Increasing"
+    ],
+    "Hiring": [
+      "JoiningAnOrganization",
+      "OrganizationalProcess"
+    ],
+    "HoleRegion": [
+      "Region"
+    ],
+    "Hominid": [
+      "Primate"
+    ],
+    "HoofedMammal": [
+      "Mammal"
+    ],
+    "Hormone": [
+      "BiologicallyActiveSubstance",
+      "BodySubstance"
+    ],
+    "Hotel": [
+      "CommercialAgent",
+      "ResidentialBuilding",
+      "TemporaryResidence"
+    ],
+    "Hour": [
+      "TimeInterval"
+    ],
+    "House": [
+      "ResidentialBuilding",
+      "SingleFamilyResidence"
+    ],
+    "Human": [
+      "CognitiveAgent",
+      "Hominid"
+    ],
+    "HumanLanguage": [
+      "Language"
+    ],
+    "Hunting": [
+      "Pursuing"
+    ],
+    "Icon": [
+      "ContentBearingPhysical"
+    ],
+    "ImaginaryNumber": [
+      "Number"
+    ],
+    "Impacting": [
+      "Touching"
+    ],
+    "Impelling": [
+      "Transfer"
+    ],
+    "Increasing": [
+      "QuantityChange"
+    ],
+    "InductiveArgument": [
+      "Argument"
+    ],
+    "InformationMeasure": [
+      "ConstantQuantity"
+    ],
+    "Ingesting": [
+      "OrganismProcess",
+      "Transfer"
+    ],
+    "InheritableRelation": [
+      "Relation"
+    ],
+    "Injecting": [
+      "Inserting"
+    ],
+    "Injuring": [
+      "Damaging",
+      "PathologicProcess"
+    ],
+    "Insect": [
+      "Arthropod"
+    ],
+    "Inserting": [
+      "Putting"
+    ],
+    "Integer": [
+      "RationalNumber"
+    ],
+    "IntentionalProcess": [
+      "Process"
+    ],
+    "IntentionalPsychologicalProcess": [
+      "IntentionalProcess",
+      "PsychologicalProcess"
+    ],
+    "IntentionalRelation": [
+      "InheritableRelation",
+      "Relation"
+    ],
+    "InternalAttribute": [
+      "Attribute"
+    ],
+    "InternalChange": [
+      "Process"
+    ],
+    "Interpreting": [
+      "IntentionalPsychologicalProcess"
+    ],
+    "IntransitiveRelation": [
+      "BinaryRelation"
+    ],
+    "InvalidDeductiveArgument": [
+      "DeductiveArgument"
+    ],
+    "Invertebrate": [
+      "Animal"
+    ],
+    "Investigating": [
+      "IntentionalProcess",
+      "IntentionalPsychologicalProcess"
+    ],
+    "IrrationalNumber": [
+      "RealNumber"
+    ],
+    "IrreflexiveRelation": [
+      "BinaryRelation"
+    ],
+    "Island": [
+      "LandArea"
+    ],
+    "January": [
+      "Month"
+    ],
+    "JoiningAnOrganization": [
+      "OrganizationalProcess"
+    ],
+    "Judging": [
+      "Selecting"
+    ],
+    "JudicialOrganization": [
+      "GovernmentOrganization"
+    ],
+    "JudicialProcess": [
+      "PoliticalProcess"
+    ],
+    "July": [
+      "Month"
+    ],
+    "June": [
+      "Month"
+    ],
+    "Keeping": [
+      "IntentionalProcess"
+    ],
+    "Killing": [
+      "Destruction"
+    ],
+    "LandArea": [
+      "GeographicArea"
+    ],
+    "LandTransitway": [
+      "LandArea",
+      "Transitway"
+    ],
+    "Language": [
+      "LinguisticExpression"
+    ],
+    "LeapYear": [
+      "Year"
+    ],
+    "Learning": [
+      "IntentionalPsychologicalProcess"
+    ],
+    "LeavingAnOrganization": [
+      "OrganizationalProcess"
+    ],
+    "Leech": [
+      "Worm"
+    ],
+    "LegalAction": [
+      "Contest"
+    ],
+    "LegalDecision": [
+      "Declaring",
+      "JudicialProcess"
+    ],
+    "Lending": [
+      "Giving"
+    ],
+    "LengthMeasure": [
+      "ConstantQuantity"
+    ],
+    "LinguisticCommunication": [
+      "Communication"
+    ],
+    "LinguisticExpression": [
+      "ContentBearingPhysical"
+    ],
+    "LiquidMixture": [
+      "Mixture"
+    ],
+    "LiquidMotion": [
+      "Motion"
+    ],
+    "List": [
+      "Abstract"
+    ],
+    "Listening": [
+      "Hearing",
+      "IntentionalProcess"
+    ],
+    "LocalizablePlace": [
+      "GeographicArea"
+    ],
+    "LogicalOperator": [
+      "Predicate"
+    ],
+    "Looking": [
+      "IntentionalProcess",
+      "Seeing"
+    ],
+    "Machine": [
+      "Device"
+    ],
+    "Maintaining": [
+      "IntentionalProcess"
+    ],
+    "Making": [
+      "Creation",
+      "IntentionalProcess"
+    ],
+    "MakingInstrumentalMusic": [
+      "MakingMusic"
+    ],
+    "MakingMusic": [
+      "RadiatingSound"
+    ],
+    "MakingVocalMusic": [
+      "MakingMusic",
+      "Vocalizing"
+    ],
+    "Mammal": [
+      "WarmBloodedVertebrate"
+    ],
+    "Man": [
+      "Human"
+    ],
+    "Managing": [
+      "Guiding",
+      "OrganizationalProcess"
+    ],
+    "Maneuver": [
+      "IntentionalProcess"
+    ],
+    "ManualHumanLanguage": [
+      "HumanLanguage"
+    ],
+    "Manufacture": [
+      "Making"
+    ],
+    "Manufacturer": [
+      "Corporation"
+    ],
+    "March": [
+      "Month"
+    ],
+    "Marsupial": [
+      "Mammal"
+    ],
+    "MassMeasure": [
+      "ConstantQuantity"
+    ],
+    "Matriculation": [
+      "JoiningAnOrganization"
+    ],
+    "May": [
+      "Month"
+    ],
+    "Measuring": [
+      "Calculating"
+    ],
+    "MeasuringDevice": [
+      "Device"
+    ],
+    "Meat": [
+      "AnimalSubstance"
+    ],
+    "Meeting": [
+      "SocialInteraction"
+    ],
+    "Melting": [
+      "StateChange"
+    ],
+    "MercantileOrganization": [
+      "Corporation"
+    ],
+    "Metal": [
+      "ElementalSubstance"
+    ],
+    "Microorganism": [
+      "Organism"
+    ],
+    "Midnight": [
+      "TimePoint"
+    ],
+    "MilitaryForce": [
+      "PoliticalOrganization"
+    ],
+    "MilitaryOrganization": [
+      "GovernmentOrganization",
+      "MilitaryForce"
+    ],
+    "MilitaryProcess": [
+      "OrganizationalProcess",
+      "PoliticalProcess"
+    ],
+    "Mineral": [
+      "Substance"
+    ],
+    "Minute": [
+      "TimeInterval"
+    ],
+    "Mixture": [
+      "Substance"
+    ],
+    "Molecule": [
+      "CompoundSubstance"
+    ],
+    "Mollusk": [
+      "Invertebrate"
+    ],
+    "Monday": [
+      "Day"
+    ],
+    "Monkey": [
+      "Primate"
+    ],
+    "Month": [
+      "TimeInterval"
+    ],
+    "Morning": [
+      "DayTime"
+    ],
+    "Morpheme": [
+      "LinguisticExpression"
+    ],
+    "Moss": [
+      "NonFloweringPlant"
+    ],
+    "Motion": [
+      "Process"
+    ],
+    "MotionDownward": [
+      "Motion"
+    ],
+    "MotionPicture": [
+      "Recording",
+      "Text"
+    ],
+    "MotionUpward": [
+      "Motion"
+    ],
+    "MultiGraph": [
+      "Graph"
+    ],
+    "Muscle": [
+      "BodyPart"
+    ],
+    "MuscleTissue": [
+      "AnimalSubstance",
+      "Tissue"
+    ],
+    "Music": [
+      "RadiatingSound"
+    ],
+    "MusicalInstrument": [
+      "Device"
+    ],
+    "MutuallyDisjointClass": [
+      "SetOrClass"
+    ],
+    "Myriapod": [
+      "Arthropod"
+    ],
+    "Naming": [
+      "Declaring"
+    ],
+    "Nation": [
+      "GeopoliticalArea",
+      "LandArea"
+    ],
+    "NaturalLanguage": [
+      "HumanLanguage"
+    ],
+    "NaturalProcess": [
+      "Process"
+    ],
+    "NaturalSubstance": [
+      "Substance"
+    ],
+    "NegativeInteger": [
+      "Integer",
+      "NegativeRealNumber"
+    ],
+    "NegativeRealNumber": [
+      "RealNumber"
+    ],
+    "NervousTissue": [
+      "Tissue"
+    ],
+    "Neutron": [
+      "SubatomicParticle"
+    ],
+    "NightTime": [
+      "TimeInterval"
+    ],
+    "NonCompositeUnitOfMeasure": [
+      "ConstantQuantity",
+      "UnitOfMeasure"
+    ],
+    "NonFloweringPlant": [
+      "Plant"
+    ],
+    "NonNullSet": [
+      "Set"
+    ],
+    "NonnegativeInteger": [
+      "Integer",
+      "NonnegativeRealNumber"
+    ],
+    "NonnegativeRealNumber": [
+      "RealNumber"
+    ],
+    "Noon": [
+      "TimePoint"
+    ],
+    "NormativeAttribute": [
+      "RelationalAttribute"
+    ],
+    "Noun": [
+      "Word"
+    ],
+    "NounPhrase": [
+      "Phrase"
+    ],
+    "November": [
+      "Month"
+    ],
+    "NullSet": [
+      "Set"
+    ],
+    "Number": [
+      "Quantity"
+    ],
+    "Nutrient": [
+      "BiologicallyActiveSubstance"
+    ],
+    "Object": [
+      "Physical"
+    ],
+    "ObjectAttitude": [
+      "InheritableRelation",
+      "IntentionalRelation"
+    ],
+    "ObjectiveNorm": [
+      "NormativeAttribute"
+    ],
+    "October": [
+      "Month"
+    ],
+    "OddInteger": [
+      "Integer"
+    ],
+    "Offering": [
+      "Committing"
+    ],
+    "OlfactoryAttribute": [
+      "PerceptualAttribute"
+    ],
+    "OneDimensionalFigure": [
+      "GeometricFigure"
+    ],
+    "OneToOneFunction": [
+      "UnaryFunction"
+    ],
+    "OpenTwoDimensionalFigure": [
+      "TwoDimensionalFigure"
+    ],
+    "Ordering": [
+      "Directing"
+    ],
+    "Organ": [
+      "BodyPart"
+    ],
+    "OrganOrTissueProcess": [
+      "AutonomicProcess"
+    ],
+    "OrganicObject": [
+      "CorpuscularObject",
+      "OrganicThing"
+    ],
+    "OrganicThing": [
+      "SelfConnectedObject"
+    ],
+    "Organism": [
+      "AutonomousAgent",
+      "OrganicObject"
+    ],
+    "OrganismProcess": [
+      "PhysiologicProcess"
+    ],
+    "Organization": [
+      "AutonomousAgent",
+      "CognitiveAgent",
+      "Group"
+    ],
+    "OrganizationalProcess": [
+      "IntentionalProcess"
+    ],
+    "PairwiseDisjointClass": [
+      "SetOrClass"
+    ],
+    "ParamilitaryOrganization": [
+      "MilitaryForce"
+    ],
+    "PartialOrderingRelation": [
+      "AntisymmetricRelation",
+      "ReflexiveRelation",
+      "TotalValuedRelation",
+      "TransitiveRelation"
+    ],
+    "PartialValuedRelation": [
+      "Relation"
+    ],
+    "ParticleWord": [
+      "Word"
+    ],
+    "Patent": [
+      "Certificate"
+    ],
+    "PathologicProcess": [
+      "BiologicalProcess"
+    ],
+    "Perception": [
+      "PsychologicalProcess"
+    ],
+    "PerceptualAttribute": [
+      "Attribute",
+      "InternalAttribute",
+      "RelationalAttribute"
+    ],
+    "Periodical": [
+      "Series"
+    ],
+    "PermanentResidence": [
+      "Residence"
+    ],
+    "Phrase": [
+      "LinguisticExpression"
+    ],
+    "Physical": [
+      "Entity"
+    ],
+    "PhysicalAttribute": [
+      "InternalAttribute"
+    ],
+    "PhysicalQuantity": [
+      "Quantity"
+    ],
+    "PhysicalState": [
+      "InternalAttribute"
+    ],
+    "PhysicalSystem": [
+      "Physical"
+    ],
+    "PhysiologicProcess": [
+      "BiologicalProcess"
+    ],
+    "Plan": [
+      "Procedure"
+    ],
+    "PlaneAngleMeasure": [
+      "AngleMeasure"
+    ],
+    "Planning": [
+      "IntentionalPsychologicalProcess"
+    ],
+    "Plant": [
+      "Organism"
+    ],
+    "PlantAnatomicalStructure": [
+      "AnatomicalStructure"
+    ],
+    "PlantSubstance": [
+      "BodySubstance"
+    ],
+    "Poisoning": [
+      "Injuring"
+    ],
+    "Poking": [
+      "IntentionalProcess"
+    ],
+    "PoliceOrganization": [
+      "GovernmentOrganization"
+    ],
+    "PoliticalOrganization": [
+      "Organization"
+    ],
+    "PoliticalProcess": [
+      "OrganizationalProcess"
+    ],
+    "Pollen": [
+      "PlantAnatomicalStructure",
+      "ReproductiveBody"
+    ],
+    "Position": [
+      "SocialRole"
+    ],
+    "PositionalAttribute": [
+      "RelationalAttribute"
+    ],
+    "PositiveInteger": [
+      "NonnegativeInteger",
+      "PositiveRealNumber"
+    ],
+    "PositiveRealNumber": [
+      "NonnegativeRealNumber"
+    ],
+    "Precipitation": [
+      "Falling",
+      "WaterMotion",
+      "WeatherProcess"
+    ],
+    "Predicate": [
+      "InheritableRelation",
+      "Relation"
+    ],
+    "Predicting": [
+      "IntentionalPsychologicalProcess"
+    ],
+    "PrepositionalPhrase": [
+      "Phrase"
+    ],
+    "Pretending": [
+      "SocialInteraction"
+    ],
+    "PrimaryColor": [
+      "ColorAttribute"
+    ],
+    "Primate": [
+      "Mammal"
+    ],
+    "PrimeNumber": [
+      "Integer"
+    ],
+    "ProbabilityAttribute": [
+      "ObjectiveNorm"
+    ],
+    "ProbabilityRelation": [
+      "InheritableRelation",
+      "Relation"
+    ],
+    "Procedure": [
+      "Proposition"
+    ],
+    "Process": [
+      "Physical"
+    ],
+    "Product": [
+      "Artifact"
+    ],
+    "Proposition": [
+      "Abstract"
+    ],
+    "PropositionalAttitude": [
+      "AsymmetricRelation",
+      "InheritableRelation",
+      "IntentionalRelation"
+    ],
+    "Protein": [
+      "Nutrient"
+    ],
+    "Proton": [
+      "SubatomicParticle"
+    ],
+    "PseudoGraph": [
+      "Graph"
+    ],
+    "PsychologicalAttribute": [
+      "BiologicalAttribute"
+    ],
+    "PsychologicalDysfunction": [
+      "DiseaseOrSyndrome",
+      "PsychologicalAttribute"
+    ],
+    "PsychologicalProcess": [
+      "BiologicalProcess"
+    ],
+    "Publication": [
+      "ContentDevelopment"
+    ],
+    "PureSubstance": [
+      "Substance"
+    ],
+    "Pursuing": [
+      "IntentionalProcess"
+    ],
+    "Putting": [
+      "Transfer"
+    ],
+    "Quantity": [
+      "Abstract"
+    ],
+    "QuantityChange": [
+      "InternalChange"
+    ],
+    "QuarterYear": [
+      "TimeInterval"
+    ],
+    "QuaternaryFunction": [
+      "Function",
+      "InheritableRelation",
+      "QuintaryRelation"
+    ],
+    "QuaternaryPredicate": [
+      "InheritableRelation",
+      "Predicate",
+      "QuaternaryRelation"
+    ],
+    "QuaternaryRelation": [
+      "InheritableRelation",
+      "Relation"
+    ],
+    "Questioning": [
+      "Directing"
+    ],
+    "QuintaryPredicate": [
+      "InheritableRelation",
+      "Predicate",
+      "QuintaryRelation"
+    ],
+    "QuintaryRelation": [
+      "InheritableRelation",
+      "Relation"
+    ],
+    "Quitting": [
+      "LeavingAnOrganization"
+    ],
+    "Radiating": [
+      "Motion"
+    ],
+    "RadiatingElectromagnetic": [
+      "Radiating"
+    ],
+    "RadiatingInfrared": [
+      "RadiatingElectromagnetic"
+    ],
+    "RadiatingLight": [
+      "RadiatingElectromagnetic"
+    ],
+    "RadiatingNuclear": [
+      "Radiating"
+    ],
+    "RadiatingSound": [
+      "Radiating"
+    ],
+    "RadiatingXRay": [
+      "RadiatingElectromagnetic"
+    ],
+    "RationalNumber": [
+      "RealNumber"
+    ],
+    "Reading": [
+      "ContentDevelopment"
+    ],
+    "RealNumber": [
+      "Number"
+    ],
+    "Reasoning": [
+      "IntentionalPsychologicalProcess"
+    ],
+    "Recording": [
+      "ContentBearingObject"
+    ],
+    "RecreationOrExercise": [
+      "IntentionalProcess"
+    ],
+    "ReflexiveRelation": [
+      "BinaryRelation"
+    ],
+    "Region": [
+      "Object"
+    ],
+    "RegulatoryProcess": [
+      "Guiding"
+    ],
+    "Relation": [
+      "Abstract"
+    ],
+    "RelationExtendedToQuantities": [
+      "InheritableRelation",
+      "Relation"
+    ],
+    "RelationalAttribute": [
+      "Attribute"
+    ],
+    "Releasing": [
+      "Transfer"
+    ],
+    "ReligiousOrganization": [
+      "BeliefGroup",
+      "Organization"
+    ],
+    "ReligiousProcess": [
+      "OrganizationalProcess"
+    ],
+    "Remembering": [
+      "PsychologicalProcess"
+    ],
+    "Removing": [
+      "Transfer"
+    ],
+    "Repairing": [
+      "IntentionalProcess"
+    ],
+    "Replication": [
+      "OrganismProcess"
+    ],
+    "RepresentationalArtWork": [
+      "ArtWork",
+      "Icon"
+    ],
+    "ReproductiveBody": [
+      "BodyPart"
+    ],
+    "Reptile": [
+      "ColdBloodedVertebrate"
+    ],
+    "Requesting": [
+      "Directing"
+    ],
+    "Residence": [
+      "StationaryArtifact"
+    ],
+    "ResidentialBuilding": [
+      "Building",
+      "Residence"
+    ],
+    "Roadway": [
+      "LandTransitway"
+    ],
+    "Rodent": [
+      "Mammal"
+    ],
+    "Room": [
+      "StationaryArtifact"
+    ],
+    "Running": [
+      "Ambulating"
+    ],
+    "SaltWaterArea": [
+      "WaterArea"
+    ],
+    "SaturationAttribute": [
+      "InternalAttribute"
+    ],
+    "Saturday": [
+      "Day"
+    ],
+    "Searching": [
+      "Investigating"
+    ],
+    "Second": [
+      "TimeInterval"
+    ],
+    "Seed": [
+      "PlantAnatomicalStructure",
+      "ReproductiveBody"
+    ],
+    "Seeing": [
+      "Perception"
+    ],
+    "Selecting": [
+      "IntentionalPsychologicalProcess"
+    ],
+    "SelfConnectedObject": [
+      "Object"
+    ],
+    "Selling": [
+      "FinancialTransaction"
+    ],
+    "Sentence": [
+      "LinguisticExpression"
+    ],
+    "SentientAgent": [
+      "AutonomousAgent"
+    ],
+    "Separating": [
+      "DualObjectProcess"
+    ],
+    "September": [
+      "Month"
+    ],
+    "SequenceFunction": [
+      "OneToOneFunction"
+    ],
+    "Series": [
+      "Text"
+    ],
+    "ServiceProcess": [
+      "SocialInteraction"
+    ],
+    "Set": [
+      "SetOrClass"
+    ],
+    "SetOrClass": [
+      "Abstract"
+    ],
+    "SexAttribute": [
+      "BiologicalAttribute"
+    ],
+    "SexualReproduction": [
+      "Replication"
+    ],
+    "ShapeAttribute": [
+      "InternalAttribute"
+    ],
+    "ShapeChange": [
+      "InternalChange"
+    ],
+    "Shooting": [
+      "Impelling"
+    ],
+    "ShoreArea": [
+      "LandArea"
+    ],
+    "Singing": [
+      "MakingVocalMusic",
+      "Music",
+      "Speaking"
+    ],
+    "SingleAgentProcess": [
+      "Process"
+    ],
+    "SingleFamilyResidence": [
+      "PermanentResidence"
+    ],
+    "SingleValuedRelation": [
+      "InheritableRelation",
+      "Relation"
+    ],
+    "Sleeping": [
+      "PsychologicalProcess"
+    ],
+    "Smelling": [
+      "Perception"
+    ],
+    "Smoke": [
+      "Cloud"
+    ],
+    "SocialInteraction": [
+      "IntentionalProcess"
+    ],
+    "SocialRole": [
+      "RelationalAttribute"
+    ],
+    "SocialUnit": [
+      "GroupOfPeople"
+    ],
+    "SolidAngleMeasure": [
+      "AngleMeasure"
+    ],
+    "Solution": [
+      "LiquidMixture"
+    ],
+    "SoundAttribute": [
+      "PerceptualAttribute",
+      "RelationalAttribute"
+    ],
+    "SoundPressureLevelUnit": [
+      "UnitOfMeasure"
+    ],
+    "SpatialRelation": [
+      "InheritableRelation",
+      "Relation"
+    ],
+    "SpokenHumanLanguage": [
+      "HumanLanguage"
+    ],
+    "Spore": [
+      "PlantAnatomicalStructure",
+      "ReproductiveBody"
+    ],
+    "Sport": [
+      "Game"
+    ],
+    "StateChange": [
+      "InternalChange"
+    ],
+    "StateOfMind": [
+      "PsychologicalAttribute"
+    ],
+    "StateOrProvince": [
+      "GeopoliticalArea",
+      "LandArea"
+    ],
+    "StaticWaterArea": [
+      "WaterArea"
+    ],
+    "Stating": [
+      "LinguisticCommunication"
+    ],
+    "StationaryArtifact": [
+      "Artifact"
+    ],
+    "StreamWaterArea": [
+      "WaterArea"
+    ],
+    "SubatomicParticle": [
+      "ElementalSubstance"
+    ],
+    "SubjectiveAssessmentAttribute": [
+      "NormativeAttribute"
+    ],
+    "SubjectiveStrongNegativeAttribute": [
+      "SubjectiveAssessmentAttribute"
+    ],
+    "SubjectiveStrongPositiveAttribute": [
+      "SubjectiveAssessmentAttribute"
+    ],
+    "SubjectiveWeakNegativeAttribute": [
+      "SubjectiveAssessmentAttribute"
+    ],
+    "SubjectiveWeakPositiveAttribute": [
+      "SubjectiveAssessmentAttribute"
+    ],
+    "Substance": [
+      "SelfConnectedObject"
+    ],
+    "Substituting": [
+      "DualObjectProcess",
+      "Transfer"
+    ],
+    "Summary": [
+      "Text"
+    ],
+    "Sunday": [
+      "Day"
+    ],
+    "Sunrise": [
+      "TimeInterval"
+    ],
+    "Sunset": [
+      "TimeInterval"
+    ],
+    "Supposing": [
+      "LinguisticCommunication"
+    ],
+    "SurfaceChange": [
+      "InternalChange"
+    ],
+    "Surgery": [
+      "TherapeuticProcess"
+    ],
+    "Suspension": [
+      "GasMixture",
+      "LiquidMixture"
+    ],
+    "Swimming": [
+      "BodyMotion",
+      "IntentionalProcess"
+    ],
+    "SymbolicString": [
+      "ContentBearingPhysical"
+    ],
+    "SymmetricPositionalAttribute": [
+      "PositionalAttribute"
+    ],
+    "SymmetricRelation": [
+      "BinaryRelation"
+    ],
+    "SyntheticSubstance": [
+      "Substance"
+    ],
+    "SystemeInternationalUnit": [
+      "UnitOfMeasure"
+    ],
+    "TactilePerception": [
+      "Perception"
+    ],
+    "TasteAttribute": [
+      "PerceptualAttribute"
+    ],
+    "Tasting": [
+      "Perception"
+    ],
+    "TemperatureMeasure": [
+      "ConstantQuantity"
+    ],
+    "TemporalRelation": [
+      "InheritableRelation",
+      "Relation"
+    ],
+    "TemporaryResidence": [
+      "Residence"
+    ],
+    "TerminatingEmployment": [
+      "LeavingAnOrganization"
+    ],
+    "TernaryFunction": [
+      "Function",
+      "InheritableRelation",
+      "QuaternaryRelation"
+    ],
+    "TernaryPredicate": [
+      "InheritableRelation",
+      "Predicate",
+      "TernaryRelation"
+    ],
+    "TernaryRelation": [
+      "InheritableRelation",
+      "Relation"
+    ],
+    "Text": [
+      "Artifact",
+      "ContentBearingObject",
+      "LinguisticExpression"
+    ],
+    "TextureAttribute": [
+      "PerceptualAttribute"
+    ],
+    "TherapeuticProcess": [
+      "Repairing"
+    ],
+    "ThreeDimensionalFigure": [
+      "GeometricFigure"
+    ],
+    "Thursday": [
+      "Day"
+    ],
+    "TimeDependentQuantity": [
+      "UnaryConstantFunctionQuantity"
+    ],
+    "TimeDuration": [
+      "TimeMeasure"
+    ],
+    "TimeInterval": [
+      "TimePosition"
+    ],
+    "TimeMeasure": [
+      "ConstantQuantity"
+    ],
+    "TimePoint": [
+      "TimePosition"
+    ],
+    "TimePosition": [
+      "TimeMeasure"
+    ],
+    "TimeZone": [
+      "RelationalAttribute"
+    ],
+    "Tissue": [
+      "BodySubstance"
+    ],
+    "TotalOrderingRelation": [
+      "PartialOrderingRelation",
+      "TrichotomizingRelation"
+    ],
+    "TotalValuedRelation": [
+      "InheritableRelation",
+      "Relation"
+    ],
+    "Touching": [
+      "Transfer"
+    ],
+    "TraitAttribute": [
+      "PsychologicalAttribute"
+    ],
+    "Transaction": [
+      "ChangeOfPossession",
+      "DualObjectProcess"
+    ],
+    "Transfer": [
+      "Translocation"
+    ],
+    "TransitiveRelation": [
+      "BinaryRelation"
+    ],
+    "Transitway": [
+      "Region",
+      "SelfConnectedObject"
+    ],
+    "Translating": [
+      "ContentDevelopment",
+      "DualObjectProcess"
+    ],
+    "Translocation": [
+      "Motion"
+    ],
+    "Transportation": [
+      "Translocation"
+    ],
+    "TransportationDevice": [
+      "Device"
+    ],
+    "Tree": [
+      "DirectedGraph"
+    ],
+    "TrichotomizingRelation": [
+      "BinaryRelation"
+    ],
+    "TruthValue": [
+      "RelationalAttribute"
+    ],
+    "Tuesday": [
+      "Day"
+    ],
+    "TwoDimensionalAngle": [
+      "OpenTwoDimensionalFigure"
+    ],
+    "TwoDimensionalFigure": [
+      "GeometricFigure"
+    ],
+    "UnaryConstantFunctionQuantity": [
+      "FunctionQuantity"
+    ],
+    "UnaryFunction": [
+      "BinaryRelation",
+      "Function",
+      "InheritableRelation"
+    ],
+    "Uncovering": [
+      "Removing"
+    ],
+    "Ungrasping": [
+      "Detaching"
+    ],
+    "UnilateralGetting": [
+      "Getting"
+    ],
+    "UnilateralGiving": [
+      "Giving"
+    ],
+    "UniqueList": [
+      "List"
+    ],
+    "UnitOfAngularMeasure": [
+      "NonCompositeUnitOfMeasure"
+    ],
+    "UnitOfArea": [
+      "CompositeUnitOfMeasure"
+    ],
+    "UnitOfAtmosphericPressure": [
+      "CompositeUnitOfMeasure"
+    ],
+    "UnitOfCurrency": [
+      "NonCompositeUnitOfMeasure"
+    ],
+    "UnitOfDuration": [
+      "NonCompositeUnitOfMeasure"
+    ],
+    "UnitOfInformation": [
+      "NonCompositeUnitOfMeasure"
+    ],
+    "UnitOfLength": [
+      "NonCompositeUnitOfMeasure"
+    ],
+    "UnitOfMass": [
+      "NonCompositeUnitOfMeasure"
+    ],
+    "UnitOfMeasure": [
+      "PhysicalQuantity"
+    ],
+    "UnitOfMeasureMultiplier": [
+      "TotalValuedRelation",
+      "UnaryFunction"
+    ],
+    "UnitOfTemperature": [
+      "NonCompositeUnitOfMeasure"
+    ],
+    "UnitOfVolume": [
+      "CompositeUnitOfMeasure"
+    ],
+    "ValidDeductiveArgument": [
+      "DeductiveArgument"
+    ],
+    "VariableArityRelation": [
+      "Relation"
+    ],
+    "Vehicle": [
+      "TransportationDevice"
+    ],
+    "Verb": [
+      "Word"
+    ],
+    "VerbPhrase": [
+      "Phrase"
+    ],
+    "Vertebrate": [
+      "Animal"
+    ],
+    "ViolentContest": [
+      "Contest"
+    ],
+    "Virus": [
+      "Microorganism"
+    ],
+    "VisualAttribute": [
+      "PerceptualAttribute"
+    ],
+    "Vitamin": [
+      "Nutrient"
+    ],
+    "Vocalizing": [
+      "OrganismProcess",
+      "RadiatingSound"
+    ],
+    "VolumeMeasure": [
+      "FunctionQuantity"
+    ],
+    "Volunteering": [
+      "Offering"
+    ],
+    "Voting": [
+      "Selecting"
+    ],
+    "Walking": [
+      "Ambulating"
+    ],
+    "War": [
+      "ViolentContest"
+    ],
+    "WarmBloodedVertebrate": [
+      "Vertebrate"
+    ],
+    "Water": [
+      "CompoundSubstance"
+    ],
+    "WaterArea": [
+      "GeographicArea"
+    ],
+    "WaterCloud": [
+      "Cloud"
+    ],
+    "WaterMotion": [
+      "LiquidMotion"
+    ],
+    "Weapon": [
+      "Device"
+    ],
+    "WearableItem": [
+      "Artifact"
+    ],
+    "WeatherProcess": [
+      "Motion"
+    ],
+    "Wednesday": [
+      "Day"
+    ],
+    "Week": [
+      "TimeInterval"
+    ],
+    "Wetting": [
+      "Putting"
+    ],
+    "Wind": [
+      "GasMotion"
+    ],
+    "Woman": [
+      "Human"
+    ],
+    "Word": [
+      "LinguisticExpression"
+    ],
+    "Worm": [
+      "Invertebrate"
+    ],
+    "Writing": [
+      "ContentDevelopment"
+    ],
+    "WrittenHumanLanguage": [
+      "HumanLanguage"
+    ],
+    "WrittenLanguage": [
+      "Language"
+    ],
+    "Year": [
+      "TimeInterval"
+    ]
+  },
+  "schema_version": "sumo-merge-kif-hierarchy-v1",
+  "source": "sumo:Merge.kif"
+}
