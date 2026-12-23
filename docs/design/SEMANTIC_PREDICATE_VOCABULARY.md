@@ -2,7 +2,7 @@
 schema_version: "1.1"
 artifact_type: initiative_roadmap
 id: linguistic-core-semantic-vocabulary
-revision: linguistic-core-roadmap@17
+revision: linguistic-core-roadmap@18
 status: active
 owner: Brian Mills
 dependencies: []
@@ -24,9 +24,7 @@ here.
 
 **Actor:** Brian and future authorized coding agents continuing the build.
 **Continuity consumer:** a fresh session resuming without this conversation.
-**Maturity boundary:** `linguistic-core` `v0.5.0` is published as a standalone
-v2 release ([ARCHITECTURE_V2.md](../ARCHITECTURE_V2.md)); pinned v1 packs
-(`0.1.0`–`0.3.3`) remain bundled unchanged for backward compatibility.
+**Maturity boundary:** `linguistic-core` `v0.5.1` package (bundling `linguistic_core@0.5.0` pack, [ARCHITECTURE_V2.md](../ARCHITECTURE_V2.md)) is published as a standalone v2 release, with ADRs `0044`–`0047` extending extraction, reversible SQLite entity resolution, bi-temporal graded comparison, and hybrid retrieval on `main`; pinned v1 packs (`0.1.0`–`0.3.3`) remain bundled unchanged for backward compatibility.
 **Selected controls:** durable continuity, one writer, reversible repository
 changes, no consequential external action, and explicit human gates for spend
 or publication.
@@ -37,15 +35,19 @@ without reopening the product thesis or inventing later-stage detail.
 M3 accepted after the last selected field, PropBank examples, was retained and
 reconciled against all 7,566 exact pinned source files. No published pack or
 consumer changed.
-**Last design review:** `linguistic-core-roadmap@17`, 2026-12-21; shipped
-`linguistic_core@0.5.0` (`linguistic-core-v2`) packaging 100% Jev multi-label
-SUMO `Merge.kif` coverage (`9,435/9,435` predicates, `jev_sumo_classified`
-provenance kept distinct from `linguist_native`), `+4,270` Jev-aligned FrameNet
-role maps (`5,932/6,024` = `98.5%` verified links carry role maps), and `138`
-persistent state relations (`35` CC0 Wikidata + `103` factual `Merge.kif`; `21`
-cross-linked via `28` links to `25` distinct PropBank predicates), plus bundled Call-1 Jev scope
-(`polarity`/`modality`/`aspect`), `(target, context)` span routing in
-`JevSumoRouter`, `MultiEventExtractor`, and deterministic `compare_graphs()`.
+**Last design review:** `linguistic-core-roadmap@18`, 2026-12-23; builds on
+shipped `linguistic_core@0.5.0` (`9,435/9,435` Jev multi-label SUMO `Merge.kif`
+predicates, `5,932/6,024` = `98.5%` verified FrameNet role maps, `138`
+persistent state relations, `MultiEventExtractor`, `compare_graphs()`) with
+[ADR-0044](../adr/0044-local-reference-grounding-and-quantified-comparison.md)–[ADR-0047](../adr/0047-three-stage-pipeline-standards-and-post-extraction-enrichment.md):
+document-local reference grounding, reversible SQLite `EntityResolver` with
+`datasketch` syndication dedup and anti-bridge clustering, Graphiti-style
+4-timestamp bi-temporal bounds + `dateparser`, graded contradictions
+(`polarity_contradiction` vs. `overlap_tension` vs. `temporal_change`),
+optional `sqlite-vec`/`fastembed` + `entities_fts` hybrid candidate generation
+(verified on a 20-doc 4-topic Wikipedia benchmark), and the three-stage
+pipeline boundary + standards alignment (`FactBank`, Generalized Quantifiers,
+`ISO-TimeML`, `W3C ORG`) + 4-step implementation sequence for open failure modes.
 
 ## Contents
 
