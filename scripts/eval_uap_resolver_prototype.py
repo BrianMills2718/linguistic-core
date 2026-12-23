@@ -33,6 +33,7 @@ from linguistic_core import (
     MultiEventExtractor,
     OpenRouterMentionDecomposer,
     compare_graphs,
+    propose_event_pairs,
 )
 from linguistic_core.entity_resolver import _is_bare_pronoun, normalize_mention_text
 
@@ -98,7 +99,7 @@ def main() -> int:
         for src in SOURCES:
             resolver.ingest_graph(src.slug, graphs[src.slug], source_label=src.label)
 
-        # Gather non-identical aligned role pairs from candidate event overlaps (require_participant_overlap=False)
+        # Gather non-identical aligned role pairs via pre-resolution candidate retrieval `propose_event_pairs()`
         # Skip ultra-broad Statement/Communication speech-verb cross-products for concept adjudication
         ind_pairs: dict[tuple[str, str], tuple[str, str, str, str]] = {}
         concept_pairs: dict[tuple[str, str], tuple[str, str, str, str]] = {}
@@ -108,16 +109,7 @@ def main() -> int:
             ga, gb = graphs[sa], graphs[sb]
             by_a = {a.assertion_id: a for a in ga.assertions}
             by_b = {b.assertion_id: b for b in gb.assertions}
-            cand = compare_graphs(
-                lc, ga, gb, require_participant_overlap=False, resolution=prelim_snap, doc_a_id=sa, doc_b_id=sb
-            )
-            for item in [
-                *cand.polarity_contradictions,
-                *cand.overlap_tensions,
-                *cand.temporal_changes,
-                *cand.modality_divergences,
-                *cand.matches,
-            ]:
+            for item in propose_event_pairs(lc, ga, gb, resolution=prelim_snap, doc_a_id=sa, doc_b_id=sb):
                 if item.shared_frame in ("Statement", "Text_creation", "Communication"):
                     continue
                 aa, ab = by_a[item.assertion_a_id], by_b[item.assertion_b_id]

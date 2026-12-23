@@ -254,8 +254,35 @@ def test_cross_graph_rejects_bare_pronoun_and_local_event_id_collisions(lc_050: 
     gc = ExtractedGraphV1(text="Alice said Acme acquired Beta.", assertions=(parent_a, child_c))
     gd = ExtractedGraphV1(text="Bob proposed Acme bought Beta.", assertions=(parent_b, child_d))
     res2 = compare_graphs(lc_050, gc, gd, require_participant_overlap=True, min_participant_overlap=0.25)
-    assert len(res2.matches) == 2  # both parent (e1 <-> e1 via matching child) and child (e2 <-> e2)
-    parent_match = next(m for m in res2.matches if m.assertion_a_id == "e1" and m.assertion_b_id == "e1")
+    # ADR-0048: inner child proposition matches (Acme acquired Beta == Acme bought Beta),
+    # while outer speech acts have disagreed speakers (Alice != Bob) -> distinct, NOT a match!
+    assert len(res2.matches) == 1
+    assert res2.matches[0].assertion_a_id == "e2" and res2.matches[0].assertion_b_id == "e2"
+
+    # When both outer speakers ARE Alice, both outer speech act and inner proposition match!
+    parent_b_alice = ExtractedAssertionV1(
+        assertion_id="e1",
+        target_span="proposed",
+        canonical_id="lc:propose.01",
+        canonical_kind="predicate",
+        top_kind="Process",
+        scope=ScopeJudgmentV1(),
+        bindings=(
+            RoleBindingV1(
+                role_definition_id="lc.roledef.propose.01.proposer",
+                filler=FillerRefV1(filler_kind="reference", filler_id="Alice"),
+            ),
+            RoleBindingV1(
+                role_definition_id="lc.roledef.propose.01.proposition",
+                filler=FillerRefV1(filler_kind="relation_assertion", filler_id="e2"),
+            ),
+        ),
+        route_result=child_b.route_result,
+    )
+    gd_alice = ExtractedGraphV1(text="Alice proposed Acme bought Beta.", assertions=(parent_b_alice, child_d))
+    res2_same_speaker = compare_graphs(lc_050, gc, gd_alice, require_participant_overlap=True, min_participant_overlap=0.25)
+    assert len(res2_same_speaker.matches) == 2
+    parent_match = next(m for m in res2_same_speaker.matches if m.assertion_a_id == "e1" and m.assertion_b_id == "e1")
     assert any(r.shared_role == "message" and r.filler_match for r in parent_match.aligned_roles)
 
     child_disjoint = _mk_assertion("e2", "bought", "lc:buy.01", bindings=((buy_r0, "OtherCorp"), (buy_r1, "Gamma")))
@@ -281,13 +308,17 @@ def test_depth0_multi_fe_broader_fanout_and_state_role_direction(lc_050: Linguis
     abate = _mk_assertion("e1", "abated", "lc:abate.01")
     add = _mk_assertion("e1", "added", "lc:add.02")
     assert compare_assertions(lc_050, abate, add).relation == "distinct"
-    assert compare_assertions(lc_050, abate, add, include_broader_links=True).relation == "match"
+    cmp_broader = compare_assertions(lc_050, abate, add, include_broader_links=True)
+    assert cmp_broader.vocabulary_match_via != "none"
+    assert cmp_broader.relation == "undecidable"  # ADR-0048: zero bound arguments -> abstain!
 
     # 3) Depth 0 must honor max_direct_fanout (act.02 vs act.05 only share ultra-generic Intentionally_act, fanout 1406)
     act2 = _mk_assertion("e1", "acted", "lc:act.02")
     act5 = _mk_assertion("e1", "acted", "lc:act.05")
     assert compare_assertions(lc_050, act2, act5).relation == "distinct"
-    assert compare_assertions(lc_050, act2, act5, max_direct_fanout=None).relation == "match"
+    cmp_unbounded = compare_assertions(lc_050, act2, act5, max_direct_fanout=None)
+    assert cmp_unbounded.vocabulary_match_via != "none"
+    assert cmp_unbounded.relation == "undecidable"  # ADR-0048: zero bound arguments -> abstain!
 
     # 4) Cross-linked state match must preserve role direction (swapped employer/employee -> 0.0 overlap)
     st_swapped = _mk_assertion(

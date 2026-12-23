@@ -1108,25 +1108,16 @@ class EntityResolver:
                     if added_v >= vector_top_k:
                         break
 
-        # Channel 3: Event-first candidate role pairing (when graphs + pack are supplied)
+        # Channel 3: Event-first candidate role pairing via `propose_event_pairs()` (ADR-0048 separation!)
         if graphs is not None and lc is not None:
-            from linguistic_core.graph_compare import compare_graphs
+            from linguistic_core.graph_compare import propose_event_pairs
 
             slugs = sorted(k for k in graphs if doc_ids is None or k in doc_ids)
             for sa, sb in itertools.combinations(slugs, 2):
                 ga, gb = graphs[sa], graphs[sb]
                 by_a = {a.assertion_id: a for a in ga.assertions}
                 by_b = {b.assertion_id: b for b in gb.assertions}
-                cand = compare_graphs(
-                    lc, ga, gb, require_participant_overlap=False, resolution=snap, doc_a_id=sa, doc_b_id=sb
-                )
-                for item in [
-                    *cand.polarity_contradictions,
-                    *cand.overlap_tensions,
-                    *cand.temporal_changes,
-                    *cand.modality_divergences,
-                    *cand.matches,
-                ]:
+                for item in propose_event_pairs(lc, ga, gb, resolution=snap, doc_a_id=sa, doc_b_id=sb):
                     if item.shared_frame in ("Statement", "Text_creation", "Communication"):
                         continue
                     aa, ab = by_a[item.assertion_a_id], by_b[item.assertion_b_id]

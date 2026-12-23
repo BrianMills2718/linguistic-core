@@ -4,9 +4,11 @@ Combines all four layers of `linguistic_core@0.5.0` with zero external model cal
 1. Exact canonical IDs and `StateRelationV1.related_predicate_ids` cross-links
 2. Verified FrameNet direct frames and specificity-bounded `roll_up(max_target_fanout=100)`
 3. Role-to-role alignment using the pack's `98.5%` verified FrameNet `role_map`s and transforms
-4. Bundled `ScopeJudgmentV1` (`polarity`, `modality`, `aspect`) + bi-temporal bounds and graded
-   quantifier rules (ADR-0045) to distinguish `match`, `polarity_contradiction`,
-   `overlap_tension`, `temporal_change`, `modality_divergence`, and `distinct`.
+4. Bundled `ScopeJudgmentV1` (`polarity`, `modality`, `aspect`) + bi-temporal bounds, graded
+   quantifier rules, strict logical eligibility, and explicit abstention (ADRs `0045` & `0048`)
+   to distinguish `match`, `polarity_contradiction`, `overlap_tension`, `temporal_change`,
+   `modality_divergence`, `undecidable`, and `distinct` (with pre-resolution candidate retrieval
+   separated into `propose_event_pairs()`).
 """
 
 from __future__ import annotations
@@ -29,8 +31,10 @@ ComparisonRelation = Literal[
     "overlap_tension",
     "temporal_change",
     "modality_divergence",
+    "undecidable",
     "distinct",
 ]
+TemporalStatus = Literal["confirmed_overlap", "disjoint", "unknown"]
 
 
 class _Strict(BaseModel):
@@ -55,6 +59,10 @@ class AssertionComparisonV1(_Strict):
     shared_frame: str | None = None
     aligned_roles: tuple[AlignedRolePairV1, ...] = ()
     participant_overlap: float = 0.0
+    temporal_status: TemporalStatus = "unknown"
+    mapping_lossy: bool = False
+    dropped_roles: tuple[str, ...] = ()
+    unmatched_roles: tuple[str, ...] = ()
     reason: str
 
 
@@ -64,15 +72,35 @@ class GraphComparisonV1(_Strict):
     overlap_tensions: tuple[AssertionComparisonV1, ...] = ()
     temporal_changes: tuple[AssertionComparisonV1, ...] = ()
     modality_divergences: tuple[AssertionComparisonV1, ...] = ()
+    undecidable: tuple[AssertionComparisonV1, ...] = ()
 
 
 _STOP_TOKENS = frozenset({"a", "an", "the", "of", "in", "on", "at", "for", "to", "inc", "corp", "ltd", "llc"})
-_PRONOUN_TOKENS = frozenset({"he", "him", "his", "she", "her", "hers", "it", "its", "they", "them", "their", "we", "us", "our"})
+_PRONOUN_TOKENS = frozenset(
+    {
+        "i", "me", "my", "he", "him", "his", "she", "her", "hers",
+        "it", "its", "they", "them", "their", "we", "us", "our",
+        "this", "that", "these", "those",
+    }
+)
 
 
 def _content_tokens(text: str) -> frozenset[str]:
     toks = re.findall(r"[a-z0-9]+", text.lower())
     return frozenset(t for t in toks if t not in _STOP_TOKENS)
+
+
+def _is_unresolved_pronoun(
+    text: str,
+    local_ants: dict[str, str],
+    resolution: ResolutionSnapshotV1 | None,
+    doc_id: str | None,
+) -> bool:
+    if text.startswith("event:"):
+        return False
+    eff = _resolve_surface(text, local_ants, resolution, doc_id)
+    toks = _content_tokens(eff)
+    return bool(toks) and toks <= _PRONOUN_TOKENS
 
 
 def _effective_polarity(a: ExtractedAssertionV1) -> Literal["affirmed", "negated"]:
@@ -152,7 +180,7 @@ def _classify_filler_match(
             doc_a_id=doc_a_id,
             doc_b_id=doc_b_id,
         )
-        if child_cmp.relation == "distinct":
+        if child_cmp.relation in ("distinct", "undecidable"):
             return False, "none"
         if _reference_fillers(child_a) or _reference_fillers(child_b):
             return (True, "event") if child_cmp.participant_overlap > 0.0 else (False, "none")
@@ -304,9 +332,9 @@ def _frame_role_maps_for_predicate(
     max_direct_fanout: int | None = 300,
     include_perspectives: bool,
     include_broader_links: bool = False,
-) -> dict[str, tuple[int, dict[str, set[str]]]]:
-    """Return `frame_name -> (depth, {local_role_name: {frame_elements}})` for direct & rolled-up frames."""
-    frames: dict[str, tuple[int, dict[str, set[str]]]] = {}
+) -> dict[str, tuple[int, dict[str, set[str]], frozenset[str]]]:
+    """Return `frame_name -> (depth, {local_role_name: {frame_elements}}, dropped_local_roles)`."""
+    frames: dict[str, tuple[int, dict[str, set[str]], frozenset[str]]] = {}
     # Depth 0: direct verified FrameNet links (honoring broaderThan and max_direct_fanout)
     for link in pred.verified_framenet_links():
         if not include_broader_links and link.relation == "broaderThan":
@@ -320,12 +348,12 @@ def _frame_role_maps_for_predicate(
             if fanout > max_direct_fanout:
                 continue
         # link.role_map stores {FE -> local_name}; invert to {local_name -> {FE, ...}} preserving all FEs
-        inv: dict[str, set[str]] = frames.get(link.target_id, (0, {}))[1]
+        inv: dict[str, set[str]] = frames.get(link.target_id, (0, {}, frozenset()))[1]
         for fe, local_name in link.role_map.items():
             inv.setdefault(local_name, set()).add(fe)
-        frames[link.target_id] = (0, inv)
+        frames[link.target_id] = (0, inv, frozenset())
 
-    # Depth 1..max_depth: bounded roll_up steps
+    # Depth 1..max_depth: bounded roll_up steps (preserving `dropped_roles` for ADR-0048 loss propagation!)
     for step in lc.roll_up(
         pred.predicate_id,
         max_depth=max_depth,
@@ -335,11 +363,13 @@ def _frame_role_maps_for_predicate(
     ):
         prev = frames.get(step.to_frame)
         step_map = {local: {fe} for local, fe in step.mapped_roles.items()}
+        step_dropped = frozenset(step.dropped_roles)
         if prev is None or step.depth < prev[0]:
-            frames[step.to_frame] = (step.depth, step_map)
+            frames[step.to_frame] = (step.depth, step_map, step_dropped)
         elif step.depth == prev[0]:
             for local, fe in step.mapped_roles.items():
                 prev[1].setdefault(local, set()).add(fe)
+            frames[step.to_frame] = (prev[0], prev[1], prev[2] & step_dropped)
     return frames
 
 
@@ -492,6 +522,7 @@ def compare_assertions(
     vocab_via = "none"
     shared_frame: str | None = None
     aligned_roles: tuple[AlignedRolePairV1, ...] = ()
+    dropped_roles: tuple[str, ...] = ()
 
     # 1. Exact canonical ID match
     if a.canonical_id == b.canonical_id:
@@ -587,6 +618,14 @@ def compare_assertions(
                         doc_a_id=doc_a_id,
                         doc_b_id=doc_b_id,
                     )
+                    # Track bound roles dropped by a lossy FrameNet roll-up (ADR-0048)
+                    bound_a = set(_local_role_fillers(a))
+                    bound_b = set(_local_role_fillers(b))
+                    dropped_a = sorted(r for r in (bound_a & fa[best][2]) if r not in fa[best][1])
+                    dropped_b = sorted(r for r in (bound_b & fb[best][2]) if r not in fb[best][1])
+                    dropped_roles = tuple(
+                        [*(f"a:{r}" for r in dropped_a), *(f"b:{r}" for r in dropped_b)]
+                    )
 
     if vocab_via == "none":
         return AssertionComparisonV1(
@@ -599,63 +638,178 @@ def compare_assertions(
             reason="no_semantic_overlap",
         )
 
+    mapping_lossy = bool(dropped_roles)
     overlap = (
         round(sum(1 for r in aligned_roles if r.filler_match) / len(aligned_roles), 4)
         if aligned_roles
         else _reference_overlap(a, b, resolution=resolution, doc_a_id=doc_a_id, doc_b_id=doc_b_id)
     )
+    unmatched = [r for r in aligned_roles if not r.filler_match]
+    unmatched_labels = tuple(f"{r.shared_role}:{r.filler_a}!={r.filler_b}" for r in unmatched)
 
-    # Scope, bi-temporal & graded quantifier comparison (ADR-0043 / ADR-0044 / ADR-0045)
-    pol_a = _effective_polarity(a)
-    pol_b = _effective_polarity(b)
-    if pol_a != pol_b:
-        # 1. Bi-temporal check: non-overlapping real-world time windows represent historical change, not contradiction
-        iv_a = (
-            resolution.get_assertion_interval(doc_a_id, a.assertion_id)
-            if resolution is not None
-            else None
-        ) or extract_assertion_interval(a)
-        iv_b = (
-            resolution.get_assertion_interval(doc_b_id, b.assertion_id)
-            if resolution is not None
-            else None
-        ) or extract_assertion_interval(b)
-        if not intervals_overlap(iv_a, iv_b):
-            span_a = f"{iv_a.valid_at or '..'}..{iv_a.invalid_at or '..'}" if iv_a else ".."
-            span_b = f"{iv_b.valid_at or '..'}..{iv_b.invalid_at or '..'}" if iv_b else ".."
+    # ADR-0048 Logical Eligibility Gate 1: Argument agreement & explicit abstention
+    la = _local_antecedent_map(a)
+    lb = _local_antecedent_map(b)
+
+    if unmatched:
+        unresolved_only = all(
+            _is_unresolved_pronoun(r.filler_a, la, resolution, doc_a_id)
+            or _is_unresolved_pronoun(r.filler_b, lb, resolution, doc_b_id)
+            for r in unmatched
+        )
+        if unresolved_only:
             return AssertionComparisonV1(
                 assertion_a_id=a.assertion_id,
                 assertion_b_id=b.assertion_id,
                 canonical_a=a.canonical_id,
                 canonical_b=b.canonical_id,
-                relation="temporal_change",
+                relation="undecidable",
                 vocabulary_match_via=vocab_via,
                 shared_frame=shared_frame,
                 aligned_roles=aligned_roles,
                 participant_overlap=overlap,
-                reason=f"non_overlapping_time({span_a} vs {span_b})",
+                mapping_lossy=mapping_lossy,
+                dropped_roles=dropped_roles,
+                unmatched_roles=unmatched_labels,
+                reason=f"unresolved_argument({','.join(unmatched_labels)})",
+            )
+        # Disagreed concrete arguments (e.g. Alice != Bob) NEVER yield match or polarity_contradiction!
+        return AssertionComparisonV1(
+            assertion_a_id=a.assertion_id,
+            assertion_b_id=b.assertion_id,
+            canonical_a=a.canonical_id,
+            canonical_b=b.canonical_id,
+            relation="distinct",
+            vocabulary_match_via=vocab_via,
+            shared_frame=shared_frame,
+            aligned_roles=aligned_roles,
+            participant_overlap=overlap,
+            mapping_lossy=mapping_lossy,
+            dropped_roles=dropped_roles,
+            unmatched_roles=unmatched_labels,
+            reason=f"argument_mismatch({','.join(unmatched_labels)})",
+        )
+
+    # ADR-0048 Logical Eligibility Gate 2: Lossy roll-up dropped a bound argument -> abstain
+    if mapping_lossy:
+        return AssertionComparisonV1(
+            assertion_a_id=a.assertion_id,
+            assertion_b_id=b.assertion_id,
+            canonical_a=a.canonical_id,
+            canonical_b=b.canonical_id,
+            relation="undecidable",
+            vocabulary_match_via=vocab_via,
+            shared_frame=shared_frame,
+            aligned_roles=aligned_roles,
+            participant_overlap=overlap,
+            mapping_lossy=True,
+            dropped_roles=dropped_roles,
+            reason=f"lossy_rollup_dropped_roles({','.join(dropped_roles)})",
+        )
+
+    # ADR-0048 Logical Eligibility Gate 3: Zero aligned roles -> cannot certify strict match/contradiction
+    if not aligned_roles:
+        if not a.bindings and not b.bindings:
+            return AssertionComparisonV1(
+                assertion_a_id=a.assertion_id,
+                assertion_b_id=b.assertion_id,
+                canonical_a=a.canonical_id,
+                canonical_b=b.canonical_id,
+                relation="undecidable",
+                vocabulary_match_via=vocab_via,
+                shared_frame=shared_frame,
+                aligned_roles=(),
+                participant_overlap=0.0,
+                reason="no_bound_arguments",
+            )
+        ra = _reference_fillers(a)
+        rb = _reference_fillers(b)
+        has_unresolved = any(_is_unresolved_pronoun(x, la, resolution, doc_a_id) for x in ra) or any(
+            _is_unresolved_pronoun(x, lb, resolution, doc_b_id) for x in rb
+        )
+        if overlap == 0.0 and ra and rb and not has_unresolved:
+            return AssertionComparisonV1(
+                assertion_a_id=a.assertion_id,
+                assertion_b_id=b.assertion_id,
+                canonical_a=a.canonical_id,
+                canonical_b=b.canonical_id,
+                relation="distinct",
+                vocabulary_match_via=vocab_via,
+                shared_frame=shared_frame,
+                aligned_roles=(),
+                participant_overlap=0.0,
+                reason="no_aligned_participants",
+            )
+        return AssertionComparisonV1(
+            assertion_a_id=a.assertion_id,
+            assertion_b_id=b.assertion_id,
+            canonical_a=a.canonical_id,
+            canonical_b=b.canonical_id,
+            relation="undecidable",
+            vocabulary_match_via=vocab_via,
+            shared_frame=shared_frame,
+            aligned_roles=(),
+            participant_overlap=overlap,
+            reason="no_aligned_roles",
+        )
+
+    # ADR-0048 Logical Eligibility Gate 4: Bi-temporal interval status (for BOTH opposite AND same polarity!)
+    iv_a = (
+        resolution.get_assertion_interval(doc_a_id, a.assertion_id)
+        if resolution is not None
+        else None
+    ) or extract_assertion_interval(a)
+    iv_b = (
+        resolution.get_assertion_interval(doc_b_id, b.assertion_id)
+        if resolution is not None
+        else None
+    ) or extract_assertion_interval(b)
+    both_bounded = bool(iv_a and iv_a.is_bounded() and iv_b and iv_b.is_bounded())
+    if both_bounded and not intervals_overlap(iv_a, iv_b):
+        span_a = f"{iv_a.valid_at or '..'}..{iv_a.invalid_at or '..'}" if iv_a else ".."
+        span_b = f"{iv_b.valid_at or '..'}..{iv_b.invalid_at or '..'}" if iv_b else ".."
+        return AssertionComparisonV1(
+            assertion_a_id=a.assertion_id,
+            assertion_b_id=b.assertion_id,
+            canonical_a=a.canonical_id,
+            canonical_b=b.canonical_id,
+            relation="temporal_change",
+            vocabulary_match_via=vocab_via,
+            shared_frame=shared_frame,
+            aligned_roles=aligned_roles,
+            participant_overlap=overlap,
+            temporal_status="disjoint",
+            reason=f"non_overlapping_time({span_a} vs {span_b})",
+        )
+    temporal_status: TemporalStatus = "confirmed_overlap" if both_bounded else "unknown"
+
+    # ADR-0048 Logical Eligibility Gate 5: Modality & polarity rules
+    pol_a = _effective_polarity(a)
+    pol_b = _effective_polarity(b)
+    a_actual = a.scope.modality == "actual" and a.scope.aspect != "prospective"
+    b_actual = b.scope.modality == "actual" and b.scope.aspect != "prospective"
+
+    if pol_a != pol_b:
+        # Strict factual contradiction requires BOTH sides to be actual non-prospective assertions!
+        if not (a_actual and b_actual):
+            return AssertionComparisonV1(
+                assertion_a_id=a.assertion_id,
+                assertion_b_id=b.assertion_id,
+                canonical_a=a.canonical_id,
+                canonical_b=b.canonical_id,
+                relation="modality_divergence",
+                vocabulary_match_via=vocab_via,
+                shared_frame=shared_frame,
+                aligned_roles=aligned_roles,
+                participant_overlap=overlap,
+                temporal_status=temporal_status,
+                reason=(
+                    f"non_actual_polarity_contrast("
+                    f"{pol_a}/{a.scope.modality}/{a.scope.aspect}!={pol_b}/{b.scope.modality}/{b.scope.aspect})"
+                ),
             )
 
-        # 2. Graded contradiction vs. overlap_tension based on matched role relations & subset/superset direction
         matched_rels: list[str] = [r.match_relation for r in aligned_roles if r.filler_match]
-        if not aligned_roles and resolution is not None:
-            la = _local_antecedent_map(a)
-            lb = _local_antecedent_map(b)
-            for fa in _reference_fillers(a):
-                for fb in _reference_fillers(b):
-                    ok, mrel = _classify_filler_match(
-                        fa,
-                        fb,
-                        resolution=resolution,
-                        doc_a_id=doc_a_id,
-                        doc_b_id=doc_b_id,
-                        local_ants_a=la,
-                        local_ants_b=lb,
-                    )
-                    if ok:
-                        matched_rels.append(mrel)
-                        break
-
         non_entailing = [
             mrel for mrel in matched_rels if not _role_is_strictly_entailing(mrel, pol_a, pol_b)
         ]
@@ -670,6 +824,7 @@ def compare_assertions(
                 shared_frame=shared_frame,
                 aligned_roles=aligned_roles,
                 participant_overlap=overlap,
+                temporal_status=temporal_status,
                 reason=f"overlap_tension({','.join(sorted(set(non_entailing)))}:{pol_a}!={pol_b})",
             )
 
@@ -689,12 +844,11 @@ def compare_assertions(
             shared_frame=shared_frame,
             aligned_roles=aligned_roles,
             participant_overlap=overlap,
+            temporal_status=temporal_status,
             reason=reason,
         )
 
-    a_actual = a.scope.modality == "actual" and a.scope.aspect != "prospective"
-    b_actual = b.scope.modality == "actual" and b.scope.aspect != "prospective"
-    if a_actual != b_actual:
+    if a_actual != b_actual or (not a_actual and not b_actual and a.scope.modality != b.scope.modality):
         return AssertionComparisonV1(
             assertion_a_id=a.assertion_id,
             assertion_b_id=b.assertion_id,
@@ -705,6 +859,7 @@ def compare_assertions(
             shared_frame=shared_frame,
             aligned_roles=aligned_roles,
             participant_overlap=overlap,
+            temporal_status=temporal_status,
             reason=f"modality_aspect_mismatch({a.scope.modality}/{a.scope.aspect}!={b.scope.modality}/{b.scope.aspect})",
         )
 
@@ -718,8 +873,54 @@ def compare_assertions(
         shared_frame=shared_frame,
         aligned_roles=aligned_roles,
         participant_overlap=overlap,
+        temporal_status=temporal_status,
         reason=vocab_via,
     )
+
+
+def propose_event_pairs(
+    lc: LinguisticCoreV2,
+    graph_a: ExtractedGraphV1,
+    graph_b: ExtractedGraphV1,
+    *,
+    max_depth: int = 2,
+    max_target_fanout: int | None = 100,
+    max_direct_fanout: int | None = 300,
+    include_perspectives: bool = False,
+    include_broader_links: bool = False,
+    resolution: ResolutionSnapshotV1 | None = None,
+    doc_a_id: str | None = None,
+    doc_b_id: str | None = None,
+) -> tuple[AssertionComparisonV1, ...]:
+    """Candidate retrieval ONLY (ADR-0048): return every vocabulary-compatible assertion pair before entity filtering.
+
+    Explicitly separates candidate generation (similarity/vocabulary overlap for `EntityResolver`)
+    from strict logical comparison (`compare_graphs()`). Includes pairs with mismatched or unresolved
+    participants (`vocabulary_match_via != "none"`) so unresolved entity mentions can be surfaced for adjudication.
+    """
+    by_id_a = {a.assertion_id: a for a in graph_a.assertions}
+    by_id_b = {b.assertion_id: b for b in graph_b.assertions}
+    out: list[AssertionComparisonV1] = []
+    for a in graph_a.assertions:
+        for b in graph_b.assertions:
+            cmp = compare_assertions(
+                lc,
+                a,
+                b,
+                max_depth=max_depth,
+                max_target_fanout=max_target_fanout,
+                max_direct_fanout=max_direct_fanout,
+                include_perspectives=include_perspectives,
+                include_broader_links=include_broader_links,
+                resolution=resolution,
+                doc_a_id=doc_a_id,
+                doc_b_id=doc_b_id,
+                _by_id_a=by_id_a,
+                _by_id_b=by_id_b,
+            )
+            if cmp.vocabulary_match_via != "none":
+                out.append(cmp)
+    return tuple(out)
 
 
 def compare_graphs(
@@ -727,7 +928,7 @@ def compare_graphs(
     graph_a: ExtractedGraphV1,
     graph_b: ExtractedGraphV1,
     *,
-    require_participant_overlap: bool = False,
+    require_participant_overlap: bool = True,
     min_participant_overlap: float = 0.5,
     max_depth: int = 2,
     max_target_fanout: int | None = 100,
@@ -738,12 +939,13 @@ def compare_graphs(
     doc_a_id: str | None = None,
     doc_b_id: str | None = None,
 ) -> GraphComparisonV1:
-    """Compare two independently extracted multi-event graphs into matches, contradictions, tensions, and divergences."""
+    """Compare two independently extracted multi-event graphs under ADR-0048 logical eligibility rules."""
     matches: list[AssertionComparisonV1] = []
     contradictions: list[AssertionComparisonV1] = []
     tensions: list[AssertionComparisonV1] = []
     temporal_changes: list[AssertionComparisonV1] = []
     divergences: list[AssertionComparisonV1] = []
+    undecidable: list[AssertionComparisonV1] = []
 
     by_id_a = {a.assertion_id: a for a in graph_a.assertions}
     by_id_b = {b.assertion_id: b for b in graph_b.assertions}
@@ -767,6 +969,9 @@ def compare_graphs(
             )
             if cmp.relation == "distinct":
                 continue
+            if cmp.relation == "undecidable":
+                undecidable.append(cmp)
+                continue
             if require_participant_overlap and cmp.participant_overlap < min_participant_overlap:
                 continue
             if cmp.relation == "match":
@@ -786,4 +991,5 @@ def compare_graphs(
         overlap_tensions=tuple(tensions),
         temporal_changes=tuple(temporal_changes),
         modality_divergences=tuple(divergences),
+        undecidable=tuple(undecidable),
     )

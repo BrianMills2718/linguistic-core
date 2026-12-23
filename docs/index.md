@@ -1,6 +1,6 @@
 # `linguistic-core` Documentation Index
 
-Entry point for all technical guides, architecture decisions, diagrams, evaluation scoreboards, and historical design records in `linguistic-core` (`v0.5.1` package / `linguistic_core@0.5.0` pack, ADRs `0040`–`0047`).
+Entry point for all technical guides, architecture decisions, diagrams, evaluation scoreboards, and historical design records in `linguistic-core` (`v0.5.1` package / `linguistic_core@0.5.0` pack, ADRs `0040`–`0048`).
 
 ---
 
@@ -28,6 +28,7 @@ Entry point for all technical guides, architecture decisions, diagrams, evaluati
 | [ADR-0045](adr/0045-bitemporal-graded-comparison-and-syndication-dedup.md) | Accepted | Graphiti-style 4-timestamp bi-temporal intervals + `dateparser`, graded contradictions (`polarity_contradiction` vs. `overlap_tension` vs. `temporal_change`) with directed `subset`/`superset` rules, `datasketch` MinHash LSH syndication deduplication, and anti-bridge constrained clustering. |
 | [ADR-0046](adr/0046-hybrid-sqlite-vec-and-event-first-candidate-generation.md) | Accepted | Deduplicated name-weighted `entities_fts` BM25, optional `sqlite-vec` + `fastembed` (ONNX CPU) cosine KNN inside the same SQLite file (`linguistic-core[vector]`), and 3-channel event-first `generate_candidate_pairs()` (never auto-merges). |
 | [ADR-0047](adr/0047-three-stage-pipeline-standards-and-post-extraction-enrichment.md) | Accepted (Architecture & Roadmap) | Three-stage pipeline boundary (Pre-Extraction -> Immutable Extraction -> Revisable Post-Extraction Enrichment), alignment with FactBank / Generalized Quantifiers / ISO-TimeML / W3C ORG, Jev-preferred entity-matched fallback, and tracked open failure modes. |
+| [ADR-0048](adr/0048-logical-eligibility-explicit-abstention-and-event-identity.md) | Accepted | Strict logical eligibility gates (all aligned roles must match, factual modality required, `temporal_status`, same-polarity disjoint-year `temporal_change`), explicit `undecidable` abstention & lossy `roll_up()` propagation, `propose_event_pairs()` separation, and compiler role-uniqueness enforcement (Issue #33). |
 
 ---
 

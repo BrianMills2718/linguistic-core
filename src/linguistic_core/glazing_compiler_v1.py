@@ -761,7 +761,19 @@ def export_v2_pack(
                 sort_keys=True,
             )
         )
+        seen_role_def_ids: set[str] = set()
+        seen_local_names: set[str] = set()
         for role in pred.roles:
+            if role.role_definition_id in seen_role_def_ids:
+                raise ValueError(
+                    f"DUPLICATE_ROLE_DEFINITION_ID predicate={pred.predicate_id} role_definition_id={role.role_definition_id}"
+                )
+            if role.local_name in seen_local_names:
+                raise ValueError(
+                    f"DUPLICATE_ROLE_LOCAL_NAME predicate={pred.predicate_id} local_name={role.local_name}"
+                )
+            seen_role_def_ids.add(role.role_definition_id)
+            seen_local_names.add(role.local_name)
             role_lines.append(
                 json.dumps(
                     {"predicate_id": pred.predicate_id, **role.model_dump(mode="json")},

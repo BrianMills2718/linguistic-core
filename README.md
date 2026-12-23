@@ -60,14 +60,14 @@ Downstream benchmark wins are not a prerequisite for building the foundation.
   - [`docs/PACK_SCHEMA_V2.md`](docs/PACK_SCHEMA_V2.md) — exact JSONL pack schemas, provenance tags, and Jev build pipeline.
   - [`docs/EVALUATION_SUMMARY.md`](docs/EVALUATION_SUMMARY.md) — consolidated scoreboard across all 9 v2 evaluations.
   - [`docs/diagrams/architecture_v2_explorer.html`](docs/diagrams/architecture_v2_explorer.html) — interactive browser-viewable architecture diagram.
-  - `docs/adr/` — accepted decisions (`ADR-0040` licensing, `ADR-0041` Jev SUMO routing, `ADR-0042` multi-event extraction, `ADR-0043` deterministic graph comparison, `ADR-0044` local reference grounding & quantified comparison, `ADR-0045` bi-temporal bounds, graded contradictions & syndication dedup, `ADR-0046` hybrid `sqlite-vec`/`fastembed` & event-first candidate generation, `ADR-0047` three-stage pipeline boundary, standards alignment & open failure modes).
+  - `docs/adr/` — accepted decisions (`ADR-0040` licensing, `ADR-0041` Jev SUMO routing, `ADR-0042` multi-event extraction, `ADR-0043` deterministic graph comparison, `ADR-0044` local reference grounding & quantified comparison, `ADR-0045` bi-temporal bounds, graded contradictions & syndication dedup, `ADR-0046` hybrid `sqlite-vec`/`fastembed` & event-first candidate generation, `ADR-0047` three-stage pipeline boundary, standards alignment & open failure modes, `ADR-0048` strict logical eligibility, explicit abstention & event identity).
   - `docs/design/` — the living design (`SEMANTIC_PREDICATE_VOCABULARY.md`) and chronological decision log (`DESIGN_LOG.md`).
 - `ontology_packs/linguistic_core/` — versioned, SHA-256-verified compiled vocabulary packs (`0.1.0`–`0.5.0`).
 - `src/linguistic_core/` — `LinguisticCoreV2` query/roll-up API, `JevSumoRouter` (`jev_sumo_router.py`), `MultiEventExtractor` (`multi_event_extractor.py`), deterministic graded `compare_graphs()` (`graph_compare.py`), bi-temporal `dateparser` helper (`temporal.py`), reversible SQLite `EntityResolver` with `datasketch` syndication dedup, anti-bridge clustering, and optional `sqlite-vec`/`fastembed` hybrid retrieval (`entity_resolver.py`, ADR-0044/0045/0046), pack compiler, and donor projection contracts.
 - `evaluation/` — retained v1 construction and v2 evaluation evidence (`jev_sumo_full_v1/`, `pack_050_verification/`, `milestone_b_multi_event/`, `milestone_c_poc/`, `milestone_d_wild_text/`, `real_wikipedia_eval/`, `uap_framing_study/`, `uap_resolver_prototype/`, `multitopic_20doc/`).
 - `experimental_grounding/` — separate, deferred grounded-word-meaning overview and probes (zero imports from `src/linguistic_core/`).
 - `scripts/` — CLI scripts for compiling, aligning, verifying, and benchmarking the pack.
-- `tests/` — standalone test suite (`210 passed, 8 skipped`).
+- `tests/` — standalone test suite (`215 passed, 8 skipped`).
 
 ## Licensing and attribution
 
