@@ -27,6 +27,7 @@ Entry point for all technical guides, architecture decisions, diagrams, evaluati
 | [ADR-0044](adr/0044-local-reference-grounding-and-quantified-comparison.md) | Accepted (Prototype) | Document-local reference grounding (`antecedent_text`), reversible SQLite entity resolution (`EntityResolver`) with constrained clustering and separate directed relations, and quantifier/concept-aware comparison (`ResolutionSnapshotV1`). |
 | [ADR-0045](adr/0045-bitemporal-graded-comparison-and-syndication-dedup.md) | Accepted | Graphiti-style 4-timestamp bi-temporal intervals + `dateparser`, graded contradictions (`polarity_contradiction` vs. `overlap_tension` vs. `temporal_change`) with directed `subset`/`superset` rules, `datasketch` MinHash LSH syndication deduplication, and anti-bridge constrained clustering. |
 | [ADR-0046](adr/0046-hybrid-sqlite-vec-and-event-first-candidate-generation.md) | Accepted | Deduplicated name-weighted `entities_fts` BM25, optional `sqlite-vec` + `fastembed` (ONNX CPU) cosine KNN inside the same SQLite file (`linguistic-core[vector]`), and 3-channel event-first `generate_candidate_pairs()` (never auto-merges). |
+| [ADR-0047](adr/0047-three-stage-pipeline-standards-and-post-extraction-enrichment.md) | Accepted (Architecture & Roadmap) | Three-stage pipeline boundary (Pre-Extraction -> Immutable Extraction -> Revisable Post-Extraction Enrichment), alignment with FactBank / Generalized Quantifiers / ISO-TimeML / W3C ORG, Jev-preferred entity-matched fallback, and tracked open failure modes. |
 
 ---
 

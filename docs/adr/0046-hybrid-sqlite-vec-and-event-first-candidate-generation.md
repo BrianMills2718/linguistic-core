@@ -2,7 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-12-23
-- **Relates to:** [ARCHITECTURE_V2.md](../ARCHITECTURE_V2.md), [ADR-0044](0044-local-reference-grounding-and-quantified-comparison.md), [ADR-0045](0045-bitemporal-graded-comparison-and-syndication-dedup.md), [evaluation/multitopic_20doc/REPORT.md](../../evaluation/multitopic_20doc/REPORT.md)
+- **Relates to:** [ARCHITECTURE_V2.md](../ARCHITECTURE_V2.md), [ADR-0044](0044-local-reference-grounding-and-quantified-comparison.md), [ADR-0045](0045-bitemporal-graded-comparison-and-syndication-dedup.md), [ADR-0047](0047-three-stage-pipeline-standards-and-post-extraction-enrichment.md), [evaluation/multitopic_20doc/REPORT.md](../../evaluation/multitopic_20doc/REPORT.md)
 
 ## Context
 
