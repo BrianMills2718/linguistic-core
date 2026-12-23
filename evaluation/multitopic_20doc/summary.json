@@ -1,0 +1,968 @@
+{
+  "pack_version": "0.5.0",
+  "doc_count": 20,
+  "independent_source_count": 20,
+  "extract_cost_usd": 0.135545,
+  "adjudicate_cost_usd": 0.002149,
+  "total_cost_usd": 0.137694,
+  "extract_s": 0.0,
+  "total_assertions": 208,
+  "total_refs": 309,
+  "bare_pronouns": 34,
+  "resolved_pronouns": 33,
+  "explicit_acronyms": [
+    {
+      "doc": "greg_brockman",
+      "short": "MIT",
+      "long": "Massachusetts Institute of Technology"
+    },
+    {
+      "doc": "michael_jordan_nba",
+      "short": "NBA",
+      "long": "National Basketball Association"
+    },
+    {
+      "doc": "chicago_bulls",
+      "short": "NBA",
+      "long": "National Basketball Association"
+    },
+    {
+      "doc": "iau_planet_def",
+      "short": "IAU",
+      "long": "International Astronomical Union"
+    },
+    {
+      "doc": "aaro_official_report",
+      "short": "UAP",
+      "long": "Unidentified Anomalous Phenomena"
+    },
+    {
+      "doc": "aaro_official_report",
+      "short": "AARO",
+      "long": "All-domain Anomaly Resolution Office"
+    }
+  ],
+  "individual_pairs_adjudicated": 218,
+  "concept_pairs_adjudicated": 23,
+  "candidate_channels": {
+    "bm25_name": 64,
+    "event_role": 50,
+    "vector_knn": 162
+  },
+  "same_merges": [
+    {
+      "a": "the American technology conglomerate Meta Platforms",
+      "b": "Meta Platforms",
+      "confidence": 1.0
+    },
+    {
+      "a": "co-founder and chief executive Sam Altman",
+      "b": "Sam Altman",
+      "confidence": 1.0
+    },
+    {
+      "a": "co-founder and chief executive Sam Altman",
+      "b": "Samuel Harris Altman",
+      "confidence": 1.0
+    },
+    {
+      "a": "OpenAI",
+      "b": "OpenAI Group PBC",
+      "confidence": 0.86
+    },
+    {
+      "a": "Sam Altman",
+      "b": "Samuel Harris Altman",
+      "confidence": 1.0
+    },
+    {
+      "a": "AARO",
+      "b": "AARO (All-domain Anomaly Resolution Office)",
+      "confidence": 0.98
+    },
+    {
+      "a": "AARO (All-domain Anomaly Resolution Office)",
+      "b": "his office",
+      "confidence": 0.92
+    },
+    {
+      "a": "AARO (All-domain Anomaly Resolution Office)",
+      "b": "the office",
+      "confidence": 0.93
+    },
+    {
+      "a": "AARO's director Sean Kirkpatrick",
+      "b": "Kirkpatrick",
+      "confidence": 0.94
+    },
+    {
+      "a": "a classified US government project",
+      "b": "the top-secret Project Mogul",
+      "confidence": 0.66
+    },
+    {
+      "a": "the government",
+      "b": "the U.S. federal government",
+      "confidence": 0.98
+    },
+    {
+      "a": "the government",
+      "b": "the U.S. government",
+      "confidence": 0.97
+    },
+    {
+      "a": "the government",
+      "b": "the US government",
+      "confidence": 0.96
+    },
+    {
+      "a": "his office",
+      "b": "the office",
+      "confidence": 0.9
+    },
+    {
+      "a": "the U.S. federal government",
+      "b": "the U.S. government",
+      "confidence": 0.99
+    },
+    {
+      "a": "the U.S. federal government",
+      "b": "the US government",
+      "confidence": 1.0
+    },
+    {
+      "a": "the U.S. government",
+      "b": "the US government",
+      "confidence": 1.0
+    },
+    {
+      "a": "AARO",
+      "b": "his office",
+      "confidence": 0.89
+    },
+    {
+      "a": "AARO",
+      "b": "the office",
+      "confidence": 0.71
+    }
+  ],
+  "part_of_edges": [
+    {
+      "a": "the American technology conglomerate Meta Platforms",
+      "b": "Meta AI",
+      "direction": "b_part_of_a",
+      "confidence": 0.95
+    },
+    {
+      "a": "Facebook",
+      "b": "Facebook, Instagram, WhatsApp, Messenger, and Threads",
+      "direction": "a_part_of_b",
+      "confidence": 0.9
+    },
+    {
+      "a": "Facebook, Instagram, WhatsApp, Messenger, and Threads",
+      "b": "Instagram",
+      "direction": "b_part_of_a",
+      "confidence": 0.95
+    },
+    {
+      "a": "Facebook, Instagram, WhatsApp, Messenger, and Threads",
+      "b": "WhatsApp Messenger",
+      "direction": "b_part_of_a",
+      "confidence": 0.94
+    },
+    {
+      "a": "Meta AI",
+      "b": "Meta Platforms",
+      "direction": "a_part_of_b",
+      "confidence": 0.97
+    },
+    {
+      "a": "Meta AI",
+      "b": "Meta's fundamental AI Research laboratory FAIR",
+      "direction": "b_part_of_a",
+      "confidence": 0.95
+    },
+    {
+      "a": "Meta Platforms",
+      "b": "Meta's fundamental AI Research laboratory FAIR",
+      "direction": "b_part_of_a",
+      "confidence": 0.98
+    },
+    {
+      "a": "Meta's fundamental AI Research laboratory FAIR",
+      "b": "Reality Labs - Research (RLR) division",
+      "direction": "a_part_of_b",
+      "confidence": 0.92
+    },
+    {
+      "a": "Reality Labs",
+      "b": "Reality Labs - Research (RLR) division",
+      "direction": "b_part_of_a",
+      "confidence": 0.97
+    },
+    {
+      "a": "Meta Platforms",
+      "b": "Reality Labs",
+      "direction": "b_part_of_a",
+      "confidence": 1.0
+    },
+    {
+      "a": "the American technology conglomerate Meta Platforms",
+      "b": "Facebook",
+      "direction": "b_part_of_a",
+      "confidence": 0.89
+    },
+    {
+      "a": "Instagram",
+      "b": "Meta Platforms",
+      "direction": "a_part_of_b",
+      "confidence": 0.85
+    },
+    {
+      "a": "Meta Platforms",
+      "b": "WhatsApp Messenger",
+      "direction": "b_part_of_a",
+      "confidence": 0.81
+    },
+    {
+      "a": "Facebook, Instagram, WhatsApp, Messenger, and Threads",
+      "b": "Meta Platforms",
+      "direction": "a_part_of_b",
+      "confidence": 0.7
+    },
+    {
+      "a": "the American technology conglomerate Meta Platforms",
+      "b": "Facebook, Instagram, WhatsApp, Messenger, and Threads",
+      "direction": "b_part_of_a",
+      "confidence": 0.67
+    },
+    {
+      "a": "the American technology conglomerate Meta Platforms",
+      "b": "Instagram",
+      "direction": "b_part_of_a",
+      "confidence": 0.74
+    },
+    {
+      "a": "Meta Platforms",
+      "b": "Reality Labs - Research (RLR) division",
+      "direction": "b_part_of_a",
+      "confidence": 1.0
+    },
+    {
+      "a": "Meta's fundamental AI Research laboratory FAIR",
+      "b": "Reality Labs",
+      "direction": "a_part_of_b",
+      "confidence": 1.0
+    },
+    {
+      "a": "co-founder Ilya Sutskever and chief technology officer Mira Murati",
+      "b": "employees and investors",
+      "direction": "a_part_of_b",
+      "confidence": 0.66
+    },
+    {
+      "a": "Microsoft CEO Satya Nadella",
+      "b": "Microsoft Corporation",
+      "direction": "a_part_of_b",
+      "confidence": 0.98
+    },
+    {
+      "a": "OpenAI",
+      "b": "OpenAI's board of directors",
+      "direction": "b_part_of_a",
+      "confidence": 1.0
+    },
+    {
+      "a": "OpenAI Group PBC",
+      "b": "OpenAI's board of directors",
+      "direction": "b_part_of_a",
+      "confidence": 1.0
+    },
+    {
+      "a": "OpenAI",
+      "b": "Sam Altman",
+      "direction": "b_part_of_a",
+      "confidence": 0.67
+    },
+    {
+      "a": "Gregory Brockman",
+      "b": "OpenAI",
+      "direction": "a_part_of_b",
+      "confidence": 0.91
+    },
+    {
+      "a": "co-founder and chief executive Sam Altman",
+      "b": "OpenAI",
+      "direction": "a_part_of_b",
+      "confidence": 0.89
+    },
+    {
+      "a": "co-founder Ilya Sutskever and chief technology officer Mira Murati",
+      "b": "OpenAI",
+      "direction": "a_part_of_b",
+      "confidence": 0.99
+    },
+    {
+      "a": "the Central Division of the Eastern Conference",
+      "b": "the National Basketball Association (NBA)",
+      "direction": "a_part_of_b",
+      "confidence": 1.0
+    },
+    {
+      "a": "AARO",
+      "b": "AARO's director Sean Kirkpatrick",
+      "direction": "b_part_of_a",
+      "confidence": 0.99
+    },
+    {
+      "a": "AARO (All-domain Anomaly Resolution Office)",
+      "b": "AARO's director Sean Kirkpatrick",
+      "direction": "b_part_of_a",
+      "confidence": 0.99
+    },
+    {
+      "a": "a classified US government project",
+      "b": "elements within the US government",
+      "direction": "a_part_of_b",
+      "confidence": 0.68
+    },
+    {
+      "a": "a classified US government project",
+      "b": "the government",
+      "direction": "a_part_of_b",
+      "confidence": 0.94
+    },
+    {
+      "a": "a classified US government project",
+      "b": "the U.S. government",
+      "direction": "a_part_of_b",
+      "confidence": 0.89
+    },
+    {
+      "a": "a classified US government project",
+      "b": "the US government",
+      "direction": "a_part_of_b",
+      "confidence": 0.83
+    },
+    {
+      "a": "elements within the US government",
+      "b": "the government",
+      "direction": "a_part_of_b",
+      "confidence": 0.92
+    },
+    {
+      "a": "elements within the US government",
+      "b": "the U.S. federal government",
+      "direction": "a_part_of_b",
+      "confidence": 0.98
+    },
+    {
+      "a": "elements within the US government",
+      "b": "the U.S. government",
+      "direction": "a_part_of_b",
+      "confidence": 0.97
+    },
+    {
+      "a": "elements within the US government",
+      "b": "the US government",
+      "direction": "a_part_of_b",
+      "confidence": 0.91
+    },
+    {
+      "a": "elements within the US government",
+      "b": "the White House or the US Congress",
+      "direction": "b_part_of_a",
+      "confidence": 0.92
+    },
+    {
+      "a": "Roswell Army Air Field personnel",
+      "b": "the United States Army Air Forces",
+      "direction": "a_part_of_b",
+      "confidence": 1.0
+    },
+    {
+      "a": "the United States House Committee on Oversight and Accountability",
+      "b": "the White House or the US Congress",
+      "direction": "a_part_of_b",
+      "confidence": 0.93
+    },
+    {
+      "a": "the US government",
+      "b": "the White House or the US Congress",
+      "direction": "b_part_of_a",
+      "confidence": 0.94
+    },
+    {
+      "a": "Congressional",
+      "b": "the U.S.",
+      "direction": "a_part_of_b",
+      "confidence": 0.88
+    },
+    {
+      "a": "the DOD",
+      "b": "Sue Gough",
+      "direction": "b_part_of_a",
+      "confidence": 1.0
+    },
+    {
+      "a": "officials",
+      "b": "the U.S. federal government",
+      "direction": "a_part_of_b",
+      "confidence": 0.91
+    },
+    {
+      "a": "AARO (All-domain Anomaly Resolution Office)",
+      "b": "the DOD",
+      "direction": "a_part_of_b",
+      "confidence": 1.0
+    },
+    {
+      "a": "DHS leaders",
+      "b": "the U.S. government",
+      "direction": "a_part_of_b",
+      "confidence": 0.99
+    },
+    {
+      "a": "AARO",
+      "b": "the U.S. government",
+      "direction": "a_part_of_b",
+      "confidence": 0.89
+    },
+    {
+      "a": "Advocates of the proposal",
+      "b": "the U.S. government",
+      "direction": "a_part_of_b",
+      "confidence": 0.94
+    },
+    {
+      "a": "Kona Blue",
+      "b": "the US government",
+      "direction": "a_part_of_b",
+      "confidence": 0.86
+    },
+    {
+      "a": "officials",
+      "b": "Sue Gough",
+      "direction": "b_part_of_a",
+      "confidence": 0.81
+    },
+    {
+      "a": "Roswell Army Air Field personnel",
+      "b": "the U.S.",
+      "direction": "a_part_of_b",
+      "confidence": 0.95
+    },
+    {
+      "a": "AARO",
+      "b": "the government",
+      "direction": "a_part_of_b",
+      "confidence": 1.0
+    },
+    {
+      "a": "the government",
+      "b": "officials",
+      "direction": "b_part_of_a",
+      "confidence": 0.93
+    },
+    {
+      "a": "a bipartisan group of U.S. representatives",
+      "b": "the White House or the US Congress",
+      "direction": "a_part_of_b",
+      "confidence": 0.9
+    },
+    {
+      "a": "AARO",
+      "b": "the U.S. federal government",
+      "direction": "a_part_of_b",
+      "confidence": 0.99
+    },
+    {
+      "a": "AARO's director Sean Kirkpatrick",
+      "b": "the office",
+      "direction": "a_part_of_b",
+      "confidence": 0.84
+    },
+    {
+      "a": "a bipartisan group of U.S. representatives",
+      "b": "Congressional",
+      "direction": "a_part_of_b",
+      "confidence": 0.69
+    },
+    {
+      "a": "a bipartisan group of U.S. representatives",
+      "b": "the U.S.",
+      "direction": "a_part_of_b",
+      "confidence": 0.9
+    },
+    {
+      "a": "Representatives Anna Paulina Luna and Tim Burchett",
+      "b": "the White House or the US Congress",
+      "direction": "a_part_of_b",
+      "confidence": 0.97
+    }
+  ],
+  "homonym_mj_merged": false,
+  "alias_probes": [
+    {
+      "topic": "corporate_ownership",
+      "a": "meta_platforms:Meta",
+      "b": "whatsapp:Meta Platforms",
+      "matched": true,
+      "ea": "ent_0028",
+      "eb": "ent_0028"
+    },
+    {
+      "topic": "corporate_ownership",
+      "a": "meta_platforms:Meta Platforms, Inc.",
+      "b": "instagram:Meta Platforms",
+      "matched": true,
+      "ea": "ent_0028",
+      "eb": "ent_0028"
+    },
+    {
+      "topic": "corporate_ownership",
+      "a": "reality_labs:Reality Labs",
+      "b": "reality_labs:Oculus VR",
+      "matched": false,
+      "ea": "ent_0071",
+      "eb": null
+    },
+    {
+      "topic": "leadership_change",
+      "a": "sam_altman:Samuel Harris Altman",
+      "b": "altman_removal:Sam Altman",
+      "matched": true,
+      "ea": "ent_0011",
+      "eb": "ent_0011"
+    },
+    {
+      "topic": "leadership_change",
+      "a": "sam_altman:Samuel Harris Altman",
+      "b": "altman_removal:Altman",
+      "matched": true,
+      "ea": "ent_0011",
+      "eb": "ent_0011"
+    },
+    {
+      "topic": "leadership_change",
+      "a": "openai:OpenAI Group PBC",
+      "b": "sam_altman:OpenAI",
+      "matched": true,
+      "ea": "ent_0016",
+      "eb": "ent_0016"
+    },
+    {
+      "topic": "leadership_change",
+      "a": "openai:OpenAI Group PBC",
+      "b": "altman_removal:the company",
+      "matched": false,
+      "ea": "ent_0016",
+      "eb": null
+    },
+    {
+      "topic": "homonyms_and_science",
+      "a": "michael_jordan_nba:Michael Jeffrey Jordan",
+      "b": "michael_jordan_nba:Jordan",
+      "matched": true,
+      "ea": "ent_0062",
+      "eb": "ent_0062"
+    },
+    {
+      "topic": "homonyms_and_science",
+      "a": "chicago_bulls:The Chicago Bulls",
+      "b": "chicago_bulls:The Bulls",
+      "matched": true,
+      "ea": "ent_0020",
+      "eb": "ent_0020"
+    },
+    {
+      "topic": "homonyms_and_science",
+      "a": "chicago_bulls:The Chicago Bulls",
+      "b": "chicago_bulls:The team",
+      "matched": true,
+      "ea": "ent_0020",
+      "eb": "ent_0020"
+    },
+    {
+      "topic": "homonyms_and_science",
+      "a": "michael_jordan_nba:NBA",
+      "b": "chicago_bulls:National Basketball Association",
+      "matched": true,
+      "ea": "ent_0021",
+      "eb": "ent_0021"
+    }
+  ],
+  "topic_stats": {
+    "corporate_ownership": {
+      "baseline": {
+        "matches": 7,
+        "contradictions": 0,
+        "overlap_tensions": 0,
+        "temporal_changes": 0,
+        "divergences": 1
+      },
+      "resolved": {
+        "matches": 7,
+        "contradictions": 0,
+        "overlap_tensions": 0,
+        "temporal_changes": 0,
+        "divergences": 1
+      },
+      "highlights": [
+        {
+          "kind": "divergence",
+          "doc_a": "whatsapp",
+          "doc_b": "instagram",
+          "span_a": "share",
+          "span_b": "share",
+          "canonical_a": "lc:transmit.01",
+          "canonical_b": "lc:transmit.01",
+          "via": "exact_id:lc:transmit.01",
+          "reason": "modality_aspect_mismatch(actual/ongoing!=actual/prospective)",
+          "overlap": 1.0
+        },
+        {
+          "kind": "match",
+          "doc_a": "whatsapp",
+          "doc_b": "instagram",
+          "span_a": "Owned by",
+          "span_b": "owned by",
+          "canonical_a": "lc.state:owned_by",
+          "canonical_b": "lc.state:owned_by",
+          "via": "exact_id:lc.state:owned_by",
+          "reason": "exact_id:lc.state:owned_by",
+          "overlap": 0.5
+        },
+        {
+          "kind": "match",
+          "doc_a": "whatsapp",
+          "doc_b": "instagram",
+          "span_a": "share",
+          "span_b": "upload",
+          "canonical_a": "lc:transmit.01",
+          "canonical_b": "lc:transmit.01",
+          "via": "exact_id:lc:transmit.01",
+          "reason": "exact_id:lc:transmit.01",
+          "overlap": 0.5
+        },
+        {
+          "kind": "match",
+          "doc_a": "whatsapp",
+          "doc_b": "meta_platforms",
+          "span_a": "Owned by",
+          "span_b": "owns",
+          "canonical_a": "lc.state:owned_by",
+          "canonical_b": "lc.state:owned_by",
+          "via": "exact_id:lc.state:owned_by",
+          "reason": "exact_id:lc.state:owned_by",
+          "overlap": 0.5
+        },
+        {
+          "kind": "match",
+          "doc_a": "whatsapp",
+          "doc_b": "facebook",
+          "span_a": "Owned by",
+          "span_b": "owned",
+          "canonical_a": "lc.state:owned_by",
+          "canonical_b": "lc.state:owned_by",
+          "via": "exact_id:lc.state:owned_by",
+          "reason": "exact_id:lc.state:owned_by",
+          "overlap": 0.5
+        },
+        {
+          "kind": "match",
+          "doc_a": "instagram",
+          "doc_b": "meta_platforms",
+          "span_a": "owned by",
+          "span_b": "owns",
+          "canonical_a": "lc.state:owned_by",
+          "canonical_b": "lc.state:owned_by",
+          "via": "exact_id:lc.state:owned_by",
+          "reason": "exact_id:lc.state:owned_by",
+          "overlap": 0.5
+        },
+        {
+          "kind": "match",
+          "doc_a": "instagram",
+          "doc_b": "facebook",
+          "span_a": "owned by",
+          "span_b": "owned",
+          "canonical_a": "lc.state:owned_by",
+          "canonical_b": "lc.state:owned_by",
+          "via": "exact_id:lc.state:owned_by",
+          "reason": "exact_id:lc.state:owned_by",
+          "overlap": 0.5
+        },
+        {
+          "kind": "match",
+          "doc_a": "meta_platforms",
+          "doc_b": "facebook",
+          "span_a": "owns",
+          "span_b": "owned",
+          "canonical_a": "lc.state:owned_by",
+          "canonical_b": "lc.state:owned_by",
+          "via": "exact_id:lc.state:owned_by",
+          "reason": "exact_id:lc.state:owned_by",
+          "overlap": 0.5
+        }
+      ]
+    },
+    "leadership_change": {
+      "baseline": {
+        "matches": 0,
+        "contradictions": 0,
+        "overlap_tensions": 0,
+        "temporal_changes": 0,
+        "divergences": 0
+      },
+      "resolved": {
+        "matches": 0,
+        "contradictions": 0,
+        "overlap_tensions": 0,
+        "temporal_changes": 0,
+        "divergences": 0
+      },
+      "highlights": []
+    },
+    "homonyms_and_science": {
+      "baseline": {
+        "matches": 0,
+        "contradictions": 0,
+        "overlap_tensions": 0,
+        "temporal_changes": 0,
+        "divergences": 0
+      },
+      "resolved": {
+        "matches": 0,
+        "contradictions": 0,
+        "overlap_tensions": 0,
+        "temporal_changes": 0,
+        "divergences": 0
+      },
+      "highlights": []
+    },
+    "uap_allegations": {
+      "baseline": {
+        "matches": 10,
+        "contradictions": 0,
+        "overlap_tensions": 0,
+        "temporal_changes": 0,
+        "divergences": 0
+      },
+      "resolved": {
+        "matches": 13,
+        "contradictions": 0,
+        "overlap_tensions": 2,
+        "temporal_changes": 0,
+        "divergences": 1
+      },
+      "highlights": [
+        {
+          "kind": "overlap_tension",
+          "doc_a": "whistleblower_testimony",
+          "doc_b": "aaro_official_report",
+          "span_a": "conceal",
+          "span_b": "hiding",
+          "canonical_a": "lc:conceal.01",
+          "canonical_b": "lc:hide.01",
+          "via": "shared_framenet:Hiding_objects",
+          "reason": "overlap_tension(overlap:affirmed!=negated)",
+          "overlap": 1.0
+        },
+        {
+          "kind": "overlap_tension",
+          "doc_a": "whistleblower_testimony",
+          "doc_b": "aaro_official_report",
+          "span_a": "conceal",
+          "span_b": "hiding",
+          "canonical_a": "lc:conceal.01",
+          "canonical_b": "lc:hide.01",
+          "via": "shared_framenet:Hiding_objects",
+          "reason": "overlap_tension(overlap:affirmed!=negated)",
+          "overlap": 1.0
+        },
+        {
+          "kind": "match",
+          "doc_a": "whistleblower_testimony",
+          "doc_b": "congressional_oversight",
+          "span_a": "claims",
+          "span_b": "testified",
+          "canonical_a": "lc:claim.01",
+          "canonical_b": "lc:attest.01",
+          "via": "shared_framenet:Statement",
+          "reason": "shared_framenet:Statement",
+          "overlap": 1.0
+        },
+        {
+          "kind": "match",
+          "doc_a": "whistleblower_testimony",
+          "doc_b": "congressional_oversight",
+          "span_a": "claims",
+          "span_b": "repeated",
+          "canonical_a": "lc:claim.01",
+          "canonical_b": "lc:repeat.01",
+          "via": "shared_framenet:Statement",
+          "reason": "shared_framenet:Statement",
+          "overlap": 1.0
+        },
+        {
+          "kind": "match",
+          "doc_a": "whistleblower_testimony",
+          "doc_b": "congressional_oversight",
+          "span_a": "claims",
+          "span_b": "testified",
+          "canonical_a": "lc:claim.01",
+          "canonical_b": "lc:attest.01",
+          "via": "shared_framenet:Statement",
+          "reason": "shared_framenet:Statement",
+          "overlap": 1.0
+        },
+        {
+          "kind": "match",
+          "doc_a": "whistleblower_testimony",
+          "doc_b": "congressional_oversight",
+          "span_a": "claims",
+          "span_b": "repeated",
+          "canonical_a": "lc:claim.01",
+          "canonical_b": "lc:repeat.01",
+          "via": "shared_framenet:Statement",
+          "reason": "shared_framenet:Statement",
+          "overlap": 1.0
+        },
+        {
+          "kind": "match",
+          "doc_a": "whistleblower_testimony",
+          "doc_b": "congressional_oversight",
+          "span_a": "said",
+          "span_b": "testified",
+          "canonical_a": "lc:say.01",
+          "canonical_b": "lc:attest.01",
+          "via": "shared_framenet:Statement",
+          "reason": "shared_framenet:Statement",
+          "overlap": 1.0
+        },
+        {
+          "kind": "match",
+          "doc_a": "whistleblower_testimony",
+          "doc_b": "congressional_oversight",
+          "span_a": "said",
+          "span_b": "repeated",
+          "canonical_a": "lc:say.01",
+          "canonical_b": "lc:repeat.01",
+          "via": "shared_framenet:Statement",
+          "reason": "shared_framenet:Statement",
+          "overlap": 0.5
+        },
+        {
+          "kind": "match",
+          "doc_a": "whistleblower_testimony",
+          "doc_b": "congressional_oversight",
+          "span_a": "claimed",
+          "span_b": "testified",
+          "canonical_a": "lc:claim.01",
+          "canonical_b": "lc:attest.01",
+          "via": "shared_framenet:Statement",
+          "reason": "shared_framenet:Statement",
+          "overlap": 1.0
+        },
+        {
+          "kind": "match",
+          "doc_a": "whistleblower_testimony",
+          "doc_b": "congressional_oversight",
+          "span_a": "claimed",
+          "span_b": "repeated",
+          "canonical_a": "lc:claim.01",
+          "canonical_b": "lc:repeat.01",
+          "via": "shared_framenet:Statement",
+          "reason": "shared_framenet:Statement",
+          "overlap": 1.0
+        },
+        {
+          "kind": "match",
+          "doc_a": "whistleblower_testimony",
+          "doc_b": "historical_precedent",
+          "span_a": "possesses",
+          "span_b": "possession",
+          "canonical_a": "lc.state:owned_by",
+          "canonical_b": "lc.state:owned_by",
+          "via": "exact_id:lc.state:owned_by",
+          "reason": "exact_id:lc.state:owned_by",
+          "overlap": 1.0
+        },
+        {
+          "kind": "match",
+          "doc_a": "whistleblower_testimony",
+          "doc_b": "historical_precedent",
+          "span_a": "was in possession of",
+          "span_b": "possession",
+          "canonical_a": "lc.state:owned_by",
+          "canonical_b": "lc.state:owned_by",
+          "via": "exact_id:lc.state:owned_by",
+          "reason": "exact_id:lc.state:owned_by",
+          "overlap": 1.0
+        },
+        {
+          "kind": "divergence",
+          "doc_a": "aaro_official_report",
+          "doc_b": "congressional_oversight",
+          "span_a": "hiding",
+          "span_b": "shielded",
+          "canonical_a": "lc:hide.01",
+          "canonical_b": "lc:conceal.01",
+          "via": "shared_framenet:Hiding_objects",
+          "reason": "modality_aspect_mismatch(actual/ongoing!=possible/prospective)",
+          "overlap": 0.5
+        },
+        {
+          "kind": "match",
+          "doc_a": "kirkpatrick_and_experts",
+          "doc_b": "congressional_oversight",
+          "span_a": "conceal",
+          "span_b": "shielded",
+          "canonical_a": "lc:conceal.01",
+          "canonical_b": "lc:conceal.01",
+          "via": "exact_id:lc:conceal.01",
+          "reason": "exact_id:lc:conceal.01",
+          "overlap": 1.0
+        },
+        {
+          "kind": "match",
+          "doc_a": "kirkpatrick_and_experts",
+          "doc_b": "congressional_oversight",
+          "span_a": "wrote",
+          "span_b": "wrote",
+          "canonical_a": "lc:write.01",
+          "canonical_b": "lc:blog.01",
+          "via": "shared_framenet:Text_creation",
+          "reason": "shared_framenet:Text_creation",
+          "overlap": 0.5
+        },
+        {
+          "kind": "match",
+          "doc_a": "kirkpatrick_and_experts",
+          "doc_b": "congressional_oversight",
+          "span_a": "said",
+          "span_b": "wrote",
+          "canonical_a": "lc:say.01",
+          "canonical_b": "lc:blog.01",
+          "via": "shared_framenet:Statement",
+          "reason": "shared_framenet:Statement",
+          "overlap": 0.3333
+        }
+      ]
+    }
+  },
+  "phase3_different_verb_pairs": [
+    {
+      "topic": "leadership_change",
+      "doc_a": "sam_altman",
+      "span_a": "been the chief executive officer",
+      "canon_a": "lc.state:chief_executive_officer",
+      "doc_b": "altman_removal",
+      "span_b": "continue leading",
+      "canon_b": "lc:lead.02",
+      "shared_entities": 2
+    }
+  ]
+}

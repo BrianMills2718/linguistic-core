@@ -38,10 +38,10 @@ Adopt lightweight, off-the-shelf pure-Python tools (`dateparser` and `datasketch
    - When two same-name mentions in different documents both carry disjoint values for a disambiguating attribute (e.g., `lc.state:occupation` = `"surgeon"` vs. `"software engineer"`) with zero corroborating shared attributes and no explicit `same` verdict, block automatic merging and record the reason in `blocked_merges`.
    - When a low-information bare-name mention matches two or more incompatible same-name clusters, refuse to bridge it into either cluster (`ambiguous_bridge:<norm>`) so one vague mention can never chain distinct homonyms together.
 
-## Planned Follow-On Phases (Not Yet in Core)
+## Planned Follow-On Phases
 
-- **Phase 2 (light ONNX, single SQLite file):** Optional `fastembed` + `sqlite-vec` candidate retrieval + event-first entity candidate pairing to catch zero-word-overlap aliases (`"DoD"` <-> `"Pentagon"`, `"David Grusch"` <-> `"the former intelligence officer"`).
-- **Phase 3 (optional NLP extra):** Optional local `ModernBERT-NLI` (ONNX) fallback for entity-matched claims with different framing (`"acquired"` <-> `"subsidiary of"`) and quantifier hedges (`"some"` vs. `"all"`), plus optional `maverick-coref` / `BookNLP` preprocessors for long multi-page reports and dialogue transcripts.
+- **Phase 2 (Implemented in [ADR-0046](0046-hybrid-sqlite-vec-and-event-first-candidate-generation.md)):** Optional `fastembed` + `sqlite-vec` candidate retrieval + name-weighted `entities_fts` BM25 + event-first entity candidate pairing inside the same SQLite file.
+- **Phase 3 (Deferred optional NLP extra):** Optional local `ModernBERT-NLI` (ONNX) fallback for entity-matched claims with different framing (`"acquired"` <-> `"subsidiary of"`) and quantifier hedges (`"some"` vs. `"all"`), plus optional `maverick-coref` / `BookNLP` preprocessors for long multi-page reports and dialogue transcripts.
 
 ## Evidence
 

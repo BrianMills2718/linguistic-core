@@ -9,6 +9,7 @@ _EXPORTS: dict[str, tuple[str, str]] = {
     "AlignedRolePairV1": ("linguistic_core.graph_compare", "AlignedRolePairV1"),
     "ArgumentMetadataV1": ("linguistic_core.multi_event_extractor", "ArgumentMetadataV1"),
     "AssertionComparisonV1": ("linguistic_core.graph_compare", "AssertionComparisonV1"),
+    "CandidatePairV1": ("linguistic_core.entity_resolver", "CandidatePairV1"),
     "EntityRelationEdgeV1": ("linguistic_core.entity_resolver", "EntityRelationEdgeV1"),
     "EntityResolver": ("linguistic_core.entity_resolver", "EntityResolver"),
     "ExtractedAssertionV1": ("linguistic_core.multi_event_extractor", "ExtractedAssertionV1"),
