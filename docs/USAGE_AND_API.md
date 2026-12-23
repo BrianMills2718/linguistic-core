@@ -14,7 +14,7 @@ uv pip install https://github.com/BrianMills2718/linguistic-core/releases/downlo
 
 The published `v0.5.1` wheel bundles `ontology_packs/linguistic_core/0.5.0/` (plus `0.1.0`–`0.4.0`) and `data/sumo_plus.db` with only `pydantic>=2.8.0` and `PyYAML>=6.0.1` (Python `>=3.11`).
 
-### From `main` (local checkout — includes ADRs `0044`–`0046`: `EntityResolver`, `temporal`, graded 6-way `compare_graphs`)
+### From `main` (local checkout — includes ADRs `0044`–`0048`: `EntityResolver`, `temporal`, strict 7-way `compare_graphs`, `propose_event_pairs`)
 
 ```bash
 uv sync --extra dev
@@ -27,7 +27,7 @@ Runtime dependencies on `main` are `pydantic>=2.8.0`, `PyYAML>=6.0.1`, `datepars
 
 ### API key for live Jev / Decomposer calls
 
-- Offline query & comparison (`LinguisticCoreV2`, `compare_assertions`, `compare_graphs`) require **zero API keys** and make **zero network calls**.
+- Offline query & comparison (`LinguisticCoreV2`, `compare_assertions`, `compare_graphs`, `propose_event_pairs`) require **zero API keys** and make **zero network calls**.
 - Live routing (`JevSumoRouter`) and extraction (`MultiEventExtractor`) read `OPENROUTER_API_KEY` from the environment or `~/.secrets/api_keys.env` (`load_openrouter_api_key()`).
 
 ---
@@ -151,18 +151,18 @@ assert proj.scope_dropped is True  # callers needing truth/scope status read gra
 
 ---
 
-## 6. Deterministic Cross-Passage Comparison (`compare_assertions`, `compare_graphs`)
+## 6. Deterministic Cross-Passage Comparison (`compare_assertions`, `compare_graphs`, `propose_event_pairs`)
 
 Module: `src/linguistic_core/graph_compare.py`
 
 ```python
-from linguistic_core import compare_graphs
+from linguistic_core import compare_graphs, propose_event_pairs
 
 cmp = compare_graphs(
     lc,
     graph_a,
     graph_b,
-    require_participant_overlap=True,
+    require_participant_overlap=True,   # default True (ADR-0048); use propose_event_pairs() for pre-resolution retrieval
     min_participant_overlap=0.5,
     max_depth=2,
     max_target_fanout=100,
@@ -178,12 +178,18 @@ print("Strict polarity contradictions:", cmp.polarity_contradictions)
 print("Overlap tensions:", cmp.overlap_tensions)
 print("Temporal changes:", cmp.temporal_changes)
 print("Modality divergences:", cmp.modality_divergences)
+print("Undecidable (abstained):", cmp.undecidable)
+
+# Pre-resolution candidate retrieval (all vocabulary-compatible pairs before entity filtering):
+candidates = propose_event_pairs(lc, graph_a, graph_b)
 ```
 
 Each `AssertionComparisonV1` reports:
-- `relation`: `"match"` | `"polarity_contradiction"` | `"overlap_tension"` | `"temporal_change"` | `"modality_divergence"` | `"distinct"`
+- `relation`: `"match"` | `"polarity_contradiction"` | `"overlap_tension"` | `"temporal_change"` | `"modality_divergence"` | `"undecidable"` | `"distinct"`
 - `vocabulary_match_via`: `"exact_id:..."` | `"cross_linked_state:..."` | `"shared_framenet:..."` | `"rollup_frame:..."` | `"none"`
 - `aligned_roles`: tuple of `AlignedRolePairV1(shared_role, filler_a, filler_b, filler_match, match_relation)` aligned via FrameNet `role_map` + `role_transforms`
+- `temporal_status`: `"confirmed_overlap"` | `"disjoint"` | `"unknown"`
+- `mapping_lossy` / `dropped_roles` / `unmatched_roles`: machine-readable audit fields showing any FrameNet roll-up role loss or disagreed arguments.
 - `participant_overlap`: `0.0` to `1.0` computed with whole-token matching (bare pronouns never match named entities).
 
 ---

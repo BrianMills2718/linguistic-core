@@ -33,6 +33,7 @@ _EXPORTS: dict[str, tuple[str, str]] = {
     "compare_graphs": ("linguistic_core.graph_compare", "compare_graphs"),
     "intervals_overlap": ("linguistic_core.temporal", "intervals_overlap"),
     "parse_temporal_interval": ("linguistic_core.temporal", "parse_temporal_interval"),
+    "propose_event_pairs": ("linguistic_core.graph_compare", "propose_event_pairs"),
     "select_local_context": ("linguistic_core.multi_event_extractor", "select_local_context"),
     "split_sentences": ("linguistic_core.multi_event_extractor", "split_sentences"),
 }

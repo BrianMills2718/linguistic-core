@@ -24,7 +24,7 @@ here.
 
 **Actor:** Brian and future authorized coding agents continuing the build.
 **Continuity consumer:** a fresh session resuming without this conversation.
-**Maturity boundary:** `linguistic-core` `v0.5.1` package (bundling `linguistic_core@0.5.0` pack, [ARCHITECTURE_V2.md](../ARCHITECTURE_V2.md)) is published as a standalone v2 release, with ADRs `0044`–`0047` extending extraction, reversible SQLite entity resolution, bi-temporal graded comparison, and hybrid retrieval on `main`; pinned v1 packs (`0.1.0`–`0.3.3`) remain bundled unchanged for backward compatibility.
+**Maturity boundary:** `linguistic-core` `v0.5.1` package (bundling `linguistic_core@0.5.0` pack, [ARCHITECTURE_V2.md](../ARCHITECTURE_V2.md)) is published as a standalone v2 release, with ADRs `0044`–`0048` extending extraction, reversible SQLite entity resolution, bi-temporal graded comparison, hybrid retrieval, and strict logical eligibility/abstention on `main`; pinned v1 packs (`0.1.0`–`0.3.3`) remain bundled unchanged for backward compatibility.
 **Selected controls:** durable continuity, one writer, reversible repository
 changes, no consequential external action, and explicit human gates for spend
 or publication.
@@ -39,7 +39,7 @@ consumer changed.
 shipped `linguistic_core@0.5.0` (`9,435/9,435` Jev multi-label SUMO `Merge.kif`
 predicates, `5,932/6,024` = `98.5%` verified FrameNet role maps, `138`
 persistent state relations, `MultiEventExtractor`, `compare_graphs()`) with
-[ADR-0044](../adr/0044-local-reference-grounding-and-quantified-comparison.md)–[ADR-0047](../adr/0047-three-stage-pipeline-standards-and-post-extraction-enrichment.md):
+[ADR-0044](../adr/0044-local-reference-grounding-and-quantified-comparison.md)–[ADR-0048](../adr/0048-logical-eligibility-explicit-abstention-and-event-identity.md):
 document-local reference grounding, reversible SQLite `EntityResolver` with
 `datasketch` syndication dedup and anti-bridge clustering, Graphiti-style
 4-timestamp bi-temporal bounds + `dateparser`, graded contradictions
@@ -47,7 +47,8 @@ document-local reference grounding, reversible SQLite `EntityResolver` with
 optional `sqlite-vec`/`fastembed` + `entities_fts` hybrid candidate generation
 (verified on a 20-doc 4-topic Wikipedia benchmark), and the three-stage
 pipeline boundary + standards alignment (`FactBank`, Generalized Quantifiers,
-`ISO-TimeML`, `W3C ORG`) + 4-step implementation sequence for open failure modes.
+`ISO-TimeML`, `W3C ORG`), strict logical eligibility / `undecidable` abstention /
+`propose_event_pairs()` separation, and the 4-step implementation sequence for remaining open failure modes.
 
 ## Contents
 
