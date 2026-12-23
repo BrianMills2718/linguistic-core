@@ -1,6 +1,6 @@
 # v2 Evaluation Summary & Empirical Ledger
 
-Consolidated scoreboard across all seven retained v2 evaluations on `linguistic_core@0.4.0` and `0.5.0`, linking directly to each retained report and JSON artifact.
+Consolidated scoreboard across all eight retained v2 evaluations on `linguistic_core@0.4.0` and `0.5.0`, linking directly to each retained report and JSON artifact.
 
 ---
 
@@ -15,6 +15,7 @@ Consolidated scoreboard across all seven retained v2 evaluations on `linguistic_
 | **5. Milestone D Wild Multi-Paragraph Stress Test** | 6 messy real-world style passages (Slack thread, SEC M&A filing, 2-paragraph news, clinical abstract, regulatory clause, biography) | **`58` assertions**, **`16` nested links**, `0` `NONE` routes, `49/53` (`92.5%`) extracted predicates already FrameNet-linked | `$0.033` (`19.7s`) | [evaluation/milestone_d_wild_text/REPORT.md](../evaluation/milestone_d_wild_text/REPORT.md) |
 | **6. Live Public Wikipedia Evaluation** | 6 unscripted English Wikipedia summaries (CC BY-SA 4.0) + cross-article `compare_graphs()` | **`52` assertions**, **`4` nested links**, `0` `NONE` routes; `WhatsApp <-> Meta_Platforms` matched on `lc.state:owned_by` (`overlap=1.0`, `0` FPs) | `$0.033` (`18.4s`) | [evaluation/real_wikipedia_eval/REPORT.md](../evaluation/real_wikipedia_eval/REPORT.md) |
 | **7. Multi-Source UAP Framing & Contradiction Study** | 5 contrasting CC BY-SA Wikipedia excerpts on the UFO/UAP reverse-engineering core story + all `10` cross-source pairs (`compare_graphs()`) | **`97` assertions**, **`35` nested attribution/event links**, `0` `NONE` routes; **`4` strict participant-anchored matches (`0` FPs, `3` framing shifts; `lc:microblog.01` `broaderThan` excluded by default)**; **`22`** shared FrameNet frames (`Eclipse` unified `conceal`/`hiding`/`shielded`/`obscure` across all `5` sources); exposed cross-doc entity coreference boundary (`UFO`/`UAP`, `U.S. federal government`/`AARO`/`DOD`) | `$0.056` (`39.3s`) | [evaluation/uap_framing_study/REPORT.md](../evaluation/uap_framing_study/REPORT.md) |
+| **8. ADR-0044 Local Coref, Reversible Resolver & Quantified Comparison Prototype** | Same 5 CC BY-SA UAP excerpts before (`resolution=None`) vs. after (`EntityResolver` + Jev adjudication on `14` individual & `15` concept pairs) | **`14/15` (`93.3%`)** bare pronouns resolved locally with in-passage guardrails; **`0` false merges** (`'the U.S.' <-> 'Roswell Army Air Field personnel'` kept `different` + `lc.state:part_of`); strict anchored contradictions rose **`0 -> 2`** (`conceal [UFO programs]` vs `hiding [UAP technologies]`) and divergences **`0 -> 2`** (`hiding` vs `shielded`), plus **`13`** anchored matches (`0` FPs, including `UAP` <-> `"flying disc"` `superset`) | `$0.062` (`$0.00024` Jev adjudication) | [evaluation/uap_resolver_prototype/REPORT.md](../evaluation/uap_resolver_prototype/REPORT.md) |
 
 ---
 

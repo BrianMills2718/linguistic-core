@@ -2,7 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-12-21
-- **Relates to:** [ARCHITECTURE_V2.md](../ARCHITECTURE_V2.md), [ADR-0042](0042-multi-event-decomposition-and-reification.md), [USAGE_AND_API.md](../USAGE_AND_API.md), [evaluation/real_wikipedia_eval/REPORT.md](../../evaluation/real_wikipedia_eval/REPORT.md)
+- **Relates to:** [ARCHITECTURE_V2.md](../ARCHITECTURE_V2.md), [ADR-0042](0042-multi-event-decomposition-and-reification.md), [ADR-0044](0044-local-reference-grounding-and-quantified-comparison.md), [USAGE_AND_API.md](../USAGE_AND_API.md), [evaluation/real_wikipedia_eval/REPORT.md](../../evaluation/real_wikipedia_eval/REPORT.md)
 
 ## Context
 
@@ -14,17 +14,17 @@ Implement deterministic, zero-LLM comparison functions `compare_assertions()` an
 
 1. **Strict vocabulary resolution order:**
    - Exact canonical ID match (`exact_id:<id>`), aligning roles directly by local role name.
-   - Shared persistent state via `StateRelationV1.related_predicate_ids` (`cross_linked_state:<id>`, e.g., `lc.state:employer <-> lc:employ.01`).
-   - Direct shared verified FrameNet frame (`shared_framenet:<frame>`, e.g., `kill.01 <-> murder.01` via `Killing`).
-   - Specificity-bounded FrameNet roll-up (`roll_up(max_depth=2, max_target_fanout=100, include_perspectives=False)`), picking the most specific shared frame (lowest `frame_predicate_count`) and aligning bound fillers through each predicate's `role_map` and composed `role_transforms`.
+   - Shared persistent state via `StateRelationV1.related_predicate_ids` (`cross_linked_state:<id>`, e.g., `lc.state:employer <-> lc:employ.01`), preserving role direction whenever local role names align.
+   - Direct shared verified FrameNet frame (`shared_framenet:<frame>`, e.g., `kill.01 <-> murder.01` via `Killing`), preserving all multi-FE local role mappings while honoring `include_broader_links=False` and `max_direct_fanout=300`.
+   - Specificity-bounded FrameNet roll-up (`roll_up(max_depth=2, max_target_fanout=100, include_perspectives=False, include_broader_links=False)`), picking the most specific shared frame (lowest `frame_predicate_count`) and aligning bound fillers through each predicate's `role_map` and composed `role_transforms`.
 2. **Four-way scope classification:**
    - Different vocabulary (or `canonical_kind == "none"`): `distinct`.
    - Same vocabulary + opposite `scope.polarity`: `polarity_contradiction`.
    - Same vocabulary + same polarity + different commitment (`actual` non-prospective vs. `agreed`/`planned`/`possible`/`attempted`/`required`/prospective): `modality_divergence`.
    - Same vocabulary + compatible polarity and commitment: `match`.
-3. **Whole-token participant matching (no character substrings):**
-   - Participant overlap (`participant_overlap` in `0.0..1.0`) uses whole-token set containment after removing stop words/corporate suffixes (`the`, `inc`, `corp`, `ltd`) and explicitly forbids bare pronouns (`he`, `she`, `it`, `they`) from matching named entities.
-   - This prevents character-substring false positives observed on live Wikipedia (`"He"` falsely matching `"The company"` via `"he"` in `"the"`) while preserving legitimate matches (`"Meta"` <-> `"Meta Platforms, Inc."`).
+3. **Whole-token participant matching & optional frozen resolution snapshot:**
+   - Participant overlap (`participant_overlap` in `0.0..1.0`) uses whole-token set containment after removing stop words/corporate suffixes (`the`, `inc`, `corp`, `ltd`), forbids bare pronouns (`he`, `she`, `it`, `they`) from matching across graphs, and resolves graph-local `event:<id>` fillers via participant-checked 1-hop child comparison instead of raw ID string equality.
+   - Accepts an optional read-only `ResolutionSnapshotV1` (see [ADR-0044](0044-local-reference-grounding-and-quantified-comparison.md)) to match resolved entity clusters, document-local antecedents, and quantifier/concept contradictions deterministically.
 
 ## Evidence
 

@@ -53,10 +53,76 @@ class _Strict(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
 
+ReferenceKind = Literal["individual", "collection", "generic", "quantified", "unknown"]
+QuantifierKind = Literal["exists", "all", "none", "unknown"]
+
+_BARE_PRONOUNS = frozenset(
+    {
+        "i", "me", "my", "mine", "myself",
+        "he", "him", "his", "himself",
+        "she", "her", "hers", "herself",
+        "it", "its", "itself",
+        "they", "them", "their", "theirs", "themselves",
+        "we", "us", "our", "ours", "ourselves",
+        "who", "whom", "whose", "which", "that",
+    }
+)
+_POSSESSIVE_NP_RE = re.compile(r"^(?:my|his|her|its|their|our)\s+\w+", flags=re.IGNORECASE)
+_VALID_REF_KINDS = frozenset({"individual", "collection", "generic", "quantified", "unknown"})
+_VALID_QUANTIFIERS = frozenset({"exists", "all", "none", "unknown"})
+
+
+def _sanitize_local_antecedent(
+    passage_text: str,
+    surface_text: str,
+    raw_antecedent: Any,
+) -> str | None:
+    """Enforce ADR-0044 guardrails on Stage 1 document-local `antecedent_text`.
+
+    - Must appear verbatim (case-insensitive) inside `passage_text` (no invented world names).
+    - Must not equal `surface_text` or be a bare pronoun itself.
+    - Never collapses a possessive noun phrase (e.g. 'his office') onto a shorter person/pronoun name.
+    """
+    if raw_antecedent is None:
+        return None
+    ant = str(raw_antecedent).strip()
+    if not ant:
+        return None
+    surf_low = surface_text.strip().lower()
+    ant_low = ant.lower()
+    if ant_low == surf_low or ant_low in _BARE_PRONOUNS:
+        return None
+    if ant_low not in passage_text.lower():
+        return None
+    if _POSSESSIVE_NP_RE.match(surface_text.strip()):
+        # A possessive NP like "his office" denotes the possessed object (the office), NOT the possessor!
+        # Only accept an antecedent if it shares a non-stop head noun or is an explicit org/entity expansion.
+        surf_words = [w for w in re.findall(r"[a-z0-9]+", surf_low) if w not in _BARE_PRONOUNS]
+        ant_words = set(re.findall(r"[a-z0-9]+", ant_low))
+        if surf_words and surf_words[-1] not in ant_words and len(ant_words) <= 2:
+            return None
+    return ant
+
+
 class RawArgumentV1(_Strict):
     role_hint: str = Field(min_length=1)
     text: str = Field(min_length=1)
     ref_mention_id: str | None = None
+    reference_kind: ReferenceKind = "unknown"
+    quantifier: QuantifierKind = "unknown"
+    antecedent_text: str | None = None
+    type_hints: tuple[str, ...] = ()
+
+
+class ArgumentMetadataV1(_Strict):
+    """Per-binding ADR-0044 reference, quantifier, local-antecedent, and soft type metadata."""
+
+    role_definition_id: str = Field(min_length=1)
+    surface_text: str = Field(min_length=1)
+    reference_kind: ReferenceKind = "unknown"
+    quantifier: QuantifierKind = "unknown"
+    antecedent_text: str | None = None
+    type_hints: tuple[str, ...] = ()
 
 
 class MentionSpecV1(_Strict):
@@ -89,6 +155,7 @@ class ExtractedAssertionV1(_Strict):
     scope: ScopeJudgmentV1
     related_state_ids: tuple[str, ...] = ()
     bindings: tuple[RoleBindingV1, ...] = ()
+    argument_metadata: tuple[ArgumentMetadataV1, ...] = ()
     unmapped_modifiers: tuple[UnmappedModifierV1, ...] = ()
     route_result: SumoRouteResultV1
 
@@ -225,7 +292,15 @@ Rules:
    - Keep pure modal auxiliaries ("must", "shall", "shall not", "should", "may", "might", "did not") out of `target_span` when there is a main content verb (e.g. for "must report", set `target_span`="report"; for "shall not retain", set `target_span`="retain").
    - Always split control/raising verb chains into TWO linked mentions (e.g. "agreed to acquire" -> e1="agreed" pointing to e2="acquire"; "threatened to block" -> e1="threatened" pointing to e2="block"; "voted to walk away" -> e1="voted" pointing to e2="walk away").
 4. Nested / reified events: when one event or state is an argument of another event (e.g. "Acme called off the merger with Beta" -> e1="the merger", e2="called off"; "Acme denied that it acquired Beta" -> e1="acquired", e2="denied"), put the nested mention's ID in `ref_mention_id` on the outer mention's argument.
-5. Shared participants: the same entity (e.g. "Acme", "Beta", "Jane") may appear in `arguments` of multiple mentions when it participates in each one. Keep entity/value `text` faithful to the surface text (resolve obvious local pronouns like "it", "he", "she", or "which" only if unambiguous within the passage).
+5. Shared participants & document-local reference metadata (ADR-0044):
+   - Keep `text` faithful to the exact surface span in the passage (NEVER invent canonical world names not present in the passage).
+   - For pronouns ("he", "she", "it", "they", "I", "his", "its") or short definite references ("the office", "the report", "the crafts"), set `antecedent_text` to the exact earlier span in the passage that it refers to, or `null` if ambiguous/absent.
+   - Inside direct quotations, "I"/"my"/"me" refers to the quoted speaker, not the document author.
+   - Keep possessive noun phrases distinct from their possessor: in "his office", "his office" is the office (an organization/place), NOT the person; only set `antecedent_text` to an exact mention of that office (e.g. "AARO"), NEVER to the person's name.
+   - Tag each non-event argument with:
+     - `reference_kind`: `"individual"` (named person/org/project/thing, e.g. "Grusch", "AARO", "Kona Blue"), `"collection"` (specific group, e.g. "40 witnesses", "DHS leaders"), `"generic"` (category/class, e.g. "UFO programs", "UAP technologies", "extraterrestrial life"), `"quantified"` (explicitly quantified class, e.g. "any verifiable information", "any programs regarding...", "no evidence", "a highly secretive UFO retrieval program"), or `"unknown"`.
+     - `quantifier`: `"exists"` ("a secret program", "some details", "multiple spacecraft"), `"none"` ("no evidence", "not ... any verifiable information", "any programs" under negation), `"all"` ("every", "all official efforts"), or `"unknown"`.
+     - `type_hints`: 0–2 coarse SUMO-style soft hints from `["Human", "GovernmentOrganization", "Organization", "Program", "Artifact", "Document", "GeographicArea", "Concept"]`.
 6. Return ONLY valid JSON matching this schema:
 {
   "mentions": [
@@ -233,7 +308,15 @@ Rules:
       "mention_id": "e1",
       "target_span": "concise predicate or event noun phrase from text",
       "arguments": [
-        {"role_hint": "short plain-English role label", "text": "surface text", "ref_mention_id": null}
+        {
+          "role_hint": "short plain-English role label",
+          "text": "exact surface text from passage",
+          "ref_mention_id": null,
+          "reference_kind": "individual",
+          "quantifier": "unknown",
+          "antecedent_text": null,
+          "type_hints": ["Human"]
+        }
       ]
     }
   ]
@@ -292,19 +375,31 @@ class OpenRouterMentionDecomposer:
         parsed = json.loads(_strip_json_fences(content))
         mentions: list[MentionSpecV1] = []
         for item in parsed.get("mentions") or ():
-            args = tuple(
-                RawArgumentV1(
-                    role_hint=str(a.get("role_hint") or "participant").strip() or "participant",
-                    text=str(a.get("text") or "").strip(),
-                    ref_mention_id=(
-                        str(a["ref_mention_id"]).strip()
-                        if a.get("ref_mention_id") is not None and str(a["ref_mention_id"]).strip()
-                        else None
-                    ),
+            parsed_args: list[RawArgumentV1] = []
+            for a in item.get("arguments") or ():
+                surf = str(a.get("text") or "").strip()
+                if not surf:
+                    continue
+                rk = str(a.get("reference_kind") or "unknown").strip().lower()
+                qk = str(a.get("quantifier") or "unknown").strip().lower()
+                raw_hints = a.get("type_hints") or ()
+                hints = tuple(str(h).strip() for h in raw_hints if str(h).strip())[:3] if isinstance(raw_hints, list) else ()
+                parsed_args.append(
+                    RawArgumentV1(
+                        role_hint=str(a.get("role_hint") or "participant").strip() or "participant",
+                        text=surf,
+                        ref_mention_id=(
+                            str(a["ref_mention_id"]).strip()
+                            if a.get("ref_mention_id") is not None and str(a["ref_mention_id"]).strip()
+                            else None
+                        ),
+                        reference_kind=rk if rk in _VALID_REF_KINDS else "unknown",  # type: ignore[arg-type]
+                        quantifier=qk if qk in _VALID_QUANTIFIERS else "unknown",  # type: ignore[arg-type]
+                        antecedent_text=_sanitize_local_antecedent(text, surf, a.get("antecedent_text")),
+                        type_hints=hints,
+                    )
                 )
-                for a in (item.get("arguments") or ())
-                if str(a.get("text") or "").strip()
-            )
+            args = tuple(parsed_args)
             mid = str(item.get("mention_id") or "").strip()
             tspan = str(item.get("target_span") or "").strip()
             if mid and tspan:
@@ -485,11 +580,12 @@ class MultiEventExtractor:
         text: str,
         mention: MentionSpecV1,
         pred: PredicateRecordV2,
-    ) -> tuple[tuple[RoleBindingV1, ...], tuple[UnmappedModifierV1, ...], float]:
+    ) -> tuple[tuple[RoleBindingV1, ...], tuple[ArgumentMetadataV1, ...], tuple[UnmappedModifierV1, ...], float]:
         if not mention.arguments:
-            return (), (), 0.0
+            return (), (), (), 0.0
         if not pred.roles:
             return (
+                (),
                 (),
                 tuple(
                     UnmappedModifierV1(
@@ -540,6 +636,7 @@ class MultiEventExtractor:
         answers, cost_usd, _lat = self.jev_client.choose_many(state=state_text, questions=questions)
 
         bindings: list[RoleBindingV1] = []
+        arg_meta: list[ArgumentMetadataV1] = []
         unmapped: list[UnmappedModifierV1] = []
         for i, a in enumerate(mention.arguments):
             ans = answers[f"arg_{i}"]
@@ -552,6 +649,17 @@ class MultiEventExtractor:
                     else FillerRefV1(filler_kind="reference", filler_id=a.text)
                 )
                 bindings.append(RoleBindingV1(role_definition_id=chosen, filler=filler))
+                if a.ref_mention_id is None:
+                    arg_meta.append(
+                        ArgumentMetadataV1(
+                            role_definition_id=chosen,
+                            surface_text=a.text,
+                            reference_kind=a.reference_kind,
+                            quantifier=a.quantifier,
+                            antecedent_text=a.antecedent_text,
+                            type_hints=a.type_hints,
+                        )
+                    )
             else:
                 reason: Literal["unmapped_modifier", "below_threshold"] = (
                     "unmapped_modifier" if chosen == _UNMAPPED_SLOT else "below_threshold"
@@ -564,16 +672,16 @@ class MultiEventExtractor:
                         reason=reason,
                     )
                 )
-        return tuple(bindings), tuple(unmapped), cost_usd
+        return tuple(bindings), tuple(arg_meta), tuple(unmapped), cost_usd
 
     def _bind_state_roles(
         self,
         text: str,
         mention: MentionSpecV1,
         sr: StateRelationV1,
-    ) -> tuple[tuple[RoleBindingV1, ...], tuple[UnmappedModifierV1, ...], float]:
+    ) -> tuple[tuple[RoleBindingV1, ...], tuple[ArgumentMetadataV1, ...], tuple[UnmappedModifierV1, ...], float]:
         if not mention.arguments:
-            return (), (), 0.0
+            return (), (), (), 0.0
 
         subj_id = state_role_definition_id(sr, "subject")
         obj_id = state_role_definition_id(sr, "object")
@@ -661,6 +769,7 @@ class MultiEventExtractor:
                 )
 
         bindings: list[RoleBindingV1] = []
+        arg_meta: list[ArgumentMetadataV1] = []
         for slot_id in (subj_id, obj_id):
             hit = chosen_by_slot.get(slot_id)
             if hit is not None:
@@ -671,7 +780,18 @@ class MultiEventExtractor:
                     else FillerRefV1(filler_kind="reference", filler_id=a.text)
                 )
                 bindings.append(RoleBindingV1(role_definition_id=slot_id, filler=filler))
-        return tuple(bindings), tuple(unmapped), cost_usd
+                if a.ref_mention_id is None:
+                    arg_meta.append(
+                        ArgumentMetadataV1(
+                            role_definition_id=slot_id,
+                            surface_text=a.text,
+                            reference_kind=a.reference_kind,
+                            quantifier=a.quantifier,
+                            antecedent_text=a.antecedent_text,
+                            type_hints=a.type_hints,
+                        )
+                    )
+        return tuple(bindings), tuple(arg_meta), tuple(unmapped), cost_usd
 
     def _process_mention(self, text: str, mention: MentionSpecV1) -> tuple[ExtractedAssertionV1, float]:
         hint_texts = tuple(a.text for a in mention.arguments if a.ref_mention_id is None and a.text.strip())
@@ -692,7 +812,7 @@ class MultiEventExtractor:
         sr = self.lc.get_state_relation(sel) if pred is None and sel and sel != "NONE" else None
 
         if pred is not None:
-            bindings, unmapped, bind_cost = self._bind_predicate_roles(local_ctx, mention, pred)
+            bindings, arg_meta, unmapped, bind_cost = self._bind_predicate_roles(local_ctx, mention, pred)
             related_states = tuple(
                 s.relation_id for s in self.lc.find_state_relations_for_predicate(pred.predicate_id)
             )
@@ -705,13 +825,14 @@ class MultiEventExtractor:
                 scope=route_res.scope,
                 related_state_ids=related_states,
                 bindings=bindings,
+                argument_metadata=arg_meta,
                 unmapped_modifiers=unmapped,
                 route_result=route_res,
             )
             return assertion, route_res.cost_usd + bind_cost
 
         if sr is not None:
-            bindings, unmapped, bind_cost = self._bind_state_roles(local_ctx, mention, sr)
+            bindings, arg_meta, unmapped, bind_cost = self._bind_state_roles(local_ctx, mention, sr)
             assertion = ExtractedAssertionV1(
                 assertion_id=mention.mention_id,
                 target_span=mention.target_span,
@@ -721,6 +842,7 @@ class MultiEventExtractor:
                 scope=route_res.scope,
                 related_state_ids=(),
                 bindings=bindings,
+                argument_metadata=arg_meta,
                 unmapped_modifiers=unmapped,
                 route_result=route_res,
             )

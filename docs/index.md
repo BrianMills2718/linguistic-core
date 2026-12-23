@@ -11,7 +11,7 @@ Entry point for all technical guides, architecture decisions, diagrams, evaluati
 | [ARCHITECTURE_V2.md](ARCHITECTURE_V2.md) | Plain-English overview of `linguistic_core@0.5.0`, `LinguisticCoreV2.roll_up()`, the Jev SUMO `Merge.kif` router, `MultiEventExtractor`, milestones A–D, and known gaps. |
 | [USAGE_AND_API.md](USAGE_AND_API.md) | Installation (wheel & checkout), CLI (`linguistic-core`), and Python API reference with exact signatures and runnable examples for `LinguisticCoreV2`, `JevSumoRouter`, `MultiEventExtractor`, and `compare_graphs()`. |
 | [PACK_SCHEMA_V2.md](PACK_SCHEMA_V2.md) | Exact file schemas for `manifest.yaml` and the 5 JSONL files in `0.5.0`, provenance tags, `StateRelationV1` conventions, and the Jev build/rebuild pipeline. |
-| [EVALUATION_SUMMARY.md](EVALUATION_SUMMARY.md) | Consolidated scoreboard, costs, and lessons learned across all 7 v2 evaluations (including Milestone C, wild multi-paragraph text, live Wikipedia articles, and the 5-source UAP framing study). |
+| [EVALUATION_SUMMARY.md](EVALUATION_SUMMARY.md) | Consolidated scoreboard, costs, and lessons learned across all 8 v2 evaluations (including Milestone C, wild multi-paragraph text, live Wikipedia articles, the 5-source UAP framing study, and the ADR-0044 resolver prototype). |
 | [diagrams/architecture_v2_explorer.html](diagrams/architecture_v2_explorer.html) | Self-contained interactive visual explorer (open directly in any desktop browser; blue/orange/grey colorblind-safe palette). |
 
 ---
@@ -24,6 +24,7 @@ Entry point for all technical guides, architecture decisions, diagrams, evaluati
 | [ADR-0041](adr/0041-jev-sumo-merge-kif-routing.md) | Accepted | Jev-only top-down routing over unmodified SUMO `Merge.kif` (and why raw embeddings / custom top-level domain redesign were set aside). |
 | [ADR-0042](adr/0042-multi-event-decomposition-and-reification.md) | Accepted | Three-stage `MultiEventExtractor` separating LLM surface span decomposition from Jev canonical predicate/scope/role grounding and `RelationAssertionV1` projection. |
 | [ADR-0043](adr/0043-deterministic-graph-comparison.md) | Accepted | Zero-LLM cross-passage `compare_assertions()` / `compare_graphs()` combining exact IDs, state cross-links, bounded `roll_up()`, FrameNet role alignment, `ScopeJudgmentV1`, and whole-token participant matching. |
+| [ADR-0044](adr/0044-local-reference-grounding-and-quantified-comparison.md) | Accepted (Prototype) | Document-local reference grounding (`antecedent_text`), reversible SQLite entity resolution (`EntityResolver`) with constrained clustering and separate directed relations, and quantifier/concept-aware comparison (`ResolutionSnapshotV1`). |
 
 ---
 
