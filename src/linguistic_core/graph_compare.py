@@ -11,12 +11,15 @@ Combines all four layers of `linguistic_core@0.5.0` with zero external model cal
 from __future__ import annotations
 
 import re
-from typing import Literal
+from typing import TYPE_CHECKING, Literal
 
 from pydantic import BaseModel, ConfigDict
 
 from linguistic_core.multi_event_extractor import ExtractedAssertionV1, ExtractedGraphV1
 from linguistic_core.v2_query import LinguisticCoreV2, PredicateRecordV2
+
+if TYPE_CHECKING:
+    from linguistic_core.entity_resolver import ResolutionSnapshotV1
 
 ComparisonRelation = Literal[
     "match",
@@ -65,6 +68,38 @@ def _content_tokens(text: str) -> frozenset[str]:
     return frozenset(t for t in toks if t not in _STOP_TOKENS)
 
 
+def _effective_polarity(a: ExtractedAssertionV1) -> Literal["affirmed", "negated"]:
+    """Combine scope polarity with explicit ADR-0044 `quantifier='none'` without double-negating."""
+    if a.scope.polarity == "negated":
+        return "negated"
+    if any(m.quantifier == "none" for m in a.argument_metadata):
+        return "negated"
+    return "affirmed"
+
+
+def _local_antecedent_map(a: ExtractedAssertionV1) -> dict[str, str]:
+    out: dict[str, str] = {}
+    for m in a.argument_metadata:
+        if m.antecedent_text:
+            out[m.surface_text.strip().lower()] = m.antecedent_text
+    return out
+
+
+def _resolve_surface(
+    text: str,
+    local_ants: dict[str, str],
+    resolution: ResolutionSnapshotV1 | None,
+    doc_id: str | None,
+) -> str:
+    if text.startswith("event:"):
+        return text
+    if resolution is not None:
+        resolved = resolution.resolve_local_text(text, doc_id=doc_id)
+        if resolved != text:
+            return resolved
+    return local_ants.get(text.strip().lower(), text)
+
+
 def _fillers_match(
     a: str,
     b: str,
@@ -77,14 +112,18 @@ def _fillers_match(
     max_direct_fanout: int | None = 300,
     include_perspectives: bool = False,
     include_broader_links: bool = False,
+    resolution: ResolutionSnapshotV1 | None = None,
+    doc_a_id: str | None = None,
+    doc_b_id: str | None = None,
+    local_ants_a: dict[str, str] | None = None,
+    local_ants_b: dict[str, str] | None = None,
 ) -> bool:
-    """Whole-token entity matching across independent graphs.
+    """Whole-token and optional ADR-0044 snapshot-backed entity/concept matching across graphs.
 
     Rejects:
-    - bare pronouns on either side (unresolved "he" in doc A != "he" in doc B),
-    - graph-local `event:<id>` string collisions (doc A's `e3` != doc B's `e3`);
-      when graph context maps are provided, compares the referenced child assertions
-      semantically instead (bounded to 1 hop, no recursive nesting).
+    - unresolved bare pronouns on either side,
+    - graph-local `event:<id>` string collisions (compares referenced child assertions instead),
+    - homonym pairs explicitly separated into distinct entity clusters in `resolution`.
     """
     a_is_ev = a.startswith("event:")
     b_is_ev = b.startswith("event:")
@@ -104,6 +143,9 @@ def _fillers_match(
             max_direct_fanout=max_direct_fanout,
             include_perspectives=include_perspectives,
             include_broader_links=include_broader_links,
+            resolution=resolution,
+            doc_a_id=doc_a_id,
+            doc_b_id=doc_b_id,
         )
         if child_cmp.relation == "distinct":
             return False
@@ -111,7 +153,24 @@ def _fillers_match(
             return child_cmp.participant_overlap > 0.0
         return True
 
-    ta, tb = _content_tokens(a), _content_tokens(b)
+    eff_a = _resolve_surface(a, local_ants_a or {}, resolution, doc_a_id)
+    eff_b = _resolve_surface(b, local_ants_b or {}, resolution, doc_b_id)
+
+    if resolution is not None:
+        ea = resolution.resolve_entity_id(eff_a, doc_id=doc_a_id)
+        eb = resolution.resolve_entity_id(eff_b, doc_id=doc_b_id)
+        if ea is not None and eb is not None:
+            # Honor frozen snapshot cluster splits (prevents re-merging separated homonyms or part-of pairs!)
+            if ea == eb:
+                return True
+            return False
+        crel = resolution.concept_relation(eff_a, eff_b)
+        if crel in ("equivalent", "subset", "superset", "overlap"):
+            return True
+        if crel == "disjoint":
+            return False
+
+    ta, tb = _content_tokens(eff_a), _content_tokens(eff_b)
     if not ta or not tb:
         return False
     # Never let unresolved bare pronouns establish cross-document participant identity
@@ -134,12 +193,36 @@ def _reference_fillers(a: ExtractedAssertionV1) -> list[str]:
     return [b.filler.filler_id for b in a.bindings if b.filler.filler_kind == "reference"]
 
 
-def _reference_overlap(a: ExtractedAssertionV1, b: ExtractedAssertionV1) -> float:
+def _reference_overlap(
+    a: ExtractedAssertionV1,
+    b: ExtractedAssertionV1,
+    *,
+    resolution: ResolutionSnapshotV1 | None = None,
+    doc_a_id: str | None = None,
+    doc_b_id: str | None = None,
+) -> float:
     ra = _reference_fillers(a)
     rb = _reference_fillers(b)
     if not ra or not rb:
         return 0.0
-    hits = sum(1 for fa in ra if any(_fillers_match(fa, fb) for fb in rb))
+    la = _local_antecedent_map(a)
+    lb = _local_antecedent_map(b)
+    hits = sum(
+        1
+        for fa in ra
+        if any(
+            _fillers_match(
+                fa,
+                fb,
+                resolution=resolution,
+                doc_a_id=doc_a_id,
+                doc_b_id=doc_b_id,
+                local_ants_a=la,
+                local_ants_b=lb,
+            )
+            for fb in rb
+        )
+    )
     denom = max(len(ra), len(rb))
     return round(hits / denom, 4) if denom else 0.0
 
@@ -206,10 +289,15 @@ def _align_roles_by_fe(
     max_direct_fanout: int | None = 300,
     include_perspectives: bool = False,
     include_broader_links: bool = False,
+    resolution: ResolutionSnapshotV1 | None = None,
+    doc_a_id: str | None = None,
+    doc_b_id: str | None = None,
 ) -> tuple[AlignedRolePairV1, ...]:
     """Align bound fillers from `a` and `b` whenever both map to the same Frame Element."""
     fillers_a = _local_role_fillers(a)
     fillers_b = _local_role_fillers(b)
+    la = _local_antecedent_map(a)
+    lb = _local_antecedent_map(b)
     fe_a: dict[str, list[str]] = {}
     for local, vals in fillers_a.items():
         for fe in sorted(map_a.get(local, ())):
@@ -239,6 +327,11 @@ def _align_roles_by_fe(
                     max_direct_fanout=max_direct_fanout,
                     include_perspectives=include_perspectives,
                     include_broader_links=include_broader_links,
+                    resolution=resolution,
+                    doc_a_id=doc_a_id,
+                    doc_b_id=doc_b_id,
+                    local_ants_a=la,
+                    local_ants_b=lb,
                 ),
             )
         )
@@ -257,9 +350,14 @@ def _align_roles_exact(
     max_direct_fanout: int | None = 300,
     include_perspectives: bool = False,
     include_broader_links: bool = False,
+    resolution: ResolutionSnapshotV1 | None = None,
+    doc_a_id: str | None = None,
+    doc_b_id: str | None = None,
 ) -> tuple[AlignedRolePairV1, ...]:
     fa = _local_role_fillers(a)
     fb = _local_role_fillers(b)
+    la = _local_antecedent_map(a)
+    lb = _local_antecedent_map(b)
     aligned: list[AlignedRolePairV1] = []
     for role_name in sorted(set(fa) & set(fb)):
         va = fa[role_name][0]
@@ -280,6 +378,11 @@ def _align_roles_exact(
                     max_direct_fanout=max_direct_fanout,
                     include_perspectives=include_perspectives,
                     include_broader_links=include_broader_links,
+                    resolution=resolution,
+                    doc_a_id=doc_a_id,
+                    doc_b_id=doc_b_id,
+                    local_ants_a=la,
+                    local_ants_b=lb,
                 ),
             )
         )
@@ -296,10 +399,13 @@ def compare_assertions(
     max_direct_fanout: int | None = 300,
     include_perspectives: bool = False,
     include_broader_links: bool = False,
+    resolution: ResolutionSnapshotV1 | None = None,
+    doc_a_id: str | None = None,
+    doc_b_id: str | None = None,
     _by_id_a: dict[str, ExtractedAssertionV1] | None = None,
     _by_id_b: dict[str, ExtractedAssertionV1] | None = None,
 ) -> AssertionComparisonV1:
-    """Compare two extracted assertions across vocabulary, roles, and scope."""
+    """Compare two extracted assertions across vocabulary, roles, scope, and optional resolution snapshot."""
     if a.canonical_kind == "none" or b.canonical_kind == "none":
         return AssertionComparisonV1(
             assertion_a_id=a.assertion_id,
@@ -329,6 +435,9 @@ def compare_assertions(
             max_direct_fanout=max_direct_fanout,
             include_perspectives=include_perspectives,
             include_broader_links=include_broader_links,
+            resolution=resolution,
+            doc_a_id=doc_a_id,
+            doc_b_id=doc_b_id,
         )
     else:
         # 2. Cross-linked persistent state relation match (e.g. lc.state:employer <-> lc:employ.01)
@@ -348,6 +457,9 @@ def compare_assertions(
                 max_direct_fanout=max_direct_fanout,
                 include_perspectives=include_perspectives,
                 include_broader_links=include_broader_links,
+                resolution=resolution,
+                doc_a_id=doc_a_id,
+                doc_b_id=doc_b_id,
             )
         else:
             # 3. Direct verified FrameNet or bounded roll_up(max_target_fanout)
@@ -399,6 +511,9 @@ def compare_assertions(
                         max_direct_fanout=max_direct_fanout,
                         include_perspectives=include_perspectives,
                         include_broader_links=include_broader_links,
+                        resolution=resolution,
+                        doc_a_id=doc_a_id,
+                        doc_b_id=doc_b_id,
                     )
 
     if vocab_via == "none":
@@ -415,11 +530,30 @@ def compare_assertions(
     overlap = (
         round(sum(1 for r in aligned_roles if r.filler_match) / len(aligned_roles), 4)
         if aligned_roles
-        else _reference_overlap(a, b)
+        else _reference_overlap(a, b, resolution=resolution, doc_a_id=doc_a_id, doc_b_id=doc_b_id)
     )
 
-    # Scope comparison: polarity contradiction vs. modality/aspect commitment divergence vs. match
-    if a.scope.polarity != b.scope.polarity:
+    # Scope & quantifier comparison: polarity contradiction vs. commitment divergence vs. match
+    pol_a = _effective_polarity(a)
+    pol_b = _effective_polarity(b)
+    if pol_a != pol_b:
+        used_concept = bool(
+            resolution
+            and any(
+                r.filler_match
+                and resolution.concept_relation(
+                    resolution.resolve_local_text(r.filler_a, doc_id=doc_a_id),
+                    resolution.resolve_local_text(r.filler_b, doc_id=doc_b_id),
+                )
+                in ("equivalent", "subset", "superset", "overlap")
+                for r in aligned_roles
+            )
+        )
+        reason = (
+            f"quantifier_contradiction({pol_a}!={pol_b})"
+            if used_concept or (pol_a != a.scope.polarity or pol_b != b.scope.polarity)
+            else f"polarity_mismatch({pol_a}!={pol_b})"
+        )
         return AssertionComparisonV1(
             assertion_a_id=a.assertion_id,
             assertion_b_id=b.assertion_id,
@@ -430,7 +564,7 @@ def compare_assertions(
             shared_frame=shared_frame,
             aligned_roles=aligned_roles,
             participant_overlap=overlap,
-            reason=f"polarity_mismatch({a.scope.polarity}!={b.scope.polarity})",
+            reason=reason,
         )
 
     a_actual = a.scope.modality == "actual" and a.scope.aspect != "prospective"
@@ -475,6 +609,9 @@ def compare_graphs(
     max_direct_fanout: int | None = 300,
     include_perspectives: bool = False,
     include_broader_links: bool = False,
+    resolution: ResolutionSnapshotV1 | None = None,
+    doc_a_id: str | None = None,
+    doc_b_id: str | None = None,
 ) -> GraphComparisonV1:
     """Compare two independently extracted multi-event graphs into matches, contradictions, and divergences."""
     matches: list[AssertionComparisonV1] = []
@@ -495,6 +632,9 @@ def compare_graphs(
                 max_direct_fanout=max_direct_fanout,
                 include_perspectives=include_perspectives,
                 include_broader_links=include_broader_links,
+                resolution=resolution,
+                doc_a_id=doc_a_id,
+                doc_b_id=doc_b_id,
                 _by_id_a=by_id_a,
                 _by_id_b=by_id_b,
             )

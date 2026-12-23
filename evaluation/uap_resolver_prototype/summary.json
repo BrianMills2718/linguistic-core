@@ -1,0 +1,664 @@
+{
+  "pack_version": "0.5.0",
+  "extract_cost_usd": 0.061831,
+  "adjudicate_cost_usd": 0.000243,
+  "total_cost_usd": 0.062074,
+  "extract_s": 50.72,
+  "total_assertions": 99,
+  "total_refs": 130,
+  "bare_pronouns": 15,
+  "resolved_pronouns": 14,
+  "ref_kind_counts": {
+    "individual": 56,
+    "quantified": 11,
+    "generic": 49,
+    "collection": 14
+  },
+  "quant_counts": {
+    "unknown": 82,
+    "exists": 41,
+    "none": 5,
+    "all": 2
+  },
+  "baseline_strict": {
+    "matches": 14,
+    "contradictions": 0,
+    "divergences": 0
+  },
+  "resolved_strict": {
+    "matches": 13,
+    "contradictions": 2,
+    "divergences": 2
+  },
+  "identity_verdicts": [
+    {
+      "a": "Grusch",
+      "b": "Advocates of the proposal",
+      "verdict": "different",
+      "confidence": 0.95,
+      "part_of": false
+    },
+    {
+      "a": "officials",
+      "b": "Sue Gough",
+      "verdict": "different",
+      "confidence": 0.84,
+      "part_of": false
+    },
+    {
+      "a": "Grusch",
+      "b": "Sue Gough",
+      "verdict": "different",
+      "confidence": 1.0,
+      "part_of": false
+    },
+    {
+      "a": "officials",
+      "b": "Kirkpatrick",
+      "verdict": "different",
+      "confidence": 0.89,
+      "part_of": false
+    },
+    {
+      "a": "Grusch",
+      "b": "Kirkpatrick",
+      "verdict": "different",
+      "confidence": 0.99,
+      "part_of": false
+    },
+    {
+      "a": "Congressional",
+      "b": "the United States House Committee on Oversight and Accountability",
+      "verdict": "uncertain",
+      "confidence": 0.54,
+      "part_of": false
+    },
+    {
+      "a": "Grusch",
+      "b": "retired United States Air Force officer Jesse Marcel",
+      "verdict": "different",
+      "confidence": 1.0,
+      "part_of": false
+    },
+    {
+      "a": "Grusch",
+      "b": "Robert Scott Lazar",
+      "verdict": "different",
+      "confidence": 1.0,
+      "part_of": false
+    },
+    {
+      "a": "Grusch",
+      "b": "Lazar",
+      "verdict": "different",
+      "confidence": 1.0,
+      "part_of": false
+    },
+    {
+      "a": "the U.S.",
+      "b": "Roswell Army Air Field personnel",
+      "verdict": "different",
+      "confidence": 0.75,
+      "part_of": true
+    },
+    {
+      "a": "Sue Gough",
+      "b": "Kirkpatrick",
+      "verdict": "different",
+      "confidence": 0.94,
+      "part_of": false
+    },
+    {
+      "a": "DHS leaders",
+      "b": "Grusch",
+      "verdict": "different",
+      "confidence": 0.99,
+      "part_of": false
+    },
+    {
+      "a": "AARO \"Report on the Historical Record of U.S. Government Involvement with Unidentified Anomalous Phenomena (UAP) Volume 1\"",
+      "b": "Grusch",
+      "verdict": "different",
+      "confidence": 0.98,
+      "part_of": false
+    },
+    {
+      "a": "AARO \"Report on the Historical Record of U.S. Government Involvement with Unidentified Anomalous Phenomena (UAP) Volume 1\"",
+      "b": "Jesse Marcel",
+      "verdict": "different",
+      "confidence": 1.0,
+      "part_of": false
+    }
+  ],
+  "concept_relations": [
+    {
+      "a": "UFO programs",
+      "b": "UAP technologies",
+      "relation": "overlap",
+      "confidence": 0.83
+    },
+    {
+      "a": "UFO programs",
+      "b": "evidence of extraterrestrial visitation to Earth",
+      "relation": "disjoint",
+      "confidence": 0.87
+    },
+    {
+      "a": "a multi-decade UAP crash retrieval and reverse-engineering program",
+      "b": "what they heard",
+      "relation": "disjoint",
+      "confidence": 0.78
+    },
+    {
+      "a": "UFO programs",
+      "b": "information",
+      "relation": "disjoint",
+      "confidence": 0.9
+    },
+    {
+      "a": "multiple spacecraft of what he calls \"non-human\" origin as well as corpses of deceased pilots",
+      "b": "a \"flying disc\"",
+      "relation": "unknown",
+      "confidence": 0.45
+    },
+    {
+      "a": "UAP",
+      "b": "a \"flying disc\"",
+      "relation": "superset",
+      "confidence": 0.63
+    },
+    {
+      "a": "\"non-human 'biologics'\"",
+      "b": "metallic and rubber debris",
+      "relation": "disjoint",
+      "confidence": 0.98
+    },
+    {
+      "a": "UAP technologies",
+      "b": "evidence of extraterrestrial visitation to Earth",
+      "relation": "unknown",
+      "confidence": 0.41
+    },
+    {
+      "a": "the U.S. government",
+      "b": "federal government or contractor UFO programs",
+      "relation": "superset",
+      "confidence": 0.85
+    },
+    {
+      "a": "UAP technologies",
+      "b": "information",
+      "relation": "disjoint",
+      "confidence": 0.89
+    },
+    {
+      "a": "any verifiable information",
+      "b": "Soviet nuclear tests",
+      "relation": "disjoint",
+      "confidence": 1.0
+    },
+    {
+      "a": "any empirical evidence",
+      "b": "Soviet nuclear tests",
+      "relation": "disjoint",
+      "confidence": 1.0
+    },
+    {
+      "a": "UAP technologies",
+      "b": "the purpose and source of the debris",
+      "relation": "disjoint",
+      "confidence": 0.96
+    },
+    {
+      "a": "evidence of extraterrestrial visitation to Earth",
+      "b": "information",
+      "relation": "subset",
+      "confidence": 0.98
+    },
+    {
+      "a": "some details",
+      "b": "no evidence of alien life or technology",
+      "relation": "disjoint",
+      "confidence": 0.85
+    }
+  ],
+  "part_of_edges": [
+    {
+      "subject_key": "multiple spacecraft what he calls non human origin as well as corpses deceased pilots",
+      "relation_id": "lc.state:owned_by",
+      "object_key": "u s federal government",
+      "doc_id": "whistleblower_testimony",
+      "evidence": "e3:possesses"
+    },
+    {
+      "subject_key": "uap",
+      "relation_id": "lc.state:owned_by",
+      "object_key": "u s government",
+      "doc_id": "whistleblower_testimony",
+      "evidence": "e17:in possession of"
+    },
+    {
+      "subject_key": "robert scott lazar",
+      "relation_id": "lc.state:employer",
+      "object_key": "classified us government project",
+      "doc_id": "historical_precedent",
+      "evidence": "e20:employed"
+    },
+    {
+      "subject_key": "u s",
+      "relation_id": "lc.state:part_of",
+      "object_key": "roswell army air field personnel",
+      "doc_id": "",
+      "evidence": "jev_part_of:0.75"
+    }
+  ],
+  "promoted_contradictions": [
+    {
+      "doc_a": "whistleblower_testimony",
+      "doc_b": "aaro_official_report",
+      "span_a": "conceal",
+      "span_b": "hiding",
+      "assertion_a_id": "e7",
+      "assertion_b_id": "e16",
+      "canonical_a": "lc:conceal.01",
+      "canonical_b": "lc:hide.01",
+      "relation": "polarity_contradiction",
+      "vocabulary_match_via": "shared_framenet:Hiding_objects",
+      "shared_frame": "Hiding_objects",
+      "aligned_roles": [
+        {
+          "shared_role": "hidden_object",
+          "filler_a": "UFO programs",
+          "filler_b": "UAP technologies",
+          "filler_match": true
+        }
+      ],
+      "participant_overlap": 1.0,
+      "reason": "quantifier_contradiction(affirmed!=negated)"
+    },
+    {
+      "doc_a": "whistleblower_testimony",
+      "doc_b": "aaro_official_report",
+      "span_a": "conceal",
+      "span_b": "hiding",
+      "assertion_a_id": "e11",
+      "assertion_b_id": "e16",
+      "canonical_a": "lc:conceal.01",
+      "canonical_b": "lc:hide.01",
+      "relation": "polarity_contradiction",
+      "vocabulary_match_via": "shared_framenet:Hiding_objects",
+      "shared_frame": "Hiding_objects",
+      "aligned_roles": [
+        {
+          "shared_role": "hidden_object",
+          "filler_a": "the programs",
+          "filler_b": "UAP technologies",
+          "filler_match": true
+        }
+      ],
+      "participant_overlap": 1.0,
+      "reason": "polarity_mismatch(affirmed!=negated)"
+    }
+  ],
+  "promoted_divergences": [
+    {
+      "doc_a": "aaro_official_report",
+      "doc_b": "congressional_oversight",
+      "span_a": "hiding",
+      "span_b": "shielded",
+      "assertion_a_id": "e16",
+      "assertion_b_id": "e12",
+      "canonical_a": "lc:hide.01",
+      "canonical_b": "lc:conceal.01",
+      "relation": "modality_divergence",
+      "vocabulary_match_via": "shared_framenet:Hiding_objects",
+      "shared_frame": "Hiding_objects",
+      "aligned_roles": [
+        {
+          "shared_role": "agent",
+          "filler_a": "the U.S. government",
+          "filler_b": "federal government or contractor UFO programs",
+          "filler_match": true
+        },
+        {
+          "shared_role": "hidden_object",
+          "filler_a": "UAP technologies",
+          "filler_b": "information",
+          "filler_match": false
+        }
+      ],
+      "participant_overlap": 0.5,
+      "reason": "modality_aspect_mismatch(actual/ongoing!=possible/prospective)"
+    },
+    {
+      "doc_a": "kirkpatrick_and_experts",
+      "doc_b": "congressional_oversight",
+      "span_a": "conceal",
+      "span_b": "shielded",
+      "assertion_a_id": "e6",
+      "assertion_b_id": "e12",
+      "canonical_a": "lc:conceal.01",
+      "canonical_b": "lc:conceal.01",
+      "relation": "modality_divergence",
+      "vocabulary_match_via": "exact_id:lc:conceal.01",
+      "shared_frame": null,
+      "aligned_roles": [
+        {
+          "shared_role": "thing_hidden",
+          "filler_a": "evidence of extraterrestrial visitation to Earth",
+          "filler_b": "information",
+          "filler_match": true
+        }
+      ],
+      "participant_overlap": 1.0,
+      "reason": "modality_aspect_mismatch(actual/ongoing!=possible/prospective)"
+    }
+  ],
+  "promoted_matches": [
+    {
+      "doc_a": "whistleblower_testimony",
+      "doc_b": "congressional_oversight",
+      "span_a": "claims",
+      "span_b": "claims",
+      "assertion_a_id": "e1",
+      "assertion_b_id": "e3",
+      "canonical_a": "lc:claim.01",
+      "canonical_b": "lc:claim.01",
+      "relation": "match",
+      "vocabulary_match_via": "exact_id:lc:claim.01",
+      "shared_frame": null,
+      "aligned_roles": [
+        {
+          "shared_role": "claimer_asserter",
+          "filler_a": "Grusch",
+          "filler_b": "Grusch",
+          "filler_match": true
+        }
+      ],
+      "participant_overlap": 1.0,
+      "reason": "exact_id:lc:claim.01"
+    },
+    {
+      "doc_a": "whistleblower_testimony",
+      "doc_b": "congressional_oversight",
+      "span_a": "claims",
+      "span_b": "testified",
+      "assertion_a_id": "e1",
+      "assertion_b_id": "e4",
+      "canonical_a": "lc:claim.01",
+      "canonical_b": "lc:attest.01",
+      "relation": "match",
+      "vocabulary_match_via": "shared_framenet:Statement",
+      "shared_frame": "Statement",
+      "aligned_roles": [
+        {
+          "shared_role": "speaker",
+          "filler_a": "Grusch",
+          "filler_b": "Grusch",
+          "filler_match": true
+        }
+      ],
+      "participant_overlap": 1.0,
+      "reason": "shared_framenet:Statement"
+    },
+    {
+      "doc_a": "whistleblower_testimony",
+      "doc_b": "congressional_oversight",
+      "span_a": "claims",
+      "span_b": "repeated",
+      "assertion_a_id": "e1",
+      "assertion_b_id": "e5",
+      "canonical_a": "lc:claim.01",
+      "canonical_b": "lc:repeat.01",
+      "relation": "match",
+      "vocabulary_match_via": "shared_framenet:Statement",
+      "shared_frame": "Statement",
+      "aligned_roles": [
+        {
+          "shared_role": "speaker",
+          "filler_a": "Grusch",
+          "filler_b": "he",
+          "filler_match": true
+        }
+      ],
+      "participant_overlap": 1.0,
+      "reason": "shared_framenet:Statement"
+    },
+    {
+      "doc_a": "whistleblower_testimony",
+      "doc_b": "congressional_oversight",
+      "span_a": "claims",
+      "span_b": "claims",
+      "assertion_a_id": "e5",
+      "assertion_b_id": "e3",
+      "canonical_a": "lc:claim.01",
+      "canonical_b": "lc:claim.01",
+      "relation": "match",
+      "vocabulary_match_via": "exact_id:lc:claim.01",
+      "shared_frame": null,
+      "aligned_roles": [
+        {
+          "shared_role": "claimer_asserter",
+          "filler_a": "He",
+          "filler_b": "Grusch",
+          "filler_match": true
+        }
+      ],
+      "participant_overlap": 1.0,
+      "reason": "exact_id:lc:claim.01"
+    },
+    {
+      "doc_a": "whistleblower_testimony",
+      "doc_b": "congressional_oversight",
+      "span_a": "claims",
+      "span_b": "testified",
+      "assertion_a_id": "e5",
+      "assertion_b_id": "e4",
+      "canonical_a": "lc:claim.01",
+      "canonical_b": "lc:attest.01",
+      "relation": "match",
+      "vocabulary_match_via": "shared_framenet:Statement",
+      "shared_frame": "Statement",
+      "aligned_roles": [
+        {
+          "shared_role": "speaker",
+          "filler_a": "He",
+          "filler_b": "Grusch",
+          "filler_match": true
+        }
+      ],
+      "participant_overlap": 1.0,
+      "reason": "shared_framenet:Statement"
+    },
+    {
+      "doc_a": "whistleblower_testimony",
+      "doc_b": "congressional_oversight",
+      "span_a": "claims",
+      "span_b": "repeated",
+      "assertion_a_id": "e5",
+      "assertion_b_id": "e5",
+      "canonical_a": "lc:claim.01",
+      "canonical_b": "lc:repeat.01",
+      "relation": "match",
+      "vocabulary_match_via": "shared_framenet:Statement",
+      "shared_frame": "Statement",
+      "aligned_roles": [
+        {
+          "shared_role": "speaker",
+          "filler_a": "He",
+          "filler_b": "he",
+          "filler_match": true
+        }
+      ],
+      "participant_overlap": 1.0,
+      "reason": "shared_framenet:Statement"
+    },
+    {
+      "doc_a": "whistleblower_testimony",
+      "doc_b": "congressional_oversight",
+      "span_a": "said",
+      "span_b": "claims",
+      "assertion_a_id": "e13",
+      "assertion_b_id": "e3",
+      "canonical_a": "lc:say.01",
+      "canonical_b": "lc:claim.01",
+      "relation": "match",
+      "vocabulary_match_via": "shared_framenet:Statement",
+      "shared_frame": "Statement",
+      "aligned_roles": [
+        {
+          "shared_role": "speaker",
+          "filler_a": "Grusch",
+          "filler_b": "Grusch",
+          "filler_match": true
+        }
+      ],
+      "participant_overlap": 1.0,
+      "reason": "shared_framenet:Statement"
+    },
+    {
+      "doc_a": "whistleblower_testimony",
+      "doc_b": "congressional_oversight",
+      "span_a": "said",
+      "span_b": "testified",
+      "assertion_a_id": "e13",
+      "assertion_b_id": "e4",
+      "canonical_a": "lc:say.01",
+      "canonical_b": "lc:attest.01",
+      "relation": "match",
+      "vocabulary_match_via": "shared_framenet:Statement",
+      "shared_frame": "Statement",
+      "aligned_roles": [
+        {
+          "shared_role": "speaker",
+          "filler_a": "Grusch",
+          "filler_b": "Grusch",
+          "filler_match": true
+        }
+      ],
+      "participant_overlap": 1.0,
+      "reason": "shared_framenet:Statement"
+    },
+    {
+      "doc_a": "whistleblower_testimony",
+      "doc_b": "congressional_oversight",
+      "span_a": "said",
+      "span_b": "repeated",
+      "assertion_a_id": "e13",
+      "assertion_b_id": "e5",
+      "canonical_a": "lc:say.01",
+      "canonical_b": "lc:repeat.01",
+      "relation": "match",
+      "vocabulary_match_via": "shared_framenet:Statement",
+      "shared_frame": "Statement",
+      "aligned_roles": [
+        {
+          "shared_role": "message",
+          "filler_a": "event:e14",
+          "filler_b": "event:e3",
+          "filler_match": false
+        },
+        {
+          "shared_role": "speaker",
+          "filler_a": "Grusch",
+          "filler_b": "he",
+          "filler_match": true
+        }
+      ],
+      "participant_overlap": 0.5,
+      "reason": "shared_framenet:Statement"
+    },
+    {
+      "doc_a": "whistleblower_testimony",
+      "doc_b": "congressional_oversight",
+      "span_a": "claimed",
+      "span_b": "claims",
+      "assertion_a_id": "e19",
+      "assertion_b_id": "e3",
+      "canonical_a": "lc:claim.01",
+      "canonical_b": "lc:claim.01",
+      "relation": "match",
+      "vocabulary_match_via": "exact_id:lc:claim.01",
+      "shared_frame": null,
+      "aligned_roles": [
+        {
+          "shared_role": "claimer_asserter",
+          "filler_a": "He",
+          "filler_b": "Grusch",
+          "filler_match": true
+        }
+      ],
+      "participant_overlap": 1.0,
+      "reason": "exact_id:lc:claim.01"
+    },
+    {
+      "doc_a": "whistleblower_testimony",
+      "doc_b": "congressional_oversight",
+      "span_a": "claimed",
+      "span_b": "testified",
+      "assertion_a_id": "e19",
+      "assertion_b_id": "e4",
+      "canonical_a": "lc:claim.01",
+      "canonical_b": "lc:attest.01",
+      "relation": "match",
+      "vocabulary_match_via": "shared_framenet:Statement",
+      "shared_frame": "Statement",
+      "aligned_roles": [
+        {
+          "shared_role": "speaker",
+          "filler_a": "He",
+          "filler_b": "Grusch",
+          "filler_match": true
+        }
+      ],
+      "participant_overlap": 1.0,
+      "reason": "shared_framenet:Statement"
+    },
+    {
+      "doc_a": "whistleblower_testimony",
+      "doc_b": "congressional_oversight",
+      "span_a": "claimed",
+      "span_b": "repeated",
+      "assertion_a_id": "e19",
+      "assertion_b_id": "e5",
+      "canonical_a": "lc:claim.01",
+      "canonical_b": "lc:repeat.01",
+      "relation": "match",
+      "vocabulary_match_via": "shared_framenet:Statement",
+      "shared_frame": "Statement",
+      "aligned_roles": [
+        {
+          "shared_role": "speaker",
+          "filler_a": "He",
+          "filler_b": "he",
+          "filler_match": true
+        }
+      ],
+      "participant_overlap": 1.0,
+      "reason": "shared_framenet:Statement"
+    },
+    {
+      "doc_a": "whistleblower_testimony",
+      "doc_b": "historical_precedent",
+      "span_a": "in possession of",
+      "span_b": "possession",
+      "assertion_a_id": "e17",
+      "assertion_b_id": "e3",
+      "canonical_a": "lc.state:owned_by",
+      "canonical_b": "lc.state:owned_by",
+      "relation": "match",
+      "vocabulary_match_via": "exact_id:lc.state:owned_by",
+      "shared_frame": null,
+      "aligned_roles": [
+        {
+          "shared_role": "owned_entity",
+          "filler_a": "UAP",
+          "filler_b": "a \"flying disc\"",
+          "filler_match": true
+        }
+      ],
+      "participant_overlap": 1.0,
+      "reason": "exact_id:lc.state:owned_by"
+    }
+  ]
+}

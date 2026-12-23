@@ -2,7 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-12-21
-- **Relates to:** [ARCHITECTURE_V2.md](../ARCHITECTURE_V2.md), [ADR-0041](0041-jev-sumo-merge-kif-routing.md), [evaluation/milestone_b_multi_event/REPORT.md](../../evaluation/milestone_b_multi_event/REPORT.md)
+- **Relates to:** [ARCHITECTURE_V2.md](../ARCHITECTURE_V2.md), [ADR-0041](0041-jev-sumo-merge-kif-routing.md), [ADR-0044](0044-local-reference-grounding-and-quantified-comparison.md), [evaluation/milestone_b_multi_event/REPORT.md](../../evaluation/milestone_b_multi_event/REPORT.md)
 
 ## Context
 
@@ -18,10 +18,10 @@ We need a clean, testable extraction wrapper that produces validated multi-event
 Implement `MultiEventExtractor` (`src/linguistic_core/multi_event_extractor.py`) as a strict three-stage pipeline:
 
 1. **Stage 1 — Surface mention & nesting decomposition (pluggable callable; default `OpenRouterMentionDecomposer` using `anthropic/claude-haiku-5.5`):**
-   - Extracts surface event/state spans (`MentionSpecV1`), their surface arguments (`RawArgumentV1`), and event-nesting pointers (`ref_mention_id`).
-   - **Hard boundary:** Stage 1 never selects PropBank, SUMO, FrameNet, or state-relation IDs. Cross-document/cross-sentence coreference remains upstream per settled design rulings.
-2. **Stage 2 — Canonical routing & scope (`JevSumoRouter.route(full_text, target=target_span)` in parallel):**
-   - Passes the full passage as context so prior-sentence clues resolve idioms while classifying specifically `target_span`.
+   - Extracts surface event/state spans (`MentionSpecV1`), their surface arguments (`RawArgumentV1`), optional document-local reference metadata (`antecedent_text`, `reference_kind`, `quantifier`, `type_hints` per ADR-0044), and event-nesting pointers (`ref_mention_id`).
+   - **Hard boundary:** Stage 1 never selects PropBank, SUMO, FrameNet, or state-relation IDs, and never invents canonical world names absent from the passage. Cross-document entity resolution remains outside Stage 1 (see ADR-0044).
+2. **Stage 2 — Canonical routing & scope (`JevSumoRouter.route(local_ctx, target=target_span)` in parallel):**
+   - Uses `select_local_context()` (`[prev_sentence, target_sentence]` window with word-boundary matching and argument `hint_texts` disambiguation; full text untouched on 1–2 sentence passages) so prior-sentence clues resolve idioms without unrelated distant paragraphs diluting routing.
    - Dispatches canonical schema lookup on `lc.get_predicate(selected_id)` vs. `lc.get_state_relation(selected_id)` (never on `top_kind`), and attaches `related_state_ids` via `lc.find_state_relations_for_predicate()`.
 3. **Stage 3 — Canonical role-slot binding & graph validation (1 Jev `choose_many()` pass per mention):**
    - Binds each argument to the predicate's local `role_definition_id` (or deterministic synthetic state role ID `lc.state.roledef.<state>.<role>`, with full state descriptions and SUMO types in Jev criteria and strict binary deduplication).
@@ -36,5 +36,4 @@ Implement `MultiEventExtractor` (`src/linguistic_core/multi_event_extractor.py`)
 
 ## Consequences
 
-- `linguistic-core` now has a complete, auditable raw-text-to-graph proof of concept (`MultiEventExtractor`) with strict separation between surface parsing (LLM) and canonical vocabulary/scope/role grounding (Jev + `LinguisticCoreV2`).
-- Ready for Milestone C end-to-end benchmarking on larger multi-sentence passages.
+- `linguistic-core` now has a complete, auditable raw-text-to-graph pipeline (`MultiEventExtractor`) with strict separation between surface parsing (LLM) and canonical vocabulary/scope/role grounding (Jev + `LinguisticCoreV2`), verified through Milestones C & D, live Wikipedia articles, and the 5-source UAP framing study.

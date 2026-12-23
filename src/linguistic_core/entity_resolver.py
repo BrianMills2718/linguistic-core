@@ -1,0 +1,757 @@
+"""ADR-0044 Prototype: Reversible SQLite Entity Resolver, Directed Relations, and Concept Comparison.
+
+Implements four cleanly separated layers on top of `MultiEventExtractor` and `compare_graphs()`:
+1. **Immutable observations:** raw `documents`, `mentions`, and attributed `mention_properties`
+   stored in SQLite (`:memory:` or file path) with built-in FTS5 BM25 candidate search.
+2. **Reversible identity decisions (`same` / `different` / `uncertain`):** append-only table
+   with explicit supersession, functional-property conflict blocking (e.g. conflicting
+   `date_of_birth` blocks automatic merges), and constrained clustering (never merging across
+   an active `different` verdict).
+3. **Directed entity relations (`lc.state:part_of`, `lc.state:owned_by`, `lc.state:employer`, ...):**
+   stored independently of identity so a proper part (`AARO`) can simultaneously be `different`
+   from and `lc.state:part_of` its parent (`Department of Defense`).
+4. **Generic/quantified concept relations (`equivalent` / `subset` / `superset` / `overlap` / `disjoint`):**
+   keeps quantified descriptions (`"any extraterrestrial materials program"`) out of individual
+   entity clustering while enabling quantifier-aware contradiction detection in `compare_graphs()`.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import sqlite3
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any, Literal
+
+from pydantic import BaseModel, ConfigDict
+
+from linguistic_core.jev_sumo_router import OpenRouterJevClient
+from linguistic_core.multi_event_extractor import (
+    ArgumentMetadataV1,
+    ExtractedAssertionV1,
+    ExtractedGraphV1,
+    QuantifierKind,
+    ReferenceKind,
+)
+
+IdentityVerdict = Literal["same", "different", "uncertain"]
+ConceptRelation = Literal["equivalent", "subset", "superset", "overlap", "disjoint", "unknown"]
+
+_FUNCTIONAL_RELATIONS = frozenset(
+    {
+        "lc.state:date_of_birth",
+        "lc.state:place_of_birth",
+        "lc.state:inception",
+    }
+)
+_DIRECTED_RELATIONS = frozenset(
+    {
+        "lc.state:part_of",
+        "lc.state:has_part",
+        "lc.state:owned_by",
+        "lc.state:employer",
+        "lc.state:member_of",
+        "lc.state:followed_by",
+        "lc.state:follows",
+    }
+)
+_STOP_WORDS = frozenset({"a", "an", "the", "of", "in", "on", "at", "for", "to", "inc", "corp", "ltd", "llc"})
+_PRONOUNS = frozenset(
+    {
+        "i", "me", "my", "he", "him", "his", "she", "her", "hers",
+        "it", "its", "they", "them", "their", "we", "us", "our",
+    }
+)
+_ACRONYM_PAREN_RE = re.compile(r"\b([A-Z][A-Za-z0-9\-]+(?:\s+(?:of|for|the|and|on|in|[A-Z][A-Za-z0-9\-]+)){1,7})\s*\(([A-Z]{2,8})\)")
+_REV_ACRONYM_RE = re.compile(r"\b([A-Z]{2,8})\s*\(([A-Z][A-Za-z0-9\-]+(?:\s+(?:of|for|the|and|on|in|[A-Z][A-Za-z0-9\-]+)){1,7})\)")
+
+
+def _now_iso() -> str:
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
+def normalize_mention_text(text: str) -> str:
+    """Lowercase, strip punctuation/articles/corporate suffixes for blocking & key lookup."""
+    toks = [t for t in re.findall(r"[a-z0-9]+", text.lower()) if t not in _STOP_WORDS]
+    return " ".join(toks) if toks else text.strip().lower()
+
+
+def _is_bare_pronoun(text: str) -> bool:
+    toks = re.findall(r"[a-z0-9]+", text.lower())
+    return bool(toks) and all(t in _PRONOUNS for t in toks)
+
+
+def extract_explicit_acronyms(text: str) -> tuple[tuple[str, str], ...]:
+    """Extract text-grounded acronym pairs like 'Department of Defense (DoD)' or 'AARO (All-domain...)'."""
+    found: list[tuple[str, str]] = []
+    seen: set[tuple[str, str]] = set()
+    for m in _ACRONYM_PAREN_RE.finditer(text):
+        long_form, short_form = m.group(1).strip(), m.group(2).strip()
+        pair = (short_form, long_form)
+        if pair not in seen:
+            seen.add(pair)
+            found.append(pair)
+    for m in _REV_ACRONYM_RE.finditer(text):
+        short_form, long_form = m.group(1).strip(), m.group(2).strip()
+        pair = (short_form, long_form)
+        if pair not in seen:
+            seen.add(pair)
+            found.append(pair)
+    return tuple(found)
+
+
+class _Strict(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+
+class EntityRelationEdgeV1(_Strict):
+    subject_key: str
+    relation_id: str
+    object_key: str
+    doc_id: str
+    evidence: str = ""
+
+
+class ResolutionSnapshotV1(_Strict):
+    """Frozen, deterministic entity & concept resolution snapshot consumed read-only by `compare_graphs()`."""
+
+    version_id: int = 1
+    cluster_by_doc_mention: dict[tuple[str, str], str] = {}
+    cluster_by_norm: dict[str, str] = {}
+    local_antecedents: dict[tuple[str, str], str] = {}
+    entity_relations: tuple[EntityRelationEdgeV1, ...] = ()
+    concept_relations: dict[tuple[str, str], ConceptRelation] = {}
+    blocked_merges: tuple[tuple[str, str, str], ...] = ()
+
+    def resolve_local_text(self, text: str, *, doc_id: str | None = None) -> str:
+        """Resolve a verified document-local antecedent (e.g. 'He' -> 'Grusch') if present."""
+        if doc_id is not None:
+            ant = self.local_antecedents.get((doc_id, text.strip().lower()))
+            if ant:
+                return ant
+        return text
+
+    def resolve_entity_id(self, text: str, *, doc_id: str | None = None) -> str | None:
+        resolved = self.resolve_local_text(text, doc_id=doc_id)
+        if _is_bare_pronoun(resolved):
+            return None
+        norm = normalize_mention_text(resolved)
+        if not norm:
+            return None
+        if doc_id is not None:
+            hit = self.cluster_by_doc_mention.get((doc_id, norm))
+            if hit is not None:
+                return hit
+        return self.cluster_by_norm.get(norm)
+
+    def entities_match(
+        self,
+        a: str,
+        b: str,
+        *,
+        doc_a: str | None = None,
+        doc_b: str | None = None,
+    ) -> bool:
+        ea = self.resolve_entity_id(a, doc_id=doc_a)
+        eb = self.resolve_entity_id(b, doc_id=doc_b)
+        return ea is not None and eb is not None and ea == eb
+
+    def concept_relation(self, a: str, b: str) -> ConceptRelation:
+        na = normalize_mention_text(a)
+        nb = normalize_mention_text(b)
+        if not na or not nb:
+            return "unknown"
+        if na == nb:
+            return "equivalent"
+        direct = self.concept_relations.get((na, nb))
+        if direct is not None:
+            return direct
+        rev = self.concept_relations.get((nb, na))
+        if rev == "subset":
+            return "superset"
+        if rev == "superset":
+            return "subset"
+        if rev is not None:
+            return rev
+        return "unknown"
+
+    def is_related(
+        self,
+        a: str,
+        b: str,
+        *,
+        relation_id: str = "lc.state:part_of",
+        doc_a: str | None = None,
+        doc_b: str | None = None,
+    ) -> bool:
+        ea = self.resolve_entity_id(a, doc_id=doc_a) or normalize_mention_text(a)
+        eb = self.resolve_entity_id(b, doc_id=doc_b) or normalize_mention_text(b)
+        for edge in self.entity_relations:
+            if edge.relation_id != relation_id:
+                continue
+            es = self.cluster_by_norm.get(edge.subject_key, edge.subject_key)
+            eo = self.cluster_by_norm.get(edge.object_key, edge.object_key)
+            if (es == ea and eo == eb) or (es == eb and eo == ea):
+                return True
+        return False
+
+
+class JevEntityAdjudicator:
+    """Optional batched Jev adjudicator for ambiguous entity pairs and generic/quantified concepts."""
+
+    def __init__(self, client: OpenRouterJevClient | None = None) -> None:
+        self.client = client or OpenRouterJevClient()
+
+    def adjudicate_identity_pairs(
+        self,
+        pairs: list[tuple[str, str, str, str]],
+        *,
+        min_prob: float = 0.65,
+    ) -> tuple[list[tuple[str, str, IdentityVerdict, float, Literal["none", "a_part_of_b", "b_part_of_a"]]], float]:
+        """Adjudicate `(text_a, ctx_a, text_b, ctx_b)` pairs in batched Jev `choose_many()` calls.
+
+        Returns `(results, total_cost_usd)` where each result is
+        `(text_a, text_b, identity_verdict, confidence, part_of_direction)`.
+        """
+        if not pairs:
+            return [], 0.0
+        criteria = {
+            "SAME": "Both expressions refer to the exact same specific person, organization, project, or individual entity.",
+            "A_PART_OF_B": "They are DIFFERENT entities, and A is an organizational unit, office, personnel, or component inside B (e.g., A='AARO', B='Department of Defense').",
+            "B_PART_OF_A": "They are DIFFERENT entities, and B is an organizational unit, office, personnel, or component inside A (e.g., A='the U.S.', B='Roswell Army Air Field personnel').",
+            "DIFFERENT": "They refer to two distinct, separate entities with no part-whole relation (or homonyms with conflicting facts).",
+            "UNCERTAIN": "There is not enough context to decide reliably whether they are the same or different.",
+        }
+        results: list[tuple[str, str, IdentityVerdict, float, Literal["none", "a_part_of_b", "b_part_of_a"]]] = []
+        total_cost = 0.0
+        chunk_size = 10
+        for start in range(0, len(pairs), chunk_size):
+            chunk = pairs[start : start + chunk_size]
+            state_lines = ["Compare each pair of entity mentions in their original contexts:"]
+            questions: dict[str, tuple[str, dict[str, str]]] = {}
+            for idx, (ta, ca, tb, cb) in enumerate(chunk):
+                state_lines.append(
+                    f"[Pair {idx}] A={ta!r} (context: {ca[:240]!r}) | B={tb!r} (context: {cb[:240]!r})"
+                )
+                questions[f"p_{idx}"] = (
+                    f"For Pair {idx}: Do A={ta!r} and B={tb!r} refer to the SAME specific individual/organization, "
+                    f"is A_PART_OF_B, is B_PART_OF_A, are they DIFFERENT, or is it UNCERTAIN?",
+                    criteria,
+                )
+            answers, cost, _lat = self.client.choose_many(state="\n".join(state_lines), questions=questions)
+            total_cost += cost
+            for idx, (ta, _ca, tb, _cb) in enumerate(chunk):
+                ans = answers[f"p_{idx}"]
+                prob = float(ans.probabilities.get(ans.choice, 0.0))
+                if prob < min_prob or ans.choice == "UNCERTAIN":
+                    results.append((ta, tb, "uncertain", prob, "none"))
+                elif ans.choice == "SAME":
+                    results.append((ta, tb, "same", prob, "none"))
+                elif ans.choice == "A_PART_OF_B":
+                    results.append((ta, tb, "different", prob, "a_part_of_b"))
+                elif ans.choice == "B_PART_OF_A":
+                    results.append((ta, tb, "different", prob, "b_part_of_a"))
+                else:
+                    results.append((ta, tb, "different", prob, "none"))
+        return results, round(total_cost, 6)
+
+    def adjudicate_concept_pairs(
+        self,
+        pairs: list[tuple[str, str, str, str]],
+        *,
+        min_prob: float = 0.60,
+    ) -> tuple[list[tuple[str, str, ConceptRelation, float]], float]:
+        """Adjudicate generic/quantified noun-phrase pairs `(text_a, ctx_a, text_b, ctx_b)`."""
+        if not pairs:
+            return [], 0.0
+        criteria = {
+            "EQUIVALENT": "Both phrases describe the same category or class of things in these passages.",
+            "SUBSET": "Phrase A describes a narrower/more specific case inside Phrase B's broader category (e.g., 'a secret UFO retrieval program' inside 'any extraterrestrial reverse-engineering programs').",
+            "SUPERSET": "Phrase A describes a broader category that contains Phrase B as a narrower case.",
+            "OVERLAP": "The two categories substantially overlap in what they refer to in these passages (e.g., 'UFO programs' and 'UAP technologies').",
+            "DISJOINT": "The two phrases describe unrelated or non-overlapping topics/categories (e.g., 'Soviet nuclear tests' vs 'verifiable information').",
+            "UNKNOWN": "Insufficient context to tell whether the categories overlap.",
+        }
+        results: list[tuple[str, str, ConceptRelation, float]] = []
+        total_cost = 0.0
+        chunk_size = 10
+        for start in range(0, len(pairs), chunk_size):
+            chunk = pairs[start : start + chunk_size]
+            state_lines = ["Classify the semantic category relation between each pair of noun phrases:"]
+            questions: dict[str, tuple[str, dict[str, str]]] = {}
+            for idx, (ta, ca, tb, cb) in enumerate(chunk):
+                state_lines.append(
+                    f"[Pair {idx}] A={ta!r} (context: {ca[:220]!r}) | B={tb!r} (context: {cb[:220]!r})"
+                )
+                questions[f"c_{idx}"] = (
+                    f"For Pair {idx}: How does the category/description A={ta!r} relate to B={tb!r}?",
+                    criteria,
+                )
+            answers, cost, _lat = self.client.choose_many(state="\n".join(state_lines), questions=questions)
+            total_cost += cost
+            for idx, (ta, _ca, tb, _cb) in enumerate(chunk):
+                ans = answers[f"c_{idx}"]
+                prob = float(ans.probabilities.get(ans.choice, 0.0))
+                rel_map: dict[str, ConceptRelation] = {
+                    "EQUIVALENT": "equivalent",
+                    "SUBSET": "subset",
+                    "SUPERSET": "superset",
+                    "OVERLAP": "overlap",
+                    "DISJOINT": "disjoint",
+                    "UNKNOWN": "unknown",
+                }
+                rel: ConceptRelation = rel_map.get(ans.choice, "unknown") if prob >= min_prob else "unknown"
+                results.append((ta, tb, rel, prob))
+        return results, round(total_cost, 6)
+
+
+class EntityResolver:
+    """Reversible SQLite-backed entity & concept resolver (ADR-0044).
+
+    Supports both ephemeral (`database=":memory:"`) and persistent (`database="corpus.sqlite"`)
+    mode with identical semantics: immutable observations, append-only decisions with
+    supersession, functional-property conflict blocking, constrained clustering, and frozen
+    `ResolutionSnapshotV1` output.
+    """
+
+    def __init__(self, database: str | Path = ":memory:") -> None:
+        self.database = str(database)
+        self._conn = sqlite3.connect(self.database)
+        self._conn.row_factory = sqlite3.Row
+        self._version = 0
+        self._init_schema()
+
+    def close(self) -> None:
+        self._conn.close()
+
+    def __enter__(self) -> "EntityResolver":
+        return self
+
+    def __exit__(self, *_exc: object) -> None:
+        self.close()
+
+    def _init_schema(self) -> None:
+        cur = self._conn.cursor()
+        cur.executescript(
+            """
+            CREATE TABLE IF NOT EXISTS documents (
+                doc_id TEXT PRIMARY KEY,
+                source_label TEXT NOT NULL,
+                text TEXT NOT NULL,
+                created_at TEXT NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS mentions (
+                mention_id TEXT PRIMARY KEY,
+                doc_id TEXT NOT NULL,
+                assertion_id TEXT NOT NULL,
+                role_def_id TEXT NOT NULL,
+                surface_text TEXT NOT NULL,
+                normalized_text TEXT NOT NULL,
+                reference_kind TEXT NOT NULL,
+                quantifier TEXT NOT NULL,
+                antecedent_text TEXT,
+                type_hints_json TEXT NOT NULL,
+                context_snippet TEXT NOT NULL
+            );
+            CREATE VIRTUAL TABLE IF NOT EXISTS mentions_fts USING fts5(
+                mention_id UNINDEXED,
+                surface_text,
+                context_snippet
+            );
+            CREATE TABLE IF NOT EXISTS mention_properties (
+                prop_id INTEGER PRIMARY KEY AUTOINCREMENT,
+                doc_id TEXT NOT NULL,
+                subject_norm TEXT NOT NULL,
+                relation_id TEXT NOT NULL,
+                value_text TEXT NOT NULL,
+                assertion_id TEXT NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS identity_decisions (
+                decision_id INTEGER PRIMARY KEY AUTOINCREMENT,
+                key_a TEXT NOT NULL,
+                key_b TEXT NOT NULL,
+                verdict TEXT NOT NULL,
+                confidence REAL NOT NULL,
+                method TEXT NOT NULL,
+                evidence TEXT NOT NULL,
+                superseded_by INTEGER,
+                created_at TEXT NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS entity_relations (
+                rel_id INTEGER PRIMARY KEY AUTOINCREMENT,
+                subject_key TEXT NOT NULL,
+                relation_id TEXT NOT NULL,
+                object_key TEXT NOT NULL,
+                doc_id TEXT NOT NULL,
+                evidence TEXT NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS concept_decisions (
+                cid INTEGER PRIMARY KEY AUTOINCREMENT,
+                concept_a TEXT NOT NULL,
+                concept_b TEXT NOT NULL,
+                relation TEXT NOT NULL,
+                confidence REAL NOT NULL,
+                method TEXT NOT NULL,
+                created_at TEXT NOT NULL
+            );
+            """
+        )
+        self._conn.commit()
+
+    def ingest_graph(
+        self,
+        doc_id: str,
+        graph: ExtractedGraphV1,
+        *,
+        source_label: str = "",
+    ) -> int:
+        """Append immutable observations (mentions, local antecedents, acronyms, properties) from `graph`."""
+        now = _now_iso()
+        cur = self._conn.cursor()
+        cur.execute(
+            "INSERT OR REPLACE INTO documents(doc_id, source_label, text, created_at) VALUES (?, ?, ?, ?)",
+            (doc_id, source_label or doc_id, graph.text, now),
+        )
+
+        # Extract text-grounded acronyms (e.g., "Department of Defense (DoD)", "AARO (All-domain...)")
+        for short_f, long_f in extract_explicit_acronyms(graph.text):
+            self.record_identity_decision(
+                short_f,
+                long_f,
+                "same",
+                confidence=0.98,
+                method="explicit_text_acronym",
+                evidence=f"doc={doc_id}: explicit parenthetical acronym",
+            )
+
+        inserted = 0
+        for a in graph.assertions:
+            meta_by_key: dict[tuple[str, str], ArgumentMetadataV1] = {
+                (m.role_definition_id, m.surface_text): m for m in a.argument_metadata
+            }
+            ctx = a.route_result.sentence or graph.text[:240]
+
+            # Record raw attributed properties from persistent state assertions
+            if a.canonical_kind == "state_relation" and a.scope.polarity == "affirmed" and len(a.bindings) >= 2:
+                refs = [b for b in a.bindings if b.filler.filler_kind == "reference"]
+                if len(refs) >= 2:
+                    subj_txt = refs[0].filler.filler_id
+                    obj_txt = refs[1].filler.filler_id
+                    subj_meta = meta_by_key.get((refs[0].role_definition_id, subj_txt))
+                    if subj_meta and subj_meta.antecedent_text:
+                        subj_txt = subj_meta.antecedent_text
+                    if not _is_bare_pronoun(subj_txt):
+                        subj_norm = normalize_mention_text(subj_txt)
+                        cur.execute(
+                            "INSERT INTO mention_properties(doc_id, subject_norm, relation_id, value_text, assertion_id) "
+                            "VALUES (?, ?, ?, ?, ?)",
+                            (doc_id, subj_norm, a.canonical_id, obj_txt.strip(), a.assertion_id),
+                        )
+                        if a.canonical_id in _DIRECTED_RELATIONS and not _is_bare_pronoun(obj_txt):
+                            self.record_entity_relation(
+                                subj_txt,
+                                a.canonical_id,
+                                obj_txt,
+                                doc_id=doc_id,
+                                evidence=f"{a.assertion_id}:{a.target_span}",
+                            )
+
+            for idx, b in enumerate(a.bindings):
+                if b.filler.filler_kind != "reference":
+                    continue
+                surf = b.filler.filler_id.strip()
+                if not surf:
+                    continue
+                meta = meta_by_key.get((b.role_definition_id, surf))
+                rk: ReferenceKind = meta.reference_kind if meta else "unknown"
+                qk: QuantifierKind = meta.quantifier if meta else "unknown"
+                ant = meta.antecedent_text if meta else None
+                hints = list(meta.type_hints) if meta else []
+                mid = f"{doc_id}:{a.assertion_id}:{idx}"
+                norm = normalize_mention_text(ant or surf)
+                cur.execute(
+                    "INSERT OR REPLACE INTO mentions("
+                    "mention_id, doc_id, assertion_id, role_def_id, surface_text, normalized_text, "
+                    "reference_kind, quantifier, antecedent_text, type_hints_json, context_snippet"
+                    ") VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                    (mid, doc_id, a.assertion_id, b.role_definition_id, surf, norm, rk, qk, ant, json.dumps(hints), ctx),
+                )
+                cur.execute(
+                    "INSERT INTO mentions_fts(mention_id, surface_text, context_snippet) VALUES (?, ?, ?)",
+                    (mid, surf, ctx),
+                )
+                inserted += 1
+        self._conn.commit()
+        return inserted
+
+    def record_property(
+        self,
+        doc_id: str,
+        subject_text: str,
+        relation_id: str,
+        value_text: str,
+        *,
+        assertion_id: str = "manual",
+    ) -> None:
+        """Record an attributed structured property on a raw mention (e.g. `lc.state:date_of_birth`)."""
+        cur = self._conn.cursor()
+        cur.execute(
+            "INSERT INTO mention_properties(doc_id, subject_norm, relation_id, value_text, assertion_id) "
+            "VALUES (?, ?, ?, ?, ?)",
+            (doc_id, normalize_mention_text(subject_text), relation_id, value_text.strip(), assertion_id),
+        )
+        self._conn.commit()
+
+    def record_identity_decision(
+        self,
+        text_a: str,
+        text_b: str,
+        verdict: IdentityVerdict,
+        *,
+        confidence: float = 1.0,
+        method: str = "manual",
+        evidence: str = "",
+        supersede_previous: bool = False,
+    ) -> int:
+        """Append an identity verdict (`same` / `different` / `uncertain`); optionally supersede earlier rows."""
+        ka, kb = sorted((normalize_mention_text(text_a), normalize_mention_text(text_b)))
+        cur = self._conn.cursor()
+        cur.execute(
+            "INSERT INTO identity_decisions(key_a, key_b, verdict, confidence, method, evidence, superseded_by, created_at) "
+            "VALUES (?, ?, ?, ?, ?, ?, NULL, ?)",
+            (ka, kb, verdict, float(confidence), method, evidence, _now_iso()),
+        )
+        new_id = int(cur.lastrowid or 0)
+        if supersede_previous and new_id:
+            cur.execute(
+                "UPDATE identity_decisions SET superseded_by = ? "
+                "WHERE key_a = ? AND key_b = ? AND decision_id != ? AND superseded_by IS NULL",
+                (new_id, ka, kb, new_id),
+            )
+        self._conn.commit()
+        return new_id
+
+    def record_entity_relation(
+        self,
+        subject_text: str,
+        relation_id: str,
+        object_text: str,
+        *,
+        doc_id: str = "",
+        evidence: str = "",
+    ) -> None:
+        """Record a directed entity relation (e.g. `lc.state:part_of`) independently of identity."""
+        cur = self._conn.cursor()
+        cur.execute(
+            "INSERT INTO entity_relations(subject_key, relation_id, object_key, doc_id, evidence) VALUES (?, ?, ?, ?, ?)",
+            (normalize_mention_text(subject_text), relation_id, normalize_mention_text(object_text), doc_id, evidence),
+        )
+        self._conn.commit()
+
+    def record_concept_relation(
+        self,
+        concept_a: str,
+        concept_b: str,
+        relation: ConceptRelation,
+        *,
+        confidence: float = 1.0,
+        method: str = "manual",
+    ) -> None:
+        """Record a semantic category relation between generic/quantified noun phrases."""
+        cur = self._conn.cursor()
+        cur.execute(
+            "INSERT INTO concept_decisions(concept_a, concept_b, relation, confidence, method, created_at) "
+            "VALUES (?, ?, ?, ?, ?, ?)",
+            (normalize_mention_text(concept_a), normalize_mention_text(concept_b), relation, float(confidence), method, _now_iso()),
+        )
+        self._conn.commit()
+
+    def search_candidates_bm25(self, query: str, *, limit: int = 5) -> list[dict[str, Any]]:
+        """Retrieve candidate mentions via built-in SQLite FTS5 BM25 ranking."""
+        toks = [t for t in re.findall(r"[a-zA-Z0-9]+", query) if t.lower() not in _STOP_WORDS and len(t) >= 2]
+        if not toks:
+            return []
+        fts_query = " OR ".join(f'"{t}"' for t in toks[:8])
+        cur = self._conn.cursor()
+        rows = cur.execute(
+            "SELECT m.mention_id, m.doc_id, m.surface_text, m.normalized_text, m.reference_kind, "
+            "m.context_snippet, bm25(mentions_fts) AS score "
+            "FROM mentions_fts JOIN mentions m ON mentions_fts.mention_id = m.mention_id "
+            "WHERE mentions_fts MATCH ? ORDER BY score LIMIT ?",
+            (fts_query, limit),
+        ).fetchall()
+        return [dict(r) for r in rows]
+
+    def _functional_property_conflict(
+        self,
+        nodes_a: set[tuple[str, str]],
+        nodes_b: set[tuple[str, str]],
+        props_by_doc_norm: dict[tuple[str, str], dict[str, set[str]]],
+    ) -> str | None:
+        """Return conflict reason if cluster A and cluster B disagree on any functional property."""
+        vals_a: dict[str, set[str]] = {}
+        for dn in nodes_a:
+            for rel, vs in props_by_doc_norm.get(dn, {}).items():
+                if rel in _FUNCTIONAL_RELATIONS:
+                    vals_a.setdefault(rel, set()).update(vs)
+        vals_b: dict[str, set[str]] = {}
+        for dn in nodes_b:
+            for rel, vs in props_by_doc_norm.get(dn, {}).items():
+                if rel in _FUNCTIONAL_RELATIONS:
+                    vals_b.setdefault(rel, set()).update(vs)
+        for rel in sorted(set(vals_a) & set(vals_b)):
+            if not (vals_a[rel] & vals_b[rel]):
+                return f"functional_conflict:{rel}({sorted(vals_a[rel])[0]}!={sorted(vals_b[rel])[0]})"
+        return None
+
+    def resolve(self) -> ResolutionSnapshotV1:
+        """Recompute constrained entity clusters from immutable mentions & active decisions.
+
+        Never mutates raw mentions, blocks automatic merges on conflicting functional properties
+        (e.g., two 'Alex Morgan' records with different birthdates), and never transitively merges
+        across an active `different` verdict.
+        """
+        self._version += 1
+        cur = self._conn.cursor()
+
+        # 1. Load immutable mentions & document-local antecedents
+        local_ants: dict[tuple[str, str], str] = {}
+        doc_norm_nodes: set[tuple[str, str]] = set()
+        mention_rows = cur.execute(
+            "SELECT doc_id, surface_text, normalized_text, reference_kind, antecedent_text FROM mentions"
+        ).fetchall()
+        for r in mention_rows:
+            doc_id = str(r["doc_id"])
+            surf = str(r["surface_text"])
+            norm = str(r["normalized_text"])
+            rk = str(r["reference_kind"])
+            ant = r["antecedent_text"]
+            if ant:
+                local_ants[(doc_id, surf.strip().lower())] = str(ant)
+            # Only individual / collection / unknown non-pronoun mentions enter identity clustering
+            if rk in ("generic", "quantified"):
+                continue
+            if _is_bare_pronoun(ant or surf) or not norm:
+                continue
+            doc_norm_nodes.add((doc_id, norm))
+
+        # 2. Load raw mention-level properties
+        props_by_doc_norm: dict[tuple[str, str], dict[str, set[str]]] = {}
+        for r in cur.execute("SELECT doc_id, subject_norm, relation_id, value_text FROM mention_properties").fetchall():
+            dn = (str(r["doc_id"]), str(r["subject_norm"]))
+            props_by_doc_norm.setdefault(dn, {}).setdefault(str(r["relation_id"]), set()).add(
+                str(r["value_text"]).strip().lower()
+            )
+            doc_norm_nodes.add(dn)
+
+        # 3. Load active (non-superseded) identity decisions
+        active_same: list[tuple[float, str, str, str]] = []
+        active_diff: set[tuple[str, str]] = set()
+        for r in cur.execute(
+            "SELECT key_a, key_b, verdict, confidence, method FROM identity_decisions WHERE superseded_by IS NULL"
+        ).fetchall():
+            ka, kb = sorted((str(r["key_a"]), str(r["key_b"])))
+            verdict = str(r["verdict"])
+            if verdict == "same":
+                active_same.append((float(r["confidence"]), ka, kb, str(r["method"])))
+            elif verdict == "different":
+                active_diff.add((ka, kb))
+
+        # 4. Initialize one cluster per (doc_id, normalized_text) so homonyms in different docs stay split unless safe!
+        sorted_nodes = sorted(doc_norm_nodes)
+        node_to_cid: dict[tuple[str, str], int] = {n: i for i, n in enumerate(sorted_nodes)}
+        clusters: dict[int, set[tuple[str, str]]] = {i: {n} for i, n in enumerate(sorted_nodes)}
+        blocked: list[tuple[str, str, str]] = []
+
+        def _try_merge(n1: tuple[str, str], n2: tuple[str, str], reason: str) -> None:
+            c1, c2 = node_to_cid[n1], node_to_cid[n2]
+            if c1 == c2:
+                return
+            m1, m2 = clusters[c1], clusters[c2]
+            # Check explicit `different` constraint across ALL member pairs (constrained clustering!)
+            for _, k1 in m1:
+                for _, k2 in m2:
+                    if tuple(sorted((k1, k2))) in active_diff:
+                        blocked.append((k1, k2, f"explicit_different_conflict({reason})"))
+                        return
+            # Check functional-property conflict (e.g. conflicting extracted birthdates block auto-merge!)
+            conflict = self._functional_property_conflict(m1, m2, props_by_doc_norm)
+            if conflict is not None:
+                blocked.append((f"{n1[0]}:{n1[1]}", f"{n2[0]}:{n2[1]}", conflict))
+                return
+            keep, drop = (c1, c2) if c1 < c2 else (c2, c1)
+            for node in clusters[drop]:
+                node_to_cid[node] = keep
+            clusters[keep].update(clusters[drop])
+            del clusters[drop]
+
+        # 4a. First attempt exact normalized-name merges across documents (blocked if functional conflict or explicit diff!)
+        by_norm: dict[str, list[tuple[str, str]]] = {}
+        for dn in sorted_nodes:
+            by_norm.setdefault(dn[1], []).append(dn)
+        for norm, dns in sorted(by_norm.items()):
+            for i in range(len(dns) - 1):
+                _try_merge(dns[0], dns[i + 1], f"same_norm:{norm}")
+
+        # 4b. Apply active `same` decisions in descending confidence order (deterministic tie-break)
+        for conf, ka, kb, method in sorted(active_same, key=lambda x: (-x[0], x[1], x[2])):
+            nodes_a = by_norm.get(ka, [])
+            nodes_b = by_norm.get(kb, [])
+            if not nodes_a or not nodes_b:
+                # Also allow standalone norm-level clustering even before a mention exists
+                continue
+            for na in nodes_a:
+                for nb in nodes_b:
+                    _try_merge(na, nb, f"{method}:{conf:.2f}")
+
+        # 5. Materialize deterministic frozen entity IDs
+        cid_to_eid: dict[int, str] = {}
+        for idx, cid in enumerate(sorted(clusters), start=1):
+            cid_to_eid[cid] = f"ent_{idx:04d}"
+
+        cluster_by_doc_mention: dict[tuple[str, str], str] = {
+            dn: cid_to_eid[cid] for dn, cid in node_to_cid.items()
+        }
+        # Only expose global norm -> entity_id when that norm maps unambiguously to ONE cluster across docs!
+        norm_to_eids: dict[str, set[str]] = {}
+        for (_, norm), eid in cluster_by_doc_mention.items():
+            norm_to_eids.setdefault(norm, set()).add(eid)
+        cluster_by_norm: dict[str, str] = {
+            norm: next(iter(eids)) for norm, eids in norm_to_eids.items() if len(eids) == 1
+        }
+        # Include pure decision-only alias norms if unambiguous
+        for _conf, ka, kb, _method in sorted(active_same, key=lambda x: (-x[0], x[1], x[2])):
+            if (ka, kb) in active_diff:
+                continue
+            ea = cluster_by_norm.get(ka)
+            eb = cluster_by_norm.get(kb)
+            if ea and not eb:
+                cluster_by_norm[kb] = ea
+            elif eb and not ea:
+                cluster_by_norm[ka] = eb
+
+        # 6. Load directed entity relations & concept decisions
+        rel_edges = tuple(
+            EntityRelationEdgeV1(
+                subject_key=str(r["subject_key"]),
+                relation_id=str(r["relation_id"]),
+                object_key=str(r["object_key"]),
+                doc_id=str(r["doc_id"]),
+                evidence=str(r["evidence"]),
+            )
+            for r in cur.execute("SELECT subject_key, relation_id, object_key, doc_id, evidence FROM entity_relations").fetchall()
+        )
+        concept_map: dict[tuple[str, str], ConceptRelation] = {}
+        for r in cur.execute("SELECT concept_a, concept_b, relation FROM concept_decisions ORDER BY cid").fetchall():
+            concept_map[(str(r["concept_a"]), str(r["concept_b"]))] = str(r["relation"])  # type: ignore[assignment]
+
+        return ResolutionSnapshotV1(
+            version_id=self._version,
+            cluster_by_doc_mention=cluster_by_doc_mention,
+            cluster_by_norm=cluster_by_norm,
+            local_antecedents=local_ants,
+            entity_relations=rel_edges,
+            concept_relations=concept_map,
+            blocked_merges=tuple(blocked),
+        )
