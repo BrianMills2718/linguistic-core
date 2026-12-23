@@ -59,6 +59,7 @@ Downstream benchmark wins are not a prerequisite for building the foundation.
   - [`docs/USAGE_AND_API.md`](docs/USAGE_AND_API.md) — wheel installation, `linguistic-core` CLI, and Python API reference.
   - [`docs/PACK_SCHEMA_V2.md`](docs/PACK_SCHEMA_V2.md) — exact JSONL pack schemas, provenance tags, and Jev build pipeline.
   - [`docs/EVALUATION_SUMMARY.md`](docs/EVALUATION_SUMMARY.md) — consolidated scoreboard across all 9 v2 evaluations.
+  - [`docs/planning/IMPLEMENTATION_PLAN_V06.md`](docs/planning/IMPLEMENTATION_PLAN_V06.md) — concrete 7-packet 1-PR implementation plan for Stages 1–3 (`v0.6` roadmap).
   - [`docs/diagrams/architecture_v2_explorer.html`](docs/diagrams/architecture_v2_explorer.html) — interactive browser-viewable architecture diagram.
   - `docs/adr/` — accepted decisions (`ADR-0040` licensing, `ADR-0041` Jev SUMO routing, `ADR-0042` multi-event extraction, `ADR-0043` deterministic graph comparison, `ADR-0044` local reference grounding & quantified comparison, `ADR-0045` bi-temporal bounds, graded contradictions & syndication dedup, `ADR-0046` hybrid `sqlite-vec`/`fastembed` & event-first candidate generation, `ADR-0047` three-stage pipeline boundary, standards alignment & open failure modes, `ADR-0048` strict logical eligibility, explicit abstention & event identity).
   - `docs/design/` — the living design (`SEMANTIC_PREDICATE_VOCABULARY.md`) and chronological decision log (`DESIGN_LOG.md`).
