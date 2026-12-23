@@ -12,6 +12,7 @@ Entry point for all technical guides, architecture decisions, diagrams, evaluati
 | [USAGE_AND_API.md](USAGE_AND_API.md) | Installation (wheel & checkout), CLI (`linguistic-core`), and Python API reference with exact signatures and runnable examples for `LinguisticCoreV2`, `JevSumoRouter`, `MultiEventExtractor`, and `compare_graphs()`. |
 | [PACK_SCHEMA_V2.md](PACK_SCHEMA_V2.md) | Exact file schemas for `manifest.yaml` and the 5 JSONL files in `0.5.0`, provenance tags, `StateRelationV1` conventions, and the Jev build/rebuild pipeline. |
 | [EVALUATION_SUMMARY.md](EVALUATION_SUMMARY.md) | Consolidated scoreboard, costs, and lessons learned across all 9 v2 evaluations (including Milestone C, wild multi-paragraph text, live Wikipedia articles, the 5-source UAP framing study, the ADR-0044/0045 resolver prototype, and the 20-doc multi-topic ADR-0046 hybrid retrieval eval). |
+| [planning/IMPLEMENTATION_PLAN_V06.md](planning/IMPLEMENTATION_PLAN_V06.md) | Seven copy-pasteable 1-PR implementation packets (exact files, schemas, guardrails, acceptance tests, and commands) turning ADRs `0047`–`0048` into ready-to-execute work across Stages 1, 2, and 3. |
 | [diagrams/architecture_v2_explorer.html](diagrams/architecture_v2_explorer.html) | Self-contained interactive visual explorer covering `linguistic_core@0.5.0`, the Jev SUMO router, `MultiEventExtractor`, and Milestones A–D (open directly in any desktop browser; blue/orange/grey colorblind-safe palette). |
 
 ---
