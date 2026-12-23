@@ -27,8 +27,11 @@ _EXPORTS: dict[str, tuple[str, str]] = {
     "StateRelationV1": ("linguistic_core.state_relations_v1", "StateRelationV1"),
     "StructuralProjectionV1": ("linguistic_core.multi_event_extractor", "StructuralProjectionV1"),
     "SumoRouteResultV1": ("linguistic_core.jev_sumo_router", "SumoRouteResultV1"),
+    "TemporalIntervalV1": ("linguistic_core.temporal", "TemporalIntervalV1"),
     "compare_assertions": ("linguistic_core.graph_compare", "compare_assertions"),
     "compare_graphs": ("linguistic_core.graph_compare", "compare_graphs"),
+    "intervals_overlap": ("linguistic_core.temporal", "intervals_overlap"),
+    "parse_temporal_interval": ("linguistic_core.temporal", "parse_temporal_interval"),
     "select_local_context": ("linguistic_core.multi_event_extractor", "select_local_context"),
     "split_sentences": ("linguistic_core.multi_event_extractor", "split_sentences"),
 }

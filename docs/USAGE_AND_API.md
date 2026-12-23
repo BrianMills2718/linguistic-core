@@ -1,6 +1,6 @@
 # Usage & Python API Reference (`linguistic-core` v0.5.1)
 
-Practical guide to installing `linguistic-core`, running the CLI, and calling the four core v2 Python components (`LinguisticCoreV2`, `JevSumoRouter`, `MultiEventExtractor`, and `compare_graphs`).
+Practical guide to installing `linguistic-core`, running the CLI, and calling the v2 Python components (`LinguisticCoreV2`, `JevSumoRouter`, `MultiEventExtractor`, `compare_graphs`, `EntityResolver`, and `temporal`).
 
 ---
 
@@ -12,7 +12,7 @@ Practical guide to installing `linguistic-core`, running the CLI, and calling th
 uv pip install https://github.com/BrianMills2718/linguistic-core/releases/download/v0.5.1/linguistic_core-0.5.1-py3-none-any.whl
 ```
 
-Runtime dependencies are minimal: `pydantic>=2.8.0` and `PyYAML>=6.0.1` (Python `>=3.11`). Both `ontology_packs/linguistic_core/0.5.0/` (plus `0.1.0`–`0.4.0`) and `data/sumo_plus.db` are bundled directly inside the wheel.
+Runtime dependencies are minimal: `pydantic>=2.8.0`, `PyYAML>=6.0.1`, `dateparser>=1.5.1`, and `datasketch>=2.1.0` (Python `>=3.11`). Both `ontology_packs/linguistic_core/0.5.0/` (plus `0.1.0`–`0.4.0`) and `data/sumo_plus.db` are bundled directly inside the wheel.
 
 ### From a local development checkout
 
@@ -165,14 +165,35 @@ cmp = compare_graphs(
     max_direct_fanout=300,
     include_perspectives=False,
     include_broader_links=False,
+    resolution=snapshot,        # optional frozen ResolutionSnapshotV1 (ADR-0044/0045)
+    doc_a_id="doc_a",
+    doc_b_id="doc_b",
 )
 print("Matches:", cmp.matches)
-print("Polarity contradictions:", cmp.polarity_contradictions)
+print("Strict polarity contradictions:", cmp.polarity_contradictions)
+print("Overlap tensions:", cmp.overlap_tensions)
+print("Temporal changes:", cmp.temporal_changes)
 print("Modality divergences:", cmp.modality_divergences)
 ```
 
 Each `AssertionComparisonV1` reports:
-- `relation`: `"match"` | `"polarity_contradiction"` | `"modality_divergence"` | `"distinct"`
+- `relation`: `"match"` | `"polarity_contradiction"` | `"overlap_tension"` | `"temporal_change"` | `"modality_divergence"` | `"distinct"`
 - `vocabulary_match_via`: `"exact_id:..."` | `"cross_linked_state:..."` | `"shared_framenet:..."` | `"rollup_frame:..."` | `"none"`
-- `aligned_roles`: tuple of `AlignedRolePairV1(shared_role, filler_a, filler_b, filler_match)` aligned via FrameNet `role_map` + `role_transforms`
+- `aligned_roles`: tuple of `AlignedRolePairV1(shared_role, filler_a, filler_b, filler_match, match_relation)` aligned via FrameNet `role_map` + `role_transforms`
 - `participant_overlap`: `0.0` to `1.0` computed with whole-token matching (bare pronouns never match named entities).
+
+---
+
+## 7. Reversible SQLite Entity Resolver & Bi-Temporal Helpers (`EntityResolver`, `temporal`)
+
+Modules: `src/linguistic_core/entity_resolver.py`, `src/linguistic_core/temporal.py` (see [ADR-0044](adr/0044-local-reference-grounding-and-quantified-comparison.md), [ADR-0045](adr/0045-bitemporal-graded-comparison-and-syndication-dedup.md))
+
+```python
+from linguistic_core import EntityResolver, parse_temporal_interval, intervals_overlap
+
+with EntityResolver("corpus.sqlite") as resolver:  # or ":memory:"
+    resolver.ingest_graph("doc_a", graph_a, published_at="2023-08-01")
+    resolver.ingest_graph("doc_b", graph_b, published_at="2024-03-08")
+    resolver.record_concept_relation("UFO programs", "UAP technologies", "overlap", confidence=0.83)
+    snapshot = resolver.resolve()  # frozen ResolutionSnapshotV1 with independent_source_count & intervals
+```

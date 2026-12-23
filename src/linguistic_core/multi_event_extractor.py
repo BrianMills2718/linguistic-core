@@ -157,6 +157,8 @@ class ExtractedAssertionV1(_Strict):
     bindings: tuple[RoleBindingV1, ...] = ()
     argument_metadata: tuple[ArgumentMetadataV1, ...] = ()
     unmapped_modifiers: tuple[UnmappedModifierV1, ...] = ()
+    valid_at: str | None = None
+    invalid_at: str | None = None
     route_result: SumoRouteResultV1
 
 
