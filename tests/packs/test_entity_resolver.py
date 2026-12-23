@@ -638,3 +638,143 @@ def test_anti_bridge_clustering_prevents_bare_mention_chaining_homonyms() -> Non
 
         # Sequential employers in non-overlapping years still merge cleanly!
         assert snap.entities_match("Sam Rivera", "Sam Rivera", doc_a="doc_sam_1", doc_b="doc_sam_2") is True
+
+
+def test_name_weighted_bm25_and_combined_parenthetical_acronym_linking() -> None:
+    """ADR-0046: entities_fts finds partial names & combined parenthetical acronyms link cleanly."""
+    g1 = ExtractedGraphV1(
+        text="Samuel Harris Altman leads OpenAI Group PBC. He spoke about the National Basketball Association (NBA).",
+        assertions=(
+            _mk_assertion(
+                "e1",
+                "leads",
+                "lc:lead.02",
+                bindings=(
+                    ("lc.roledef.lead.02.leader", "Samuel Harris Altman"),
+                    ("lc.roledef.lead.02.entity_lead", "OpenAI Group PBC"),
+                ),
+            ),
+            _mk_assertion(
+                "e2",
+                "spoke",
+                "lc:speak.01",
+                bindings=(("lc.roledef.speak.01.topic", "the National Basketball Association (NBA)"),),
+            ),
+        ),
+    )
+    g2 = ExtractedGraphV1(
+        text="OpenAI reinstated Sam Altman. The NBA season began.",
+        assertions=(
+            _mk_assertion(
+                "e1",
+                "reinstated",
+                "lc:reinstate.01",
+                bindings=(
+                    ("lc.roledef.reinstate.01.agent", "OpenAI"),
+                    ("lc.roledef.reinstate.01.theme", "Sam Altman"),
+                ),
+            ),
+            _mk_assertion(
+                "e2",
+                "began",
+                "lc:begin.01",
+                bindings=(("lc.roledef.begin.01.theme", "NBA"),),
+            ),
+        ),
+    )
+
+    with EntityResolver(":memory:") as resolver:
+        resolver.ingest_graph("d1", g1)
+        resolver.ingest_graph("d2", g2)
+        snap = resolver.resolve()
+
+        # Combined parenthetical acronym links "the National Basketball Association (NBA)" <-> "NBA"!
+        assert snap.entities_match("the National Basketball Association (NBA)", "NBA", doc_a="d1", doc_b="d2") is True
+
+        # Name-weighted BM25 retrieves partial-name candidates cleanly
+        hits_altman = resolver.search_entities_bm25("Samuel Harris Altman", limit=5)
+        assert any(h["display_text"] == "Sam Altman" for h in hits_altman)
+        hits_openai = resolver.search_entities_bm25("OpenAI Group PBC", limit=5)
+        assert any(h["display_text"] == "OpenAI" for h in hits_openai)
+
+        cands = resolver.generate_candidate_pairs()
+        pairs = {tuple(sorted((c.text_a, c.text_b))) for c in cands}
+        assert ("Sam Altman", "Samuel Harris Altman") in pairs
+        assert ("OpenAI", "OpenAI Group PBC") in pairs
+        # Candidate generation never auto-merges before explicit adjudication!
+        assert snap.entities_match("Samuel Harris Altman", "Sam Altman", doc_a="d1", doc_b="d2") is False
+
+
+def test_sqlite_vec_hybrid_knn_retrieves_zero_word_overlap_without_auto_merge(lc_050: LinguisticCoreV2) -> None:
+    """ADR-0046: sqlite-vec cosine KNN catches zero-word-overlap aliases ('DoD' <-> 'the Pentagon') and never auto-merges."""
+    pytest.importorskip("sqlite_vec")
+
+    def _fake_embed(texts: list[str]) -> list[list[float]]:
+        out: list[list[float]] = []
+        for t in texts:
+            low = t.lower()
+            if "dod" in low or "pentagon" in low or "defense" in low:
+                out.append([0.98, 0.20, 0.0, 0.0])
+            elif "grusch" in low or "intelligence officer" in low:
+                out.append([0.0, 0.99, 0.14, 0.0])
+            else:
+                out.append([0.0, 0.0, 0.0, 1.0])
+        return out
+
+    g1 = ExtractedGraphV1(
+        text="DoD rejected the claim. David Grusch testified.",
+        assertions=(
+            _mk_assertion("e1", "rejected", "lc:reject.01", bindings=(("lc.roledef.reject.01.rejecter", "DoD"),)),
+            _mk_assertion("e2", "testified", "lc:attest.01", bindings=(("lc.roledef.attest.01.attestor_agent", "David Grusch"),)),
+        ),
+    )
+    g2 = ExtractedGraphV1(
+        text="The Pentagon denied the report. The former intelligence officer spoke.",
+        assertions=(
+            _mk_assertion("e1", "denied", "lc:deny.01", bindings=(("lc.roledef.deny.01.denier", "The Pentagon"),)),
+            _mk_assertion("e2", "spoke", "lc:speak.01", bindings=(("lc.roledef.speak.01.speaker", "The former intelligence officer"),)),
+        ),
+    )
+
+    with EntityResolver(":memory:", enable_vectors=True, embed_fn=_fake_embed, vector_dim=4) as resolver:
+        resolver.ingest_graph("d1", g1)
+        resolver.ingest_graph("d2", g2)
+
+        # Zero-word-overlap vector search retrieves The Pentagon for DoD
+        vhits = resolver.search_candidates_vector("DoD defense agency", limit=4, max_distance=0.2)
+        assert any(h["display_text"] == "The Pentagon" for h in vhits)
+
+        # Hybrid 3-channel candidate generator surfaces both zero-word-overlap pairs via vector_knn / event_role
+        cands = resolver.generate_candidate_pairs(graphs={"d1": g1, "d2": g2}, lc=lc_050, max_vector_distance=0.2)
+        by_pair = {tuple(sorted((c.text_a, c.text_b))): c for c in cands}
+        assert ("DoD", "The Pentagon") in by_pair
+        assert "vector_knn" in by_pair[("DoD", "The Pentagon")].channels
+        assert ("David Grusch", "The former intelligence officer") in by_pair
+        assert "vector_knn" in by_pair[("David Grusch", "The former intelligence officer")].channels
+
+        # Hard safety invariant: vector retrieval NEVER auto-merges before explicit adjudication!
+        snap = resolver.resolve()
+        assert snap.entities_match("DoD", "The Pentagon", doc_a="d1", doc_b="d2") is False
+
+
+def test_bare_demonstratives_excluded_from_entity_clustering() -> None:
+    """ADR-0046: unresolved bare demonstratives ('This', 'That') never enter identity clustering."""
+    g = ExtractedGraphV1(
+        text="This includes FAIR.",
+        assertions=(
+            _mk_assertion(
+                "e1",
+                "includes",
+                "lc:include.01",
+                bindings=(
+                    ("lc.roledef.include.01.group", "This"),
+                    ("lc.roledef.include.01.agent", "FAIR"),
+                ),
+            ),
+        ),
+    )
+    with EntityResolver(":memory:") as resolver:
+        resolver.ingest_graph("d1", g)
+        snap = resolver.resolve()
+        assert snap.resolve_entity_id("This", doc_id="d1") is None
+        assert snap.resolve_entity_id("FAIR", doc_id="d1") is not None

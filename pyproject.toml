@@ -30,6 +30,10 @@ dev = [
   "pytest>=8.0",
   "jsonschema>=4.0",
 ]
+vector = [
+    "fastembed>=0.10.0",
+    "sqlite-vec>=0.1.9",
+]
 
 [tool.hatch.metadata]
 allow-direct-references = true

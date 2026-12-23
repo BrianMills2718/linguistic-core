@@ -12,7 +12,7 @@ Practical guide to installing `linguistic-core`, running the CLI, and calling th
 uv pip install https://github.com/BrianMills2718/linguistic-core/releases/download/v0.5.1/linguistic_core-0.5.1-py3-none-any.whl
 ```
 
-Runtime dependencies are minimal: `pydantic>=2.8.0`, `PyYAML>=6.0.1`, `dateparser>=1.5.1`, and `datasketch>=2.1.0` (Python `>=3.11`). Both `ontology_packs/linguistic_core/0.5.0/` (plus `0.1.0`–`0.4.0`) and `data/sumo_plus.db` are bundled directly inside the wheel.
+Runtime dependencies are minimal: `pydantic>=2.8.0`, `PyYAML>=6.0.1`, `dateparser>=1.5.1`, and `datasketch>=2.1.0` (Python `>=3.11`). Optional vector candidate retrieval (`[vector]`) adds `sqlite-vec>=0.1.9` and `fastembed>=0.10.0` (ONNX CPU, zero PyTorch). Both `ontology_packs/linguistic_core/0.5.0/` (plus `0.1.0`–`0.4.0`) and `data/sumo_plus.db` are bundled directly inside the wheel.
 
 ### From a local development checkout
 
@@ -186,14 +186,15 @@ Each `AssertionComparisonV1` reports:
 
 ## 7. Reversible SQLite Entity Resolver & Bi-Temporal Helpers (`EntityResolver`, `temporal`)
 
-Modules: `src/linguistic_core/entity_resolver.py`, `src/linguistic_core/temporal.py` (see [ADR-0044](adr/0044-local-reference-grounding-and-quantified-comparison.md), [ADR-0045](adr/0045-bitemporal-graded-comparison-and-syndication-dedup.md))
+Modules: `src/linguistic_core/entity_resolver.py`, `src/linguistic_core/temporal.py` (see [ADR-0044](adr/0044-local-reference-grounding-and-quantified-comparison.md), [ADR-0045](adr/0045-bitemporal-graded-comparison-and-syndication-dedup.md), [ADR-0046](adr/0046-hybrid-sqlite-vec-and-event-first-candidate-generation.md))
 
 ```python
 from linguistic_core import EntityResolver, parse_temporal_interval, intervals_overlap
 
-with EntityResolver("corpus.sqlite") as resolver:  # or ":memory:"
+with EntityResolver("corpus.sqlite", enable_vectors=True) as resolver:  # or ":memory:" (enable_vectors=False by default)
     resolver.ingest_graph("doc_a", graph_a, published_at="2023-08-01")
     resolver.ingest_graph("doc_b", graph_b, published_at="2024-03-08")
+    candidates = resolver.generate_candidate_pairs(graphs={"doc_a": graph_a, "doc_b": graph_b}, lc=lc)
     resolver.record_concept_relation("UFO programs", "UAP technologies", "overlap", confidence=0.83)
     snapshot = resolver.resolve()  # frozen ResolutionSnapshotV1 with independent_source_count & intervals
 ```

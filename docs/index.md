@@ -11,7 +11,7 @@ Entry point for all technical guides, architecture decisions, diagrams, evaluati
 | [ARCHITECTURE_V2.md](ARCHITECTURE_V2.md) | Plain-English overview of `linguistic_core@0.5.0`, `LinguisticCoreV2.roll_up()`, the Jev SUMO `Merge.kif` router, `MultiEventExtractor`, milestones A–D, and known gaps. |
 | [USAGE_AND_API.md](USAGE_AND_API.md) | Installation (wheel & checkout), CLI (`linguistic-core`), and Python API reference with exact signatures and runnable examples for `LinguisticCoreV2`, `JevSumoRouter`, `MultiEventExtractor`, and `compare_graphs()`. |
 | [PACK_SCHEMA_V2.md](PACK_SCHEMA_V2.md) | Exact file schemas for `manifest.yaml` and the 5 JSONL files in `0.5.0`, provenance tags, `StateRelationV1` conventions, and the Jev build/rebuild pipeline. |
-| [EVALUATION_SUMMARY.md](EVALUATION_SUMMARY.md) | Consolidated scoreboard, costs, and lessons learned across all 8 v2 evaluations (including Milestone C, wild multi-paragraph text, live Wikipedia articles, the 5-source UAP framing study, and the ADR-0044/0045 resolver prototype). |
+| [EVALUATION_SUMMARY.md](EVALUATION_SUMMARY.md) | Consolidated scoreboard, costs, and lessons learned across all 9 v2 evaluations (including Milestone C, wild multi-paragraph text, live Wikipedia articles, the 5-source UAP framing study, the ADR-0044/0045 resolver prototype, and the 20-doc multi-topic ADR-0046 hybrid retrieval eval). |
 | [diagrams/architecture_v2_explorer.html](diagrams/architecture_v2_explorer.html) | Self-contained interactive visual explorer (open directly in any desktop browser; blue/orange/grey colorblind-safe palette). |
 
 ---
@@ -26,6 +26,7 @@ Entry point for all technical guides, architecture decisions, diagrams, evaluati
 | [ADR-0043](adr/0043-deterministic-graph-comparison.md) | Accepted | Zero-LLM cross-passage `compare_assertions()` / `compare_graphs()` combining exact IDs, state cross-links, bounded `roll_up()`, FrameNet role alignment, `ScopeJudgmentV1`, and whole-token participant matching. |
 | [ADR-0044](adr/0044-local-reference-grounding-and-quantified-comparison.md) | Accepted (Prototype) | Document-local reference grounding (`antecedent_text`), reversible SQLite entity resolution (`EntityResolver`) with constrained clustering and separate directed relations, and quantifier/concept-aware comparison (`ResolutionSnapshotV1`). |
 | [ADR-0045](adr/0045-bitemporal-graded-comparison-and-syndication-dedup.md) | Accepted | Graphiti-style 4-timestamp bi-temporal intervals + `dateparser`, graded contradictions (`polarity_contradiction` vs. `overlap_tension` vs. `temporal_change`) with directed `subset`/`superset` rules, `datasketch` MinHash LSH syndication deduplication, and anti-bridge constrained clustering. |
+| [ADR-0046](adr/0046-hybrid-sqlite-vec-and-event-first-candidate-generation.md) | Accepted | Deduplicated name-weighted `entities_fts` BM25, optional `sqlite-vec` + `fastembed` (ONNX CPU) cosine KNN inside the same SQLite file (`linguistic-core[vector]`), and 3-channel event-first `generate_candidate_pairs()` (never auto-merges). |
 
 ---
 

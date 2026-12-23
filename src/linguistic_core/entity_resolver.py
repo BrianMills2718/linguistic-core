@@ -1,28 +1,31 @@
-"""ADR-0044 / ADR-0045: Reversible SQLite Entity Resolver, Bi-Temporal Bounds, Syndication Dedup, and Concept Comparison.
+"""ADR-0044 / ADR-0045 / ADR-0046: Reversible SQLite Entity Resolver, Bi-Temporal Bounds, Syndication Dedup, and Hybrid Candidate Generation.
 
 Implements four cleanly separated layers on top of `MultiEventExtractor` and `compare_graphs()`:
-1. **Immutable observations:** raw `documents`, `mentions`, and attributed `mention_properties`
-   stored in SQLite (`:memory:` or file path) with built-in FTS5 BM25 candidate search.
+1. **Immutable observations & hybrid retrieval:** raw `documents`, `assertions`, `mentions`, and
+   attributed `mention_properties` stored in SQLite (`:memory:` or file path) with built-in FTS5
+   BM25 name search plus optional `sqlite-vec` + `fastembed` (ONNX CPU, zero PyTorch) vector KNN
+   search and event-first role candidate pairing (`generate_candidate_pairs()`).
 2. **Reversible identity decisions (`same` / `different` / `uncertain`):** append-only table
-   with explicit supersession, functional-property conflict blocking (e.g. conflicting
-   `date_of_birth` blocks automatic merges), and constrained clustering (never merging across
-   an active `different` verdict).
+   with explicit supersession, functional-property conflict blocking, anti-bridge clustering,
+   and constrained clustering (never merging across an active `different` verdict).
 3. **Directed entity relations (`lc.state:part_of`, `lc.state:owned_by`, `lc.state:employer`, ...):**
    stored independently of identity so a proper part (`AARO`) can simultaneously be `different`
    from and `lc.state:part_of` its parent (`Department of Defense`).
 4. **Generic/quantified concept relations (`equivalent` / `subset` / `superset` / `overlap` / `disjoint`):**
    keeps quantified descriptions (`"any extraterrestrial materials program"`) out of individual
-   entity clustering while enabling quantifier-aware contradiction detection in `compare_graphs()`.
+   entity clustering while enabling graded quantifier-aware comparison in `compare_graphs()`.
 """
 
 from __future__ import annotations
 
+import itertools
 import json
 import re
 import sqlite3
+import struct
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Literal
+from typing import TYPE_CHECKING, Any, Callable, Literal
 
 from datasketch import MinHash, MinHashLSH
 from pydantic import BaseModel, ConfigDict
@@ -40,6 +43,14 @@ from linguistic_core.temporal import (
     extract_assertion_interval,
     intervals_overlap,
 )
+
+if TYPE_CHECKING:
+    from linguistic_core.v2_query import LinguisticCoreV2
+
+EmbedFn = Callable[[list[str]], list[list[float]]]
+DEFAULT_VECTOR_MODEL = "BAAI/bge-small-en-v1.5"
+DEFAULT_VECTOR_DIM = 384
+_FASTEMBED_CACHE: dict[str, Any] = {}
 
 IdentityVerdict = Literal["same", "different", "uncertain"]
 ConceptRelation = Literal["equivalent", "subset", "superset", "overlap", "disjoint", "unknown"]
@@ -86,6 +97,7 @@ _PRONOUNS = frozenset(
     {
         "i", "me", "my", "he", "him", "his", "she", "her", "hers",
         "it", "its", "they", "them", "their", "we", "us", "our",
+        "this", "that", "these", "those",
     }
 )
 _ACRONYM_PAREN_RE = re.compile(r"\b([A-Z][A-Za-z0-9\-]+(?:\s+(?:of|for|the|and|on|in|[A-Z][A-Za-z0-9\-]+)){1,7})\s*\(([A-Z]{2,8})\)")
@@ -143,8 +155,47 @@ def extract_explicit_acronyms(text: str) -> tuple[tuple[str, str], ...]:
     return tuple(found)
 
 
+def _pack_vector(vec: list[float]) -> bytes:
+    return struct.pack(f"{len(vec)}f", *(float(x) for x in vec))
+
+
+def _default_fastembed_fn(model_name: str = DEFAULT_VECTOR_MODEL) -> EmbedFn:
+    """Lazy-load an ONNX CPU `fastembed.TextEmbedding` singleton (requires `linguistic-core[vector]`)."""
+    try:
+        from fastembed import TextEmbedding
+    except ImportError as exc:
+        raise ImportError(
+            "Vector candidate retrieval requires optional extra `linguistic-core[vector]` "
+            "(install `sqlite-vec` and `fastembed`)."
+        ) from exc
+
+    model = _FASTEMBED_CACHE.get(model_name)
+    if model is None:
+        model = TextEmbedding(model_name=model_name)
+        _FASTEMBED_CACHE[model_name] = model
+
+    def _embed(texts: list[str]) -> list[list[float]]:
+        if not texts:
+            return []
+        return [vec.tolist() for vec in model.embed(texts)]
+
+    return _embed
+
+
 class _Strict(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
+
+
+class CandidatePairV1(_Strict):
+    """Deduplicated entity or concept candidate pair proposed for adjudication (never auto-merged)."""
+
+    text_a: str
+    context_a: str
+    text_b: str
+    context_b: str
+    kind: Literal["individual", "concept"] = "individual"
+    channels: tuple[str, ...] = ()
+    score: float = 0.0
 
 
 class EntityRelationEdgeV1(_Strict):
@@ -361,7 +412,7 @@ class JevEntityAdjudicator:
 
 
 class EntityResolver:
-    """Reversible SQLite-backed entity & concept resolver (ADR-0044 / ADR-0045).
+    """Reversible SQLite-backed entity & concept resolver (ADR-0044 / ADR-0045 / ADR-0046).
 
     Supports both ephemeral (`database=":memory:"`) and persistent (`database="corpus.sqlite"`)
     mode with identical semantics: immutable observations, Graphiti-style 4-timestamp bi-temporal
@@ -375,16 +426,46 @@ class EntityResolver:
         database: str | Path = ":memory:",
         *,
         syndication_threshold: float = 0.55,
+        enable_vectors: bool = False,
+        embed_fn: EmbedFn | None = None,
+        vector_model: str = DEFAULT_VECTOR_MODEL,
+        vector_dim: int = DEFAULT_VECTOR_DIM,
     ) -> None:
         self.database = str(database)
         self.syndication_threshold = float(syndication_threshold)
+        self.enable_vectors = bool(enable_vectors)
+        self.vector_model = vector_model
+        self.vector_dim = int(vector_dim)
+        self._embed_fn: EmbedFn | None = embed_fn
         self._conn = sqlite3.connect(self.database)
         self._conn.row_factory = sqlite3.Row
         self._version = 0
         self._lsh = MinHashLSH(threshold=self.syndication_threshold, num_perm=_MINHASH_NUM_PERM)
         self._doc_syndication_group: dict[str, str] = {}
+        if self.enable_vectors:
+            try:
+                self._load_sqlite_vec()
+                if self._embed_fn is None:
+                    self._embed_fn = _default_fastembed_fn(self.vector_model)
+            except Exception:
+                self._conn.close()
+                raise
         self._init_schema()
         self._rebuild_lsh_index()
+
+    def _load_sqlite_vec(self) -> None:
+        try:
+            import sqlite_vec
+        except ImportError as exc:
+            raise ImportError(
+                "Vector candidate retrieval requires optional extra `linguistic-core[vector]` "
+                "(install `sqlite-vec` and `fastembed`)."
+            ) from exc
+        self._conn.enable_load_extension(True)
+        try:
+            sqlite_vec.load(self._conn)
+        finally:
+            self._conn.enable_load_extension(False)
 
     def close(self) -> None:
         self._conn.close()
@@ -443,6 +524,20 @@ class EntityResolver:
                 surface_text,
                 context_snippet
             );
+            CREATE TABLE IF NOT EXISTS entity_mentions (
+                entity_row_id INTEGER PRIMARY KEY AUTOINCREMENT,
+                doc_id TEXT NOT NULL,
+                normalized_text TEXT NOT NULL,
+                display_text TEXT NOT NULL,
+                reference_kind TEXT NOT NULL,
+                context_snippet TEXT NOT NULL,
+                UNIQUE(doc_id, normalized_text)
+            );
+            CREATE VIRTUAL TABLE IF NOT EXISTS entities_fts USING fts5(
+                entity_row_id UNINDEXED,
+                display_text,
+                normalized_text
+            );
             CREATE TABLE IF NOT EXISTS mention_properties (
                 prop_id INTEGER PRIMARY KEY AUTOINCREMENT,
                 doc_id TEXT NOT NULL,
@@ -499,6 +594,11 @@ class EntityResolver:
             "entity_relations",
             {"valid_at": "TEXT", "invalid_at": "TEXT", "created_at": "TEXT", "expired_at": "TEXT"},
         )
+        if self.enable_vectors:
+            cur.execute(
+                f"CREATE VIRTUAL TABLE IF NOT EXISTS mention_vectors "
+                f"USING vec0(embedding float[{self.vector_dim}] distance_metric=cosine)"
+            )
         self._conn.commit()
 
     def _rebuild_lsh_index(self) -> None:
@@ -543,7 +643,7 @@ class EntityResolver:
             (doc_id, source_label or doc_id, graph.text, published_at, synd_group, now),
         )
 
-        # Extract text-grounded acronyms (e.g., "Department of Defense (DoD)", "AARO (All-domain...)")
+        # Extract text-grounded acronyms (e.g., "Department of Defense (DoD)", "National Basketball Association (NBA)")
         for short_f, long_f in extract_explicit_acronyms(graph.text):
             self.record_identity_decision(
                 short_f,
@@ -552,6 +652,23 @@ class EntityResolver:
                 confidence=0.98,
                 method="explicit_text_acronym",
                 evidence=f"doc={doc_id}: explicit parenthetical acronym",
+            )
+            combined = f"{long_f} {short_f}"
+            self.record_identity_decision(
+                combined,
+                short_f,
+                "same",
+                confidence=0.98,
+                method="explicit_text_acronym",
+                evidence=f"doc={doc_id}: combined parenthetical acronym",
+            )
+            self.record_identity_decision(
+                combined,
+                long_f,
+                "same",
+                confidence=0.98,
+                method="explicit_text_acronym",
+                evidence=f"doc={doc_id}: combined parenthetical acronym",
             )
 
         inserted = 0
@@ -625,6 +742,56 @@ class EntityResolver:
                     (mid, surf, ctx),
                 )
                 inserted += 1
+
+        # Deduplicated per-(doc_id, normalized_text) entity index for name-weighted BM25 + optional sqlite-vec KNN
+        pending_vec_rows: list[tuple[int, str]] = []
+        seen_entity_norms: set[str] = set()
+        for a in graph.assertions:
+            meta_by_key = {(m.role_definition_id, m.surface_text): m for m in a.argument_metadata}
+            ctx = a.route_result.sentence or graph.text[:240]
+            for b in a.bindings:
+                if b.filler.filler_kind != "reference":
+                    continue
+                surf = b.filler.filler_id.strip()
+                if not surf:
+                    continue
+                meta = meta_by_key.get((b.role_definition_id, surf))
+                rk_e: ReferenceKind = meta.reference_kind if meta else "unknown"
+                ant_e = meta.antecedent_text if meta else None
+                disp = (ant_e or surf).strip()
+                if _is_bare_pronoun(disp):
+                    continue
+                norm_e = normalize_mention_text(disp)
+                if not norm_e or norm_e in seen_entity_norms:
+                    continue
+                seen_entity_norms.add(norm_e)
+                existing = cur.execute(
+                    "SELECT entity_row_id FROM entity_mentions WHERE doc_id = ? AND normalized_text = ?",
+                    (doc_id, norm_e),
+                ).fetchone()
+                if existing is not None:
+                    continue
+                cur.execute(
+                    "INSERT INTO entity_mentions(doc_id, normalized_text, display_text, reference_kind, context_snippet) "
+                    "VALUES (?, ?, ?, ?, ?)",
+                    (doc_id, norm_e, disp, rk_e, ctx),
+                )
+                row_id = int(cur.lastrowid or 0)
+                cur.execute(
+                    "INSERT INTO entities_fts(entity_row_id, display_text, normalized_text) VALUES (?, ?, ?)",
+                    (row_id, disp, norm_e),
+                )
+                if self.enable_vectors and rk_e not in ("generic", "quantified"):
+                    pending_vec_rows.append((row_id, f"{disp} | {ctx[:220]}"))
+
+        if self.enable_vectors and pending_vec_rows and self._embed_fn is not None:
+            vecs = self._embed_fn([txt for _, txt in pending_vec_rows])
+            for (row_id, _txt), vec in zip(pending_vec_rows, vecs):
+                cur.execute(
+                    "INSERT INTO mention_vectors(rowid, embedding) VALUES (?, ?)",
+                    (row_id, _pack_vector(vec)),
+                )
+
         self._conn.commit()
         return inserted
 
@@ -750,6 +917,247 @@ class EntityResolver:
             (fts_query, limit),
         ).fetchall()
         return [dict(r) for r in rows]
+
+    def search_entities_bm25(
+        self,
+        query: str,
+        *,
+        limit: int = 8,
+        doc_ids: set[str] | None = None,
+    ) -> list[dict[str, Any]]:
+        """Retrieve deduplicated entity mentions via name-weighted SQLite FTS5 BM25 (ADR-0046)."""
+        toks = [t for t in re.findall(r"[a-zA-Z0-9]+", query) if t.lower() not in _STOP_WORDS and len(t) >= 2]
+        if not toks:
+            return []
+        fts_query = " OR ".join(f'"{t}"' for t in toks[:8])
+        cur = self._conn.cursor()
+        rows = cur.execute(
+            "SELECT e.entity_row_id, e.doc_id, e.normalized_text, e.display_text, e.reference_kind, "
+            "e.context_snippet, bm25(entities_fts) AS score "
+            "FROM entities_fts JOIN entity_mentions e ON entities_fts.entity_row_id = e.entity_row_id "
+            "WHERE entities_fts MATCH ? ORDER BY score LIMIT ?",
+            (fts_query, limit * 3 if doc_ids else limit),
+        ).fetchall()
+        out = [dict(r) for r in rows if doc_ids is None or str(r["doc_id"]) in doc_ids]
+        return out[:limit]
+
+    def search_candidates_vector(
+        self,
+        query_text: str,
+        *,
+        limit: int = 6,
+        max_distance: float = 0.45,
+        doc_ids: set[str] | None = None,
+    ) -> list[dict[str, Any]]:
+        """Retrieve semantically close entity mentions via `sqlite-vec` cosine KNN (ADR-0046)."""
+        if not self.enable_vectors or self._embed_fn is None:
+            return []
+        vecs = self._embed_fn([query_text])
+        if not vecs:
+            return []
+        q_blob = _pack_vector(vecs[0])
+        k_fetch = max(limit * 4, 16) if doc_ids else max(limit, 8)
+        cur = self._conn.cursor()
+        rows = cur.execute(
+            "SELECT v.rowid AS entity_row_id, v.distance, e.doc_id, e.normalized_text, e.display_text, "
+            "e.reference_kind, e.context_snippet "
+            "FROM mention_vectors v JOIN entity_mentions e ON v.rowid = e.entity_row_id "
+            "WHERE v.embedding MATCH ? AND k = ? ORDER BY v.distance",
+            (q_blob, k_fetch),
+        ).fetchall()
+        out: list[dict[str, Any]] = []
+        for r in rows:
+            dist = float(r["distance"])
+            if dist > max_distance:
+                continue
+            if doc_ids is not None and str(r["doc_id"]) not in doc_ids:
+                continue
+            out.append(dict(r))
+            if len(out) >= limit:
+                break
+        return out
+
+    def generate_candidate_pairs(
+        self,
+        *,
+        doc_ids: set[str] | None = None,
+        graphs: dict[str, ExtractedGraphV1] | None = None,
+        lc: LinguisticCoreV2 | None = None,
+        bm25_top_k: int = 5,
+        vector_top_k: int = 4,
+        max_vector_distance: float = 0.35,
+        include_same_doc: bool = True,
+    ) -> list[CandidatePairV1]:
+        """Hybrid 3-channel candidate generator (ADR-0046): BM25 name + sqlite-vec KNN + event-first role pairing.
+
+        Never auto-merges: returns deduplicated `CandidatePairV1` items for `JevEntityAdjudicator` or review.
+        """
+        cur = self._conn.cursor()
+        snap = self.resolve()
+        rows = cur.execute(
+            "SELECT entity_row_id, doc_id, normalized_text, display_text, reference_kind, context_snippet "
+            "FROM entity_mentions ORDER BY entity_row_id"
+        ).fetchall()
+        ind_rows = [
+            dict(r)
+            for r in rows
+            if str(r["reference_kind"]) not in ("generic", "quantified")
+            and (doc_ids is None or str(r["doc_id"]) in doc_ids)
+        ]
+
+        # Key -> (text_a, ctx_a, text_b, ctx_b, kind, set(channels), best_score)
+        bucket: dict[tuple[str, str, str], list[Any]] = {}
+
+        def _add(
+            ta: str,
+            ca: str,
+            tb: str,
+            cb: str,
+            *,
+            kind: Literal["individual", "concept"],
+            channel: str,
+            score: float,
+        ) -> None:
+            na, nb = normalize_mention_text(ta), normalize_mention_text(tb)
+            if not na or not nb or na == nb or _is_bare_pronoun(ta) or _is_bare_pronoun(tb):
+                return
+            if na <= nb:
+                key = (kind, na, nb)
+                pair_vals = (ta, ca, tb, cb)
+            else:
+                key = (kind, nb, na)
+                pair_vals = (tb, cb, ta, ca)
+            if key not in bucket:
+                bucket[key] = [*pair_vals, kind, {channel}, float(score)]
+            else:
+                bucket[key][5].add(channel)
+                bucket[key][6] = max(float(bucket[key][6]), float(score))
+
+        # Channel 1: Name-weighted BM25 across deduplicated entity mentions
+        for row in ind_rows:
+            d_a = str(row["doc_id"])
+            n_a = str(row["normalized_text"])
+            disp_a = str(row["display_text"])
+            ctx_a = str(row["context_snippet"])
+            for hit in self.search_entities_bm25(disp_a, limit=bm25_top_k + 2, doc_ids=doc_ids):
+                d_b = str(hit["doc_id"])
+                n_b = str(hit["normalized_text"])
+                if not include_same_doc and d_a == d_b:
+                    continue
+                if n_a == n_b or str(hit["reference_kind"]) in ("generic", "quantified"):
+                    continue
+                if snap.entities_match(disp_a, str(hit["display_text"]), doc_a=d_a, doc_b=d_b):
+                    continue
+                _add(
+                    disp_a,
+                    ctx_a,
+                    str(hit["display_text"]),
+                    str(hit["context_snippet"]),
+                    kind="individual",
+                    channel="bm25_name",
+                    score=1.0,
+                )
+
+        # Channel 2: Optional sqlite-vec cosine KNN over context-aware FastEmbed vectors
+        if self.enable_vectors and self._embed_fn is not None and ind_rows:
+            for row in ind_rows:
+                d_a = str(row["doc_id"])
+                n_a = str(row["normalized_text"])
+                disp_a = str(row["display_text"])
+                ctx_a = str(row["context_snippet"])
+                rid_a = int(row["entity_row_id"])
+                # Query using the already-stored vector blob for rid_a (zero redundant embedding calls!)
+                vec_row = cur.execute("SELECT embedding FROM mention_vectors WHERE rowid = ?", (rid_a,)).fetchone()
+                if vec_row is None:
+                    continue
+                k_fetch = max(vector_top_k * 4, 16) if doc_ids else max(vector_top_k + 4, 8)
+                v_hits = cur.execute(
+                    "SELECT v.rowid AS entity_row_id, v.distance, e.doc_id, e.normalized_text, e.display_text, "
+                    "e.reference_kind, e.context_snippet "
+                    "FROM mention_vectors v JOIN entity_mentions e ON v.rowid = e.entity_row_id "
+                    "WHERE v.embedding MATCH ? AND k = ? ORDER BY v.distance",
+                    (vec_row["embedding"], k_fetch),
+                ).fetchall()
+                added_v = 0
+                for vh in v_hits:
+                    if int(vh["entity_row_id"]) == rid_a:
+                        continue
+                    dist = float(vh["distance"])
+                    if dist > max_vector_distance:
+                        continue
+                    d_b = str(vh["doc_id"])
+                    if doc_ids is not None and d_b not in doc_ids:
+                        continue
+                    if not include_same_doc and d_a == d_b:
+                        continue
+                    n_b = str(vh["normalized_text"])
+                    if n_a == n_b or str(vh["reference_kind"]) in ("generic", "quantified"):
+                        continue
+                    if snap.entities_match(disp_a, str(vh["display_text"]), doc_a=d_a, doc_b=d_b):
+                        continue
+                    _add(
+                        disp_a,
+                        ctx_a,
+                        str(vh["display_text"]),
+                        str(vh["context_snippet"]),
+                        kind="individual",
+                        channel="vector_knn",
+                        score=round(max(0.0, 1.0 - dist), 4),
+                    )
+                    added_v += 1
+                    if added_v >= vector_top_k:
+                        break
+
+        # Channel 3: Event-first candidate role pairing (when graphs + pack are supplied)
+        if graphs is not None and lc is not None:
+            from linguistic_core.graph_compare import compare_graphs
+
+            slugs = sorted(k for k in graphs if doc_ids is None or k in doc_ids)
+            for sa, sb in itertools.combinations(slugs, 2):
+                ga, gb = graphs[sa], graphs[sb]
+                by_a = {a.assertion_id: a for a in ga.assertions}
+                by_b = {b.assertion_id: b for b in gb.assertions}
+                cand = compare_graphs(
+                    lc, ga, gb, require_participant_overlap=False, resolution=snap, doc_a_id=sa, doc_b_id=sb
+                )
+                for item in [
+                    *cand.polarity_contradictions,
+                    *cand.overlap_tensions,
+                    *cand.temporal_changes,
+                    *cand.modality_divergences,
+                    *cand.matches,
+                ]:
+                    if item.shared_frame in ("Statement", "Text_creation", "Communication"):
+                        continue
+                    aa, ab = by_a[item.assertion_a_id], by_b[item.assertion_b_id]
+                    meta_a = {m.surface_text: m for m in aa.argument_metadata}
+                    meta_b = {m.surface_text: m for m in ab.argument_metadata}
+                    ctx_a = aa.route_result.sentence or ga.text[:200]
+                    ctx_b = ab.route_result.sentence or gb.text[:200]
+                    for r in item.aligned_roles:
+                        if r.filler_match or r.filler_a.startswith("event:") or r.filler_b.startswith("event:"):
+                            continue
+                        fa = snap.resolve_local_text(r.filler_a, doc_id=sa)
+                        fb = snap.resolve_local_text(r.filler_b, doc_id=sb)
+                        rk_a = meta_a[r.filler_a].reference_kind if r.filler_a in meta_a else "unknown"
+                        rk_b = meta_b[r.filler_b].reference_kind if r.filler_b in meta_b else "unknown"
+                        ckind: Literal["individual", "concept"] = (
+                            "concept" if (rk_a in ("generic", "quantified") or rk_b in ("generic", "quantified")) else "individual"
+                        )
+                        _add(fa, ctx_a, fb, ctx_b, kind=ckind, channel="event_role", score=0.9)
+
+        return [
+            CandidatePairV1(
+                text_a=v[0],
+                context_a=v[1],
+                text_b=v[2],
+                context_b=v[3],
+                kind=v[4],
+                channels=tuple(sorted(v[5])),
+                score=float(v[6]),
+            )
+            for _k, v in sorted(bucket.items(), key=lambda kv: (-float(kv[1][6]), kv[0]))
+        ]
 
     def _property_conflict(
         self,
