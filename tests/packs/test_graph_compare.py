@@ -78,12 +78,17 @@ def test_rollup_paraphrase_match_aligns_roles_via_framenet_role_maps(lc_050: Lin
     b = _mk_assertion("e1", "acquisition", "lc:acquire.01", bindings=((acq_r0, "Acme"), (acq_r1, "Beta")))
 
     cmp = compare_assertions(lc_050, a, b)
-    assert cmp.relation == "match"
+    # Default: unreviewed shared FrameNet frame returns `related` (never auto-certifies opposites as `match`)
+    assert cmp.relation == "related"
     assert cmp.shared_frame == "Getting"
     assert cmp.vocabulary_match_via == "rollup_frame:Getting"
     assert cmp.participant_overlap == 1.0
     assert len(cmp.aligned_roles) >= 2
     assert all(r.filler_match for r in cmp.aligned_roles)
+
+    # Explicit opt-in still promotes role-aligned frame roll-up to `match`
+    cmp_opt = compare_assertions(lc_050, a, b, allow_unreviewed_frame_equivalence=True)
+    assert cmp_opt.relation == "match"
 
 
 def test_state_crosslink_match_and_opposite_blocking(lc_050: LinguisticCoreV2) -> None:
@@ -176,11 +181,18 @@ def test_filler_match_rejects_pronoun_substring_false_positives(lc_050: Linguist
     assert cmp.participant_overlap == 0.0
     assert cmp.aligned_roles[0].filler_match is False
 
-    # Whole-token containment still matches "Meta" <-> "Meta Platforms, Inc."
-    c = _mk_assertion("e1", "owns", "lc.state:owned_by", kind="state_relation", bindings=(("lc.state.roledef.owned_by.owner", "Meta"),))
+    # Exact content-token equality (ignoring corporate suffixes like "Inc.") matches "Meta Platforms" <-> "Meta Platforms, Inc.",
+    # while partial-name subset ("Meta" vs "Meta AI" or "Meta Platforms") requires explicit EntityResolver resolution.
+    c = _mk_assertion("e1", "owns", "lc.state:owned_by", kind="state_relation", bindings=(("lc.state.roledef.owned_by.owner", "Meta Platforms"),))
     d = _mk_assertion("e1", "Owned by", "lc.state:owned_by", kind="state_relation", bindings=(("lc.state.roledef.owned_by.owner", "Meta Platforms, Inc."),))
     cmp2 = compare_assertions(lc_050, c, d)
     assert cmp2.participant_overlap == 1.0
+
+    e = _mk_assertion("e1", "owns", "lc.state:owned_by", kind="state_relation", bindings=(("lc.state.roledef.owned_by.owner", "Meta"),))
+    f = _mk_assertion("e1", "owns", "lc.state:owned_by", kind="state_relation", bindings=(("lc.state.roledef.owned_by.owner", "Meta AI"),))
+    cmp3 = compare_assertions(lc_050, e, f)
+    assert cmp3.participant_overlap == 0.0
+    assert cmp3.relation == "distinct"
 
 
 def test_cross_graph_rejects_bare_pronoun_and_local_event_id_collisions(lc_050: LinguisticCoreV2) -> None:
@@ -250,40 +262,40 @@ def test_cross_graph_rejects_bare_pronoun_and_local_event_id_collisions(lc_050: 
     buy_r1 = next(r.role_definition_id for r in buy_pred.roles if r.arg_position == "ARG1")
 
     child_c = _mk_assertion("e2", "acquired", "lc:acquire.01", bindings=((acq_r0, "Acme"), (acq_r1, "Beta")))
-    child_d = _mk_assertion("e2", "bought", "lc:buy.01", bindings=((buy_r0, "Acme"), (buy_r1, "Beta")))
+    child_d = _mk_assertion("e2", "acquired", "lc:acquire.01", bindings=((acq_r0, "Acme"), (acq_r1, "Beta")))
     gc = ExtractedGraphV1(text="Alice said Acme acquired Beta.", assertions=(parent_a, child_c))
-    gd = ExtractedGraphV1(text="Bob proposed Acme bought Beta.", assertions=(parent_b, child_d))
+    gd = ExtractedGraphV1(text="Bob proposed Acme acquired Beta.", assertions=(parent_b, child_d))
     res2 = compare_graphs(lc_050, gc, gd, require_participant_overlap=True, min_participant_overlap=0.25)
-    # ADR-0048: inner child proposition matches (Acme acquired Beta == Acme bought Beta),
+    # ADR-0048: inner child proposition matches (Acme acquired Beta == Acme acquired Beta),
     # while outer speech acts have disagreed speakers (Alice != Bob) -> distinct, NOT a match!
     assert len(res2.matches) == 1
     assert res2.matches[0].assertion_a_id == "e2" and res2.matches[0].assertion_b_id == "e2"
 
-    # When both outer speakers ARE Alice, both outer speech act and inner proposition match!
+    # When both outer speakers ARE Alice and outer predicate is the same, both outer speech act and inner proposition match!
     parent_b_alice = ExtractedAssertionV1(
         assertion_id="e1",
-        target_span="proposed",
-        canonical_id="lc:propose.01",
+        target_span="said",
+        canonical_id="lc:say.01",
         canonical_kind="predicate",
         top_kind="Process",
         scope=ScopeJudgmentV1(),
         bindings=(
             RoleBindingV1(
-                role_definition_id="lc.roledef.propose.01.proposer",
+                role_definition_id="lc.roledef.say.01.sayer",
                 filler=FillerRefV1(filler_kind="reference", filler_id="Alice"),
             ),
             RoleBindingV1(
-                role_definition_id="lc.roledef.propose.01.proposition",
+                role_definition_id="lc.roledef.say.01.utterance",
                 filler=FillerRefV1(filler_kind="relation_assertion", filler_id="e2"),
             ),
         ),
         route_result=child_b.route_result,
     )
-    gd_alice = ExtractedGraphV1(text="Alice proposed Acme bought Beta.", assertions=(parent_b_alice, child_d))
+    gd_alice = ExtractedGraphV1(text="Alice said Acme acquired Beta.", assertions=(parent_b_alice, child_d))
     res2_same_speaker = compare_graphs(lc_050, gc, gd_alice, require_participant_overlap=True, min_participant_overlap=0.25)
     assert len(res2_same_speaker.matches) == 2
     parent_match = next(m for m in res2_same_speaker.matches if m.assertion_a_id == "e1" and m.assertion_b_id == "e1")
-    assert any(r.shared_role == "message" and r.filler_match for r in parent_match.aligned_roles)
+    assert any(r.shared_role == "utterance" and r.filler_match for r in parent_match.aligned_roles)
 
     child_disjoint = _mk_assertion("e2", "bought", "lc:buy.01", bindings=((buy_r0, "OtherCorp"), (buy_r1, "Gamma")))
     ge = ExtractedGraphV1(text="Bob proposed OtherCorp bought Gamma.", assertions=(parent_b, child_disjoint))

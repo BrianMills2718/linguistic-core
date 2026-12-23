@@ -31,6 +31,7 @@ ComparisonRelation = Literal[
     "overlap_tension",
     "temporal_change",
     "modality_divergence",
+    "related",
     "undecidable",
     "distinct",
 ]
@@ -72,7 +73,20 @@ class GraphComparisonV1(_Strict):
     overlap_tensions: tuple[AssertionComparisonV1, ...] = ()
     temporal_changes: tuple[AssertionComparisonV1, ...] = ()
     modality_divergences: tuple[AssertionComparisonV1, ...] = ()
+    related: tuple[AssertionComparisonV1, ...] = ()
     undecidable: tuple[AssertionComparisonV1, ...] = ()
+
+
+_SYMMETRIC_STATE_RELATIONS = frozenset(
+    {
+        "lc.state:spouse",
+        "lc.state:sibling",
+        "lc.state:connected",
+        "lc.state:acquaintance",
+        "lc.state:adjacent_to",
+        "lc.state:meets_spatially",
+    }
+)
 
 
 _STOP_TOKENS = frozenset({"a", "an", "the", "of", "in", "on", "at", "for", "to", "inc", "corp", "ltd", "llc"})
@@ -86,7 +100,7 @@ _PRONOUN_TOKENS = frozenset(
 
 
 def _content_tokens(text: str) -> frozenset[str]:
-    toks = re.findall(r"[a-z0-9]+", text.lower())
+    toks = re.findall(r"[^\W_]+", text.lower(), flags=re.UNICODE)
     return frozenset(t for t in toks if t not in _STOP_TOKENS)
 
 
@@ -125,14 +139,20 @@ def _resolve_surface(
     local_ants: dict[str, str],
     resolution: ResolutionSnapshotV1 | None,
     doc_id: str | None,
+    assertion_id: str | None = None,
 ) -> str:
     if text.startswith("event:"):
         return text
+    # Assertion-local argument_metadata takes precedence over doc-wide fallback so multi-speaker
+    # documents with repeated pronouns ("he" -> Grusch in e1, "he" -> Kirkpatrick in e2) never collide.
+    direct = local_ants.get(text.strip().lower())
+    if direct:
+        return direct
     if resolution is not None:
-        resolved = resolution.resolve_local_text(text, doc_id=doc_id)
+        resolved = resolution.resolve_local_text(text, doc_id=doc_id, assertion_id=assertion_id)
         if resolved != text:
             return resolved
-    return local_ants.get(text.strip().lower(), text)
+    return text
 
 
 def _classify_filler_match(
@@ -180,7 +200,7 @@ def _classify_filler_match(
             doc_a_id=doc_a_id,
             doc_b_id=doc_b_id,
         )
-        if child_cmp.relation in ("distinct", "undecidable"):
+        if child_cmp.relation != "match":
             return False, "none"
         if _reference_fillers(child_a) or _reference_fillers(child_b):
             return (True, "event") if child_cmp.participant_overlap > 0.0 else (False, "none")
@@ -209,7 +229,7 @@ def _classify_filler_match(
     # Never let unresolved bare pronouns establish cross-document participant identity
     if ta <= _PRONOUN_TOKENS or tb <= _PRONOUN_TOKENS:
         return False, "none"
-    if ta == tb or ta <= tb or tb <= ta:
+    if ta == tb:
         return True, "token"
     return False, "none"
 
@@ -351,7 +371,9 @@ def _frame_role_maps_for_predicate(
         inv: dict[str, set[str]] = frames.get(link.target_id, (0, {}, frozenset()))[1]
         for fe, local_name in link.role_map.items():
             inv.setdefault(local_name, set()).add(fe)
-        frames[link.target_id] = (0, inv, frozenset())
+        all_local = frozenset(r.local_name for r in pred.roles)
+        depth0_dropped = all_local - set(inv)
+        frames[link.target_id] = (0, inv, depth0_dropped)
 
     # Depth 1..max_depth: bounded roll_up steps (preserving `dropped_roles` for ADR-0048 loss propagation!)
     for step in lc.roll_up(
@@ -373,6 +395,96 @@ def _frame_role_maps_for_predicate(
     return frames
 
 
+def _match_filler_lists(
+    vals_a: list[str],
+    vals_b: list[str],
+    *,
+    lc: LinguisticCoreV2 | None = None,
+    by_id_a: dict[str, ExtractedAssertionV1] | None = None,
+    by_id_b: dict[str, ExtractedAssertionV1] | None = None,
+    max_depth: int = 2,
+    max_target_fanout: int | None = 100,
+    max_direct_fanout: int | None = 300,
+    include_perspectives: bool = False,
+    include_broader_links: bool = False,
+    resolution: ResolutionSnapshotV1 | None = None,
+    doc_a_id: str | None = None,
+    doc_b_id: str | None = None,
+    local_ants_a: dict[str, str] | None = None,
+    local_ants_b: dict[str, str] | None = None,
+) -> tuple[bool, str, str, str]:
+    """Compare all fillers bound to a role (order-independent, never truncating after index 0)."""
+    if len(vals_a) == 1 and len(vals_b) == 1:
+        matched, mrel = _classify_filler_match(
+            vals_a[0],
+            vals_b[0],
+            lc=lc,
+            by_id_a=by_id_a,
+            by_id_b=by_id_b,
+            max_depth=max_depth,
+            max_target_fanout=max_target_fanout,
+            max_direct_fanout=max_direct_fanout,
+            include_perspectives=include_perspectives,
+            include_broader_links=include_broader_links,
+            resolution=resolution,
+            doc_a_id=doc_a_id,
+            doc_b_id=doc_b_id,
+            local_ants_a=local_ants_a,
+            local_ants_b=local_ants_b,
+        )
+        return matched, mrel, vals_a[0], vals_b[0]
+
+    disp_a = " & ".join(vals_a)
+    disp_b = " & ".join(vals_b)
+    if len(vals_a) != len(vals_b):
+        return False, "none", disp_a, disp_b
+
+    # Bijective order-independent matching across all fillers on this role
+    used_b: set[int] = set()
+    rels: list[str] = []
+    for va in vals_a:
+        found_idx: int | None = None
+        found_rel = "none"
+        for j, vb in enumerate(vals_b):
+            if j in used_b:
+                continue
+            ok, mrel = _classify_filler_match(
+                va,
+                vb,
+                lc=lc,
+                by_id_a=by_id_a,
+                by_id_b=by_id_b,
+                max_depth=max_depth,
+                max_target_fanout=max_target_fanout,
+                max_direct_fanout=max_direct_fanout,
+                include_perspectives=include_perspectives,
+                include_broader_links=include_broader_links,
+                resolution=resolution,
+                doc_a_id=doc_a_id,
+                doc_b_id=doc_b_id,
+                local_ants_a=local_ants_a,
+                local_ants_b=local_ants_b,
+            )
+            if ok:
+                found_idx = j
+                found_rel = mrel
+                break
+        if found_idx is None:
+            return False, "none", disp_a, disp_b
+        used_b.add(found_idx)
+        rels.append(found_rel)
+    # Weakest match relation governs (e.g. if any element matched only via overlap)
+    if "overlap" in rels:
+        combined_rel = "overlap"
+    elif "subset" in rels:
+        combined_rel = "subset"
+    elif "superset" in rels:
+        combined_rel = "superset"
+    else:
+        combined_rel = rels[0] if rels else "none"
+    return True, combined_rel, disp_a, disp_b
+
+
 def _align_roles_by_fe(
     a: ExtractedAssertionV1,
     b: ExtractedAssertionV1,
@@ -390,8 +502,8 @@ def _align_roles_by_fe(
     resolution: ResolutionSnapshotV1 | None = None,
     doc_a_id: str | None = None,
     doc_b_id: str | None = None,
-) -> tuple[AlignedRolePairV1, ...]:
-    """Align bound fillers from `a` and `b` whenever both map to the same Frame Element."""
+) -> tuple[tuple[AlignedRolePairV1, ...], tuple[str, ...]]:
+    """Align bound fillers from `a` and `b` whenever both map to the same Frame Element, reporting asymmetric roles."""
     fillers_a = _local_role_fillers(a)
     fillers_b = _local_role_fillers(b)
     la = _local_antecedent_map(a)
@@ -405,13 +517,12 @@ def _align_roles_by_fe(
         for fe in sorted(map_b.get(local, ())):
             fe_b.setdefault(fe.lower(), []).extend(vals)
 
+    shared_keys = sorted(set(fe_a) & set(fe_b))
     aligned: list[AlignedRolePairV1] = []
-    for fe_key in sorted(set(fe_a) & set(fe_b)):
-        va = fe_a[fe_key][0]
-        vb = fe_b[fe_key][0]
-        matched, mrel = _classify_filler_match(
-            va,
-            vb,
+    for fe_key in shared_keys:
+        matched, mrel, disp_a, disp_b = _match_filler_lists(
+            fe_a[fe_key],
+            fe_b[fe_key],
             lc=lc,
             by_id_a=by_id_a,
             by_id_b=by_id_b,
@@ -429,13 +540,19 @@ def _align_roles_by_fe(
         aligned.append(
             AlignedRolePairV1(
                 shared_role=fe_key,
-                filler_a=va,
-                filler_b=vb,
+                filler_a=disp_a,
+                filler_b=disp_b,
                 filler_match=matched,
                 match_relation=mrel,
             )
         )
-    return tuple(aligned)
+
+    # Track bound FEs present on only one side (excluding secondary FEs of already-aligned local roles)
+    covered_a = {local for local in fillers_a if any(fe.lower() in shared_keys for fe in map_a.get(local, ()))}
+    covered_b = {local for local in fillers_b if any(fe.lower() in shared_keys for fe in map_b.get(local, ()))}
+    asym_a = sorted(f"a:{local}" for local in set(fillers_a) - covered_a if map_a.get(local))
+    asym_b = sorted(f"b:{local}" for local in set(fillers_b) - covered_b if map_b.get(local))
+    return tuple(aligned), tuple(asym_a + asym_b)
 
 
 def _align_roles_exact(
@@ -453,42 +570,63 @@ def _align_roles_exact(
     resolution: ResolutionSnapshotV1 | None = None,
     doc_a_id: str | None = None,
     doc_b_id: str | None = None,
-) -> tuple[AlignedRolePairV1, ...]:
+) -> tuple[tuple[AlignedRolePairV1, ...], tuple[str, ...]]:
     fa = _local_role_fillers(a)
     fb = _local_role_fillers(b)
     la = _local_antecedent_map(a)
     lb = _local_antecedent_map(b)
-    aligned: list[AlignedRolePairV1] = []
-    for role_name in sorted(set(fa) & set(fb)):
-        va = fa[role_name][0]
-        vb = fb[role_name][0]
-        matched, mrel = _classify_filler_match(
-            va,
-            vb,
-            lc=lc,
-            by_id_a=by_id_a,
-            by_id_b=by_id_b,
-            max_depth=max_depth,
-            max_target_fanout=max_target_fanout,
-            max_direct_fanout=max_direct_fanout,
-            include_perspectives=include_perspectives,
-            include_broader_links=include_broader_links,
-            resolution=resolution,
-            doc_a_id=doc_a_id,
-            doc_b_id=doc_b_id,
-            local_ants_a=la,
-            local_ants_b=lb,
-        )
-        aligned.append(
-            AlignedRolePairV1(
-                shared_role=role_name,
-                filler_a=va,
-                filler_b=vb,
-                filler_match=matched,
-                match_relation=mrel,
+
+    def _run_pairs(pair_specs: list[tuple[str, list[str], list[str]]]) -> tuple[AlignedRolePairV1, ...]:
+        out: list[AlignedRolePairV1] = []
+        for role_name, vals_a, vals_b in pair_specs:
+            matched, mrel, disp_a, disp_b = _match_filler_lists(
+                vals_a,
+                vals_b,
+                lc=lc,
+                by_id_a=by_id_a,
+                by_id_b=by_id_b,
+                max_depth=max_depth,
+                max_target_fanout=max_target_fanout,
+                max_direct_fanout=max_direct_fanout,
+                include_perspectives=include_perspectives,
+                include_broader_links=include_broader_links,
+                resolution=resolution,
+                doc_a_id=doc_a_id,
+                doc_b_id=doc_b_id,
+                local_ants_a=la,
+                local_ants_b=lb,
             )
-        )
-    return tuple(aligned)
+            out.append(
+                AlignedRolePairV1(
+                    shared_role=role_name,
+                    filler_a=disp_a,
+                    filler_b=disp_b,
+                    filler_match=matched,
+                    match_relation=mrel,
+                )
+            )
+        return tuple(out)
+
+    direct_specs = [(rn, fa[rn], fb[rn]) for rn in sorted(set(fa) & set(fb))]
+    aligned = _run_pairs(direct_specs)
+
+    # Support explicitly symmetric binary state relations (e.g. spouse(Alice, Bob) == spouse(Bob, Alice))
+    if (
+        a.canonical_kind == "state_relation"
+        and a.canonical_id == b.canonical_id
+        and a.canonical_id in _SYMMETRIC_STATE_RELATIONS
+        and set(fa) == {"subject", "object"}
+        and set(fb) == {"subject", "object"}
+        and not all(r.filler_match for r in aligned)
+    ):
+        swapped = _run_pairs([("subject", fa["subject"], fb["object"]), ("object", fa["object"], fb["subject"])])
+        if sum(1 for r in swapped if r.filler_match) > sum(1 for r in aligned if r.filler_match):
+            aligned = swapped
+
+    asym = tuple(
+        sorted(f"a:{r}" for r in set(fa) - set(fb)) + sorted(f"b:{r}" for r in set(fb) - set(fa))
+    )
+    return aligned, asym
 
 
 def compare_assertions(
@@ -501,6 +639,7 @@ def compare_assertions(
     max_direct_fanout: int | None = 300,
     include_perspectives: bool = False,
     include_broader_links: bool = False,
+    allow_unreviewed_frame_equivalence: bool = False,
     resolution: ResolutionSnapshotV1 | None = None,
     doc_a_id: str | None = None,
     doc_b_id: str | None = None,
@@ -522,12 +661,13 @@ def compare_assertions(
     vocab_via = "none"
     shared_frame: str | None = None
     aligned_roles: tuple[AlignedRolePairV1, ...] = ()
+    asymmetric_roles: tuple[str, ...] = ()
     dropped_roles: tuple[str, ...] = ()
 
     # 1. Exact canonical ID match
     if a.canonical_id == b.canonical_id:
         vocab_via = f"exact_id:{a.canonical_id}"
-        aligned_roles = _align_roles_exact(
+        aligned_roles, asymmetric_roles = _align_roles_exact(
             a,
             b,
             lc=lc,
@@ -549,7 +689,7 @@ def compare_assertions(
         shared_states = sorted(states_a & states_b)
         if shared_states:
             vocab_via = f"cross_linked_state:{shared_states[0]}"
-            aligned_roles = _align_roles_exact(
+            aligned_roles, asymmetric_roles = _align_roles_exact(
                 a,
                 b,
                 lc=lc,
@@ -601,7 +741,7 @@ def compare_assertions(
                     shared_frame = best
                     is_direct = fa[best][0] == 0 and fb[best][0] == 0
                     vocab_via = f"shared_framenet:{best}" if is_direct else f"rollup_frame:{best}"
-                    aligned_roles = _align_roles_by_fe(
+                    aligned_roles, asymmetric_roles = _align_roles_by_fe(
                         a,
                         b,
                         fa[best][1],
@@ -618,7 +758,7 @@ def compare_assertions(
                         doc_a_id=doc_a_id,
                         doc_b_id=doc_b_id,
                     )
-                    # Track bound roles dropped by a lossy FrameNet roll-up (ADR-0048)
+                    # Track bound roles dropped by a lossy FrameNet mapping or roll-up (ADR-0048)
                     bound_a = set(_local_role_fillers(a))
                     bound_b = set(_local_role_fillers(b))
                     dropped_a = sorted(r for r in (bound_a & fa[best][2]) if r not in fa[best][1])
@@ -690,7 +830,7 @@ def compare_assertions(
             reason=f"argument_mismatch({','.join(unmatched_labels)})",
         )
 
-    # ADR-0048 Logical Eligibility Gate 2: Lossy roll-up dropped a bound argument -> abstain
+    # ADR-0048 Logical Eligibility Gate 2: Lossy roll-up or direct frame mapping dropped a bound argument -> abstain
     if mapping_lossy:
         return AssertionComparisonV1(
             assertion_a_id=a.assertion_id,
@@ -705,6 +845,22 @@ def compare_assertions(
             mapping_lossy=True,
             dropped_roles=dropped_roles,
             reason=f"lossy_rollup_dropped_roles({','.join(dropped_roles)})",
+        )
+
+    # Logical Eligibility Gate 2b: Asymmetric bound role (bound on only one side, e.g. missing object/interlocutor) -> abstain
+    if asymmetric_roles:
+        return AssertionComparisonV1(
+            assertion_a_id=a.assertion_id,
+            assertion_b_id=b.assertion_id,
+            canonical_a=a.canonical_id,
+            canonical_b=b.canonical_id,
+            relation="undecidable",
+            vocabulary_match_via=vocab_via,
+            shared_frame=shared_frame,
+            aligned_roles=aligned_roles,
+            participant_overlap=overlap,
+            dropped_roles=asymmetric_roles,
+            reason=f"asymmetric_unbound_roles({','.join(asymmetric_roles)})",
         )
 
     # ADR-0048 Logical Eligibility Gate 3: Zero aligned roles -> cannot certify strict match/contradiction
@@ -782,6 +938,24 @@ def compare_assertions(
             reason=f"non_overlapping_time({span_a} vs {span_b})",
         )
     temporal_status: TemporalStatus = "confirmed_overlap" if both_bounded else "unknown"
+
+    # Logical Eligibility Gate 4b: Unreviewed shared FrameNet frames group topics INCLUDING opposites
+    # (increase vs decrease, win vs lose, love vs hate, buy vs steal). Never certify strict `match`
+    # or `polarity_contradiction` from an unreviewed shared frame unless the caller explicitly opts in.
+    if not allow_unreviewed_frame_equivalence and vocab_via.startswith(("shared_framenet:", "rollup_frame:")):
+        return AssertionComparisonV1(
+            assertion_a_id=a.assertion_id,
+            assertion_b_id=b.assertion_id,
+            canonical_a=a.canonical_id,
+            canonical_b=b.canonical_id,
+            relation="related",
+            vocabulary_match_via=vocab_via,
+            shared_frame=shared_frame,
+            aligned_roles=aligned_roles,
+            participant_overlap=overlap,
+            temporal_status=temporal_status,
+            reason=f"unreviewed_frame_relation({vocab_via})",
+        )
 
     # ADR-0048 Logical Eligibility Gate 5: Modality & polarity rules
     pol_a = _effective_polarity(a)
@@ -935,16 +1109,18 @@ def compare_graphs(
     max_direct_fanout: int | None = 300,
     include_perspectives: bool = False,
     include_broader_links: bool = False,
+    allow_unreviewed_frame_equivalence: bool = False,
     resolution: ResolutionSnapshotV1 | None = None,
     doc_a_id: str | None = None,
     doc_b_id: str | None = None,
 ) -> GraphComparisonV1:
-    """Compare two independently extracted multi-event graphs under ADR-0048 logical eligibility rules."""
+    """Compare two independently extracted multi-event graphs under strict logical eligibility rules."""
     matches: list[AssertionComparisonV1] = []
     contradictions: list[AssertionComparisonV1] = []
     tensions: list[AssertionComparisonV1] = []
     temporal_changes: list[AssertionComparisonV1] = []
     divergences: list[AssertionComparisonV1] = []
+    related: list[AssertionComparisonV1] = []
     undecidable: list[AssertionComparisonV1] = []
 
     by_id_a = {a.assertion_id: a for a in graph_a.assertions}
@@ -961,6 +1137,7 @@ def compare_graphs(
                 max_direct_fanout=max_direct_fanout,
                 include_perspectives=include_perspectives,
                 include_broader_links=include_broader_links,
+                allow_unreviewed_frame_equivalence=allow_unreviewed_frame_equivalence,
                 resolution=resolution,
                 doc_a_id=doc_a_id,
                 doc_b_id=doc_b_id,
@@ -984,6 +1161,8 @@ def compare_graphs(
                 temporal_changes.append(cmp)
             elif cmp.relation == "modality_divergence":
                 divergences.append(cmp)
+            elif cmp.relation == "related":
+                related.append(cmp)
 
     return GraphComparisonV1(
         matches=tuple(matches),
@@ -991,5 +1170,6 @@ def compare_graphs(
         overlap_tensions=tuple(tensions),
         temporal_changes=tuple(temporal_changes),
         modality_divergences=tuple(divergences),
+        related=tuple(related),
         undecidable=tuple(undecidable),
     )

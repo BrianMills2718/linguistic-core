@@ -301,6 +301,7 @@ def test_local_antecedent_and_quantifier_concept_contradiction_in_compare_graphs
         g_aaro,
         require_participant_overlap=True,
         min_participant_overlap=0.5,
+        allow_unreviewed_frame_equivalence=True,
         resolution=snap,
         doc_a_id="whistle",
         doc_b_id="aaro",
@@ -404,19 +405,40 @@ def test_directed_subset_vs_superset_graded_contradictions(lc_050: LinguisticCor
         snap = resolver.resolve()
 
     # 1. Narrow YES ("a flying disc") vs Broad NO ("not any UAP") -> STRICT polarity_contradiction
-    strict = compare_graphs(lc_050, g_narrow_yes, g_broad_no, require_participant_overlap=True, resolution=snap)
+    strict = compare_graphs(
+        lc_050,
+        g_narrow_yes,
+        g_broad_no,
+        require_participant_overlap=True,
+        allow_unreviewed_frame_equivalence=True,
+        resolution=snap,
+    )
     assert len(strict.polarity_contradictions) == 1
     assert len(strict.overlap_tensions) == 0
     assert strict.polarity_contradictions[0].aligned_roles[0].match_relation == "subset"
 
     # Symmetric order (Broad NO as A, Narrow YES as B) -> still STRICT polarity_contradiction
-    strict_rev = compare_graphs(lc_050, g_broad_no, g_narrow_yes, require_participant_overlap=True, resolution=snap)
+    strict_rev = compare_graphs(
+        lc_050,
+        g_broad_no,
+        g_narrow_yes,
+        require_participant_overlap=True,
+        allow_unreviewed_frame_equivalence=True,
+        resolution=snap,
+    )
     assert len(strict_rev.polarity_contradictions) == 1
     assert len(strict_rev.overlap_tensions) == 0
     assert strict_rev.polarity_contradictions[0].aligned_roles[0].match_relation == "superset"
 
     # 2. Broad YES ("a UAP") vs Narrow NO ("not a flying disc") -> compatible overlap_tension (NOT strict!)
-    compat = compare_graphs(lc_050, g_broad_yes, g_narrow_no, require_participant_overlap=True, resolution=snap)
+    compat = compare_graphs(
+        lc_050,
+        g_broad_yes,
+        g_narrow_no,
+        require_participant_overlap=True,
+        allow_unreviewed_frame_equivalence=True,
+        resolution=snap,
+    )
     assert len(compat.polarity_contradictions) == 0
     assert len(compat.overlap_tensions) == 1
     assert compat.overlap_tensions[0].reason.startswith("overlap_tension(superset:")

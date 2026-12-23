@@ -335,3 +335,56 @@ def test_installed_050_pack_loads_verifies_hashes_coverage_and_adr0040() -> None
             if term is not None and term not in approved_terms:
                 disallowed_state_terms.append((sr.relation_id, field_name, term))
     assert disallowed_state_terms == []
+
+
+def test_bundled_sumo_assets_enforce_adr0040_and_wheel_excludes_sumo_plus_db() -> None:
+    """ADR-0040 blocking gate: wheel bundles clean Merge.kif JSON, and sumo_plus.db carries 0 excluded rows."""
+    import json
+    import sqlite3
+    from linguistic_core.jev_sumo_router import SumoMergeHierarchy
+    from linguistic_core.packaged_assets import installed_sumo_hierarchy_path
+
+    repo_root = Path(__file__).resolve().parents[2]
+    pyproject_text = (repo_root / "pyproject.toml").read_text(encoding="utf-8")
+    assert '"data/sumo_merge_kif.json"' in pyproject_text
+    assert '"data/sumo_plus.db"' not in pyproject_text
+
+    # 1. Clean Merge.kif JSON loads identically and contains only approved terms
+    merge_json = installed_sumo_hierarchy_path()
+    assert merge_json.is_file()
+    hier = SumoMergeHierarchy.load(merge_json)
+    assert "IntentionalProcess" in hier.child_options("Process")
+    assert "Buying" in hier.process_nodes
+
+    approved_terms = load_approved_sumo_terms(
+        repo_root / "data" / "sumo_plus.db",
+        repo_root / "docs" / "runs" / "artifacts" / "plan0147_sumo_module_publication_v2.json",
+    )
+    all_merge_nodes = set(hier.children) | set(hier.parents)
+    assert all_merge_nodes <= approved_terms
+
+    # 2. Dev data/sumo_plus.db itself contains 0 rows from ADR-0040 excluded modules or sumo:unknown
+    pub = json.loads(
+        (repo_root / "docs" / "runs" / "artifacts" / "plan0147_sumo_module_publication_v2.json").read_text(
+            encoding="utf-8"
+        )
+    )
+    excluded = {
+        f"sumo:{Path(e['path']).name}"
+        for e in pub["module_dispositions"]
+        if e["publication_disposition"] != "approved_for_linguistic_bounded_context"
+    } | {"sumo:unknown"}
+
+    conn = sqlite3.connect(repo_root / "data" / "sumo_plus.db")
+    try:
+        cur = conn.cursor()
+        for tbl in ("types", "type_hierarchy", "type_disjointness", "relations", "relation_constraints", "case_roles"):
+            sources = {str(r[0]) for r in cur.execute(f"SELECT DISTINCT source FROM {tbl}").fetchall()}
+            bad = sorted(sources & excluded)
+            assert bad == [], f"ADR-0040 violation in {tbl}: {bad}"
+        emo_descs = cur.execute(
+            "SELECT COUNT(*) FROM types WHERE source = 'sumo:emotion.kif' AND length(trim(coalesce(description, ''))) > 0"
+        ).fetchone()[0]
+        assert emo_descs == 0, "ADR-0040 Decision #2 forbids republishing emotion.kif descriptions"
+    finally:
+        conn.close()

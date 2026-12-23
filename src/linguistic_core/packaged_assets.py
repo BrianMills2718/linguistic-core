@@ -40,9 +40,21 @@ def installed_pack_dir(version: str = "0.5.0") -> Path:
     return installed_ontology_packs_root() / "linguistic_core" / version
 
 
-def installed_sumo_db_path() -> Path:
-    """Return the bundled `sumo_plus.db` SQLite path (wheel or editable checkout)."""
+def installed_sumo_hierarchy_path() -> Path:
+    """Return the bundled pure IEEE-SUMO `sumo_merge_kif.json` hierarchy path (wheel or checkout)."""
 
+    pkg_json = Path(str(resources.files("linguistic_core") / "data" / "sumo_merge_kif.json"))
+    if pkg_json.is_file():
+        return pkg_json
+    return _repo_root_fallback() / "data" / "sumo_merge_kif.json"
+
+
+def installed_sumo_db_path() -> Path:
+    """Return the bundled SUMO hierarchy path (prefers clean `sumo_merge_kif.json`, falls back to `sumo_plus.db`)."""
+
+    clean_json = installed_sumo_hierarchy_path()
+    if clean_json.is_file():
+        return clean_json
     pkg_db = Path(str(resources.files("linguistic_core") / "data" / "sumo_plus.db"))
     if pkg_db.is_file():
         return pkg_db
