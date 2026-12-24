@@ -1,6 +1,6 @@
 # ADR-0043: Deterministic Cross-Passage Graph Comparison & Whole-Token Role Alignment
 
-- **Status:** Accepted
+- **Status:** Superseded by [ADR-0049](0049-pure-vocabulary-pack-boundary.md) (historical runtime exploration preserved at git commit 43e4e32)
 - **Date:** 2026-12-21
 - **Relates to:** [ARCHITECTURE_V2.md](../ARCHITECTURE_V2.md), [ADR-0042](0042-multi-event-decomposition-and-reification.md), [ADR-0044](0044-local-reference-grounding-and-quantified-comparison.md), [ADR-0045](0045-bitemporal-graded-comparison-and-syndication-dedup.md), [ADR-0048](0048-logical-eligibility-explicit-abstention-and-event-identity.md), [USAGE_AND_API.md](../USAGE_AND_API.md), [evaluation/real_wikipedia_eval/REPORT.md](../../evaluation/real_wikipedia_eval/REPORT.md)
 

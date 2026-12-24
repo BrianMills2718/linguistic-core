@@ -1,6 +1,6 @@
 # ADR-0041: Jev-Only Top-Down Routing Over Unmodified SUMO `Merge.kif`
 
-- **Status:** Accepted
+- **Status:** Superseded by [ADR-0049](0049-pure-vocabulary-pack-boundary.md) (historical runtime exploration preserved at git commit 43e4e32)
 - **Date:** 2026-12-21
 - **Relates to:** [ARCHITECTURE_V2.md](../ARCHITECTURE_V2.md), [ADR-0040](0040-sumo-module-licensing-publish-under-open-terms.md), [evaluation/jev_sumo_full_v1/REPORT.md](../../evaluation/jev_sumo_full_v1/REPORT.md)
 

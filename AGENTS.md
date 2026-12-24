@@ -7,14 +7,12 @@ independently of any platform that consumes it.
 
 ## Project-information entrypoint
 
-**`docs/design/SEMANTIC_PREDICATE_VOCABULARY.md` is this repository's declared wiki
-equivalent** under the ecosystem documentation policy
-(`project-meta/docs/ops/WIKI_AND_DOCS_POLICY.md`), in place of a `wiki/index.md`.
-Goals, concepts, architecture, decisions, limitations and open questions are
-reachable through it; `docs/design/DESIGN_LOG.md` carries the history and
-`docs/adr/` the accepted decisions. Cross-project context — how this object
-relates to the rest of the ecosystem — lives in `~/code/vision/wiki/` and is
-linked from the design rather than copied into it.
+**[`docs/INDEX.md`](docs/INDEX.md) is this repository's auto-generated routing front door**
+(rebuilt by `lockstep check project`; never edit directly), pairing [docs/GOAL.md](docs/GOAL.md),
+[docs/architecture/arc42.md](docs/architecture/arc42.md), [docs/decisions/DECISIONS.md](docs/decisions/DECISIONS.md),
+[docs/REVIEW_BRIEF.md](docs/REVIEW_BRIEF.md), and [docs/generated/files.md](docs/generated/files.md).
+The formal semantic contract lives in [`docs/design/SEMANTIC_PREDICATE_VOCABULARY.md`](docs/design/SEMANTIC_PREDICATE_VOCABULARY.md)
+with chronological history in [`docs/design/DESIGN_LOG.md`](docs/design/DESIGN_LOG.md) and historical/accepted numbered ADRs in `docs/adr/`.
 
 ## Read first
 

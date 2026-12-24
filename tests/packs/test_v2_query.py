@@ -406,3 +406,14 @@ def test_pure_vocabulary_pack_has_no_runtime_dependencies() -> None:
         "temporal.py",
     ):
         assert not (src_dir / retired_mod).exists(), f"ADR-0049 violation: retired runtime module {retired_mod} present"
+
+
+def test_public_all_exports_resolve_cleanly() -> None:
+    """Every public symbol in linguistic_core.__all__ must resolve without AttributeError."""
+    import linguistic_core
+
+    for name in linguistic_core.__all__:
+        obj = getattr(linguistic_core, name)
+        assert obj is not None, name
+    pack_root = linguistic_core.installed_pack_root()
+    assert pack_root.is_dir() and (pack_root / "0.5.0" / "manifest.yaml").is_file()

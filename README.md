@@ -1,6 +1,6 @@
 # linguistic-core
 
-> **Global navigation:** use the [Vision knowledge index](https://github.com/BrianMills2718/vision/blob/main/wiki/index.md) as the canonical cross-repo entry point. This README remains the local entry point for this repository’s implementation, design, and evidence.
+> **Navigation:** Start at [`docs/INDEX.md`](docs/INDEX.md) (auto-generated routing front door) or [`docs/GUIDE.md`](docs/GUIDE.md). *(Internal cross-repo context for the author's private workspace lives in the private `BrianMills2718/vision` repository.)*
 
 A broad, honestly-sourced predicate/relation vocabulary derived from
 [SUMO](https://www.ontologyportal.org/) (the Suggested Upper Merged
@@ -13,31 +13,24 @@ under [`experimental_grounding/`](experimental_grounding/GROUNDED_WORD_MEANING.m
 it is decoupled from `src/linguistic_core/` and does not alter the published
 vocabulary packs.)*
 
-This started as a component pack inside
-[onto-canon6](https://github.com/BrianMills2718/onto-canon6)'s
-governed-assertion middleware and was split into its own repository (see
-[ADR-0040](docs/adr/0040-sumo-module-licensing-publish-under-open-terms.md)
-and Plan #205 in onto-canon6) so it could be published, licensed, and
-released independently of that platform.
+This started as a component pack inside the private `onto-canon6`
+governed-assertion middleware and was split into its own public repository (see
+[ADR-0040](docs/adr/0040-sumo-module-licensing-publish-under-open-terms.md))
+so it could be published, licensed, and released independently of that platform.
 
 **Cross-repo role.** This repository owns the stable, publishable predicate/relation
 vocabulary and its governed source mappings. It does **not** own application
 workflow semantics, runtime effects, provider discovery, or live world-state
-truth. Linguistic Core and Semantic Foundry now share the same core preservation
+truth. Linguistic Core and Semantic Foundry share the same core preservation
 principle — a canonical layer with versioned source mappings, not one giant
 collapsed source ontology — while retaining different responsibilities.
-
-For the cross-project authority matrix and lineage dispositions, see the
-[ontology/semantic cluster architecture](https://github.com/BrianMills2718/vision/blob/main/wiki/synthesis/ontology-semantic-cluster-current-architecture-2026-09-07.md).
-The earlier dated baseline is historical.
 
 ## Start here
 
 - **[`docs/INDEX.md`](docs/INDEX.md)** — auto-generated plain-English routing front door (goal, architecture & visual module diagram, decisions, open questions, Projection Flow Map, and link to [`docs/generated/files.md`](docs/generated/files.md)).
 - **`docs/ARCHITECTURE_V2.md`** — concise plain-English guide to the current
-  `linguistic_core@0.5.0` pack layout, `LinguisticCoreV2` roll-up rules, the
-  Jev-only SUMO `Merge.kif` top-down router, `(target, context)` multi-event
-  reification, and why key design choices were made.
+  `linguistic_core@0.5.0` pack layout, `LinguisticCoreV2.roll_up()` rules,
+  clean IEEE `sumo_merge_kif.json`, and the `v0.6.0` pure vocabulary pack boundary (`ADR-0049`).
 - **`docs/design/SEMANTIC_PREDICATE_VOCABULARY.md`** — the living design and
   formal semantic contract: what this vocabulary is, what is settled, what is
   open, and where every piece of cited evidence lives. Read before proposing
@@ -71,7 +64,7 @@ Downstream benchmark wins are not a prerequisite for building the foundation.
 - `evaluation/` — retained v1 construction and v2 evaluation evidence (`jev_sumo_full_v1/`, `pack_050_verification/`, `milestone_b_multi_event/`, `milestone_c_poc/`, `milestone_d_wild_text/`, `real_wikipedia_eval/`, `uap_framing_study/`, `uap_resolver_prototype/`, `multitopic_20doc/`).
 - `experimental_grounding/` — separate, deferred grounded-word-meaning overview and probes (zero imports from `src/linguistic_core/`).
 - `scripts/` — CLI scripts for compiling, aligning, verifying, and benchmarking the pack.
-- `tests/` — standalone test suite (`184 passed, 8 skipped`).
+- `tests/` — standalone test suite (`185 passed, 8 skipped`).
 
 ## Licensing and attribution
 

@@ -71,4 +71,4 @@ merge_kif_json = installed_sumo_hierarchy_path()  # Path to bundled IEEE SUMO Me
 
 - `linguistic_core.packaged_assets.installed_pack_root()` — returns the `Path` to the bundled `ontology_packs/linguistic_core/` directory.
 - `linguistic_core.packaged_assets.installed_sumo_hierarchy_path()` — returns the `Path` to the bundled IEEE `data/sumo_merge_kif.json`.
-- `linguistic_core.linguistic_bundle_v1`, `linguistic_core.lineage_inspector`, and `linguistic_core.semantic_provenance` — bundle inspection and provenance verification interfaces for downstream consumers.
+- `linguistic_core.linguistic_bundle_v1` and `linguistic_core.semantic_provenance` — bundle inspection and provenance verification interfaces for downstream consumers.

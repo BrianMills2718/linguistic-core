@@ -23,7 +23,7 @@ status: current
 
 ## 3. Mechanically Verified Evidence (2026-12-23, native Windows)
 
-- **Test suite:** `uv run --extra dev pytest -q` → **`184 passed, 8 skipped`** (`0` failures).
+- **Test suite:** `uv run --extra dev pytest -q` → **`185 passed, 8 skipped`** (`0` failures).
 - **AES Lockstep (`profile: lean`, `checks.docs: block`):**
   - `lockstep check docs`: `0` findings (required `docs/`, clean `docs/architecture/` & `docs/decisions/`, zero `wiki/`, zero broken relative Markdown links).
   - `lockstep check arch check`: `0` broken module import contracts against [docs/architecture/model.c4](architecture/model.c4).

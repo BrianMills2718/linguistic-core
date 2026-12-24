@@ -1,6 +1,6 @@
 # ADR-0044: Document-Local Reference Grounding, Reversible Entity Resolution, and Quantifier-Aware Comparison
 
-- **Status:** Accepted (Prototype)
+- **Status:** Superseded by [ADR-0049](0049-pure-vocabulary-pack-boundary.md) (historical runtime exploration preserved at git commit 43e4e32)
 - **Date:** 2026-12-23
 - **Relates to:** [ARCHITECTURE_V2.md](../ARCHITECTURE_V2.md), [ADR-0042](0042-multi-event-decomposition-and-reification.md), [ADR-0043](0043-deterministic-graph-comparison.md), [ADR-0045](0045-bitemporal-graded-comparison-and-syndication-dedup.md), [evaluation/uap_framing_study/REPORT.md](../../evaluation/uap_framing_study/REPORT.md)
 

@@ -1,58 +1,110 @@
-// Enforceable module boundaries for `src/linguistic_core/`.
+// Enforceable module boundaries covering all 22 modules in `src/linguistic_core/`.
 // Run `lockstep check arch gen` after edits to regenerate `.importlinter` and the Mermaid diagram in `arc42.md`.
 specification {
   element module
 }
 model {
   lc_contracts = module 'Shared contracts' {
-    description 'Core typed schemas and constants (linguistic_core.contracts)'
     metadata { python 'linguistic_core.contracts' }
   }
   lc_assets = module 'Packaged assets' {
-    description 'Offline wheel/checkout asset locator for packs and sumo_merge_kif.json (linguistic_core.packaged_assets)'
     metadata { python 'linguistic_core.packaged_assets' }
   }
   lc_compiler = module 'Pack compiler' {
-    description 'Glazing v2 compiler, ADR-0040 SUMO allowlist, and JSONL exporter (linguistic_core.glazing_compiler_v1)'
     metadata { python 'linguistic_core.glazing_compiler_v1' }
   }
   lc_states = module 'State relations' {
-    description 'Persistent state-relation schema and starter definitions (linguistic_core.state_relations_v1)'
     metadata { python 'linguistic_core.state_relations_v1' }
   }
   lc_sources = module 'Donor sources' {
-    description 'Donor source declarations and metadata (linguistic_core.linguistic_sources_v1)'
     metadata { python 'linguistic_core.linguistic_sources_v1' }
   }
   lc_roles = module 'Role definitions' {
-    description 'Predicate-local role schemas (linguistic_core.role_definition_v1)'
     metadata { python 'linguistic_core.role_definition_v1' }
   }
+  lc_role_lookup = module 'Role slots lookup' {
+    metadata { python 'linguistic_core.role_slots_lookup' }
+  }
+  lc_provenance = module 'Semantic provenance' {
+    metadata { python 'linguistic_core.semantic_provenance' }
+  }
   lc_query = module 'Offline v2 query API' {
-    description 'LinguisticCoreV2 loader, SHA-256 check, lookups, and roll_up() (linguistic_core.v2_query)'
     metadata { python 'linguistic_core.v2_query' }
   }
+  lc_verifier = module 'Multi-model verifier' {
+    metadata { python 'linguistic_core.multi_model_verifier_v1' }
+  }
+  lc_fn_proj = module 'FrameNet projection' {
+    metadata { python 'linguistic_core.framenet_projection_v1' }
+  }
+  lc_sumo_proj = module 'SUMO projection' {
+    metadata { python 'linguistic_core.sumo_projection_v1' }
+  }
+  lc_sumo_pub = module 'SUMO publication' {
+    metadata { python 'linguistic_core.sumo_publication_v1' }
+  }
+  lc_src_audit = module 'Source audit' {
+    metadata { python 'linguistic_core.linguistic_source_audit_v1' }
+  }
+  lc_src_proj = module 'Source projection' {
+    metadata { python 'linguistic_core.linguistic_source_projection_v1' }
+  }
+  lc_src_cov = module 'Source coverage' {
+    metadata { python 'linguistic_core.linguistic_source_coverage_v1' }
+  }
   lc_bundle = module 'Bundle & lineage' {
-    description 'Bundle assembly, provenance checks, and donor projections (linguistic_core.linguistic_bundle_v1)'
     metadata { python 'linguistic_core.linguistic_bundle_v1' }
   }
+  lc_rel_assert = module 'Relation assertions' {
+    metadata { python 'linguistic_core.relation_assertion_v1' }
+  }
+  lc_cons_prof = module 'Consumer profile' {
+    metadata { python 'linguistic_core.consumer_profile_v1' }
+  }
   lc_consumer = module 'Consumer projections' {
-    description 'Downstream consumer profile and role-assertion projections (linguistic_core.consumer_projection_v1)'
     metadata { python 'linguistic_core.consumer_projection_v1' }
+  }
+  lc_sem_const = module 'Semantic construction' {
+    metadata { python 'linguistic_core.semantic_construction_v1' }
+  }
+  lc_m4_acq = module 'M4 acquisition mapping' {
+    metadata { python 'linguistic_core.m4_acquisition_mapping_v1' }
   }
 
   lc_query -> lc_compiler 'uses compiled pack schemas'
   lc_query -> lc_assets 'locates bundled packs and Merge.kif'
   lc_query -> lc_states 'loads state-relation models'
+  lc_verifier -> lc_compiler 'verifies compiled pack mappings'
+  lc_fn_proj -> lc_sources 'reads FrameNet donor metadata'
+  lc_sumo_proj -> lc_sources 'reads SUMO donor metadata'
+  lc_sumo_pub -> lc_sumo_proj 'publishes approved SUMO projection'
+  lc_src_audit -> lc_fn_proj 'audits FrameNet projection'
+  lc_src_audit -> lc_sources 'reads donor source rules'
+  lc_src_proj -> lc_src_audit 'uses source audit results'
+  lc_src_proj -> lc_sources 'reads donor sources'
+  lc_src_cov -> lc_fn_proj 'measures FrameNet coverage'
+  lc_src_cov -> lc_src_proj 'measures source projection coverage'
+  lc_src_cov -> lc_sources 'reads donor sources'
+  lc_src_cov -> lc_sumo_proj 'measures SUMO coverage'
   lc_bundle -> lc_contracts 'uses shared contracts'
-  lc_bundle -> lc_assets 'locates packaged assets'
+  lc_bundle -> lc_fn_proj 'reads FrameNet projection'
   lc_bundle -> lc_sources 'reads donor source metadata'
+  lc_bundle -> lc_assets 'locates packaged assets'
+  lc_bundle -> lc_provenance 'verifies donor provenance'
+  lc_bundle -> lc_sumo_pub 'reads SUMO publication metadata'
+  lc_rel_assert -> lc_roles 'binds predicate-local roles'
+  lc_cons_prof -> lc_rel_assert 'profiles relation assertions'
+  lc_cons_prof -> lc_roles 'uses role definitions'
+  lc_consumer -> lc_cons_prof 'reads consumer profile'
+  lc_consumer -> lc_rel_assert 'projects relation assertions'
   lc_consumer -> lc_roles 'projects predicate-local roles'
+  lc_sem_const -> lc_contracts 'uses shared contracts'
+  lc_m4_acq -> lc_sem_const 'maps acquisition constructions'
 }
 views {
   view linguistic_core_modules {
-    title 'Enforced import boundaries inside src/linguistic_core'
-    include lc_contracts, lc_assets, lc_compiler, lc_states, lc_sources, lc_roles, lc_query, lc_bundle, lc_consumer
+    title 'Enforced import boundaries across all 22 modules in src/linguistic_core'
+    include *
     autoLayout TopBottom
   }
 }
