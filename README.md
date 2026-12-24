@@ -57,14 +57,13 @@ Downstream benchmark wins are not a prerequisite for building the foundation.
 - [`docs/index.md`](docs/index.md) — full documentation index:
   - [`docs/ARCHITECTURE_V2.md`](docs/ARCHITECTURE_V2.md) — plain-English architecture & design guide (`0.5.0`).
   - [`docs/USAGE_AND_API.md`](docs/USAGE_AND_API.md) — wheel installation, `linguistic-core` CLI, and Python API reference.
-  - [`docs/PACK_SCHEMA_V2.md`](docs/PACK_SCHEMA_V2.md) — exact JSONL pack schemas, provenance tags, and Jev build pipeline.
-  - [`docs/EVALUATION_SUMMARY.md`](docs/EVALUATION_SUMMARY.md) — consolidated scoreboard across all 9 v2 evaluations.
-  - [`docs/planning/IMPLEMENTATION_PLAN_V06.md`](docs/planning/IMPLEMENTATION_PLAN_V06.md) — concrete 7-packet 1-PR implementation plan for Stages 1–3 (`v0.6` roadmap).
-  - [`docs/diagrams/architecture_v2_explorer.html`](docs/diagrams/architecture_v2_explorer.html) — interactive browser-viewable architecture diagram.
-  - `docs/adr/` — accepted decisions (`ADR-0040` licensing, `ADR-0041` Jev SUMO routing, `ADR-0042` multi-event extraction, `ADR-0043` deterministic graph comparison, `ADR-0044` local reference grounding & quantified comparison, `ADR-0045` bi-temporal bounds, graded contradictions & syndication dedup, `ADR-0046` hybrid `sqlite-vec`/`fastembed` & event-first candidate generation, `ADR-0047` three-stage pipeline boundary, standards alignment & open failure modes, `ADR-0048` strict logical eligibility, explicit abstention & event identity).
+  - [`docs/PACK_SCHEMA_V2.md`](docs/PACK_SCHEMA_V2.md) — exact JSONL pack schemas, provenance tags, and pack build pipeline.
+  - [`docs/adr/0049-pure-vocabulary-pack-boundary.md`](docs/adr/0049-pure-vocabulary-pack-boundary.md) — `v0.6.0` pure vocabulary pack boundary (retiring in-repo LLM extraction, graph comparison, and entity resolution machinery).
+  - [`docs/EVALUATION_SUMMARY.md`](docs/EVALUATION_SUMMARY.md) — consolidated historical evaluation scoreboard.
+  - `docs/adr/` — accepted decisions (`ADR-0040` licensing, `ADR-0049` pure vocabulary pack boundary; historical runtime exploration ADRs `0041`–`0048` superseded per `ADR-0049`).
   - `docs/design/` — the living design (`SEMANTIC_PREDICATE_VOCABULARY.md`) and chronological decision log (`DESIGN_LOG.md`).
 - `ontology_packs/linguistic_core/` — versioned, SHA-256-verified compiled vocabulary packs (`0.1.0`–`0.5.0`).
-- `src/linguistic_core/` — `LinguisticCoreV2` query/roll-up API, `JevSumoRouter` (`jev_sumo_router.py`), `MultiEventExtractor` (`multi_event_extractor.py`), deterministic graded `compare_graphs()` (`graph_compare.py`), bi-temporal `dateparser` helper (`temporal.py`), reversible SQLite `EntityResolver` with `datasketch` syndication dedup, anti-bridge clustering, and optional `sqlite-vec`/`fastembed` hybrid retrieval (`entity_resolver.py`, ADR-0044/0045/0046), pack compiler, and donor projection contracts.
+- `src/linguistic_core/` — pure offline `LinguisticCoreV2` query/roll-up API (`v2_query.py`), clean IEEE SUMO `Merge.kif` asset loader (`packaged_assets.py`), pack compiler, bundle/provenance inspectors, and donor projection contracts (core dependencies: `pydantic` and `PyYAML` only).
 - `evaluation/` — retained v1 construction and v2 evaluation evidence (`jev_sumo_full_v1/`, `pack_050_verification/`, `milestone_b_multi_event/`, `milestone_c_poc/`, `milestone_d_wild_text/`, `real_wikipedia_eval/`, `uap_framing_study/`, `uap_resolver_prototype/`, `multitopic_20doc/`).
 - `experimental_grounding/` — separate, deferred grounded-word-meaning overview and probes (zero imports from `src/linguistic_core/`).
 - `scripts/` — CLI scripts for compiling, aligning, verifying, and benchmarking the pack.
@@ -108,50 +107,21 @@ compiled from **PropBank 3.4**, **FrameNet 1.7**, **VerbNet 3.4**, **WordNet 3.1
 - **1,595 FrameNet specificity-hierarchy edges** (`781` `Inherits from`, `556` `Uses`, `131` `Subframe of`, `127` `Perspective on`) with role-to-role transforms
 - **138 persistent state relations** (`state_relations.jsonl`: `35` CC0 Wikidata + `103` Jev-filtered factual `Merge.kif` SUMO relations covering kinship, mental attitudes, containment, physical measurements, and organizational states; `21` cross-linked via `28` links to `25` distinct PropBank predicates via `related_predicate_ids`)
 
-### Quickstart (`LinguisticCoreV2` & `JevSumoRouter`)
+### Quickstart (`LinguisticCoreV2`)
 
 ```python
-from linguistic_core import LinguisticCoreV2, JevSumoRouter, MultiEventExtractor, compare_graphs
+from linguistic_core import LinguisticCoreV2, installed_sumo_hierarchy_path
 
-lc = LinguisticCoreV2.load_default()                 # loads bundled 0.5.0 pack (wheel or checkout)
+lc = LinguisticCoreV2.load_default()                 # loads bundled 0.5.0 pack offline (wheel or checkout)
 lc.find_by_frame("Getting", include_subframes=True)   # 68 predicates (acquire.01, buy.01, ...)
 lc.find_by_alias("acquisition", pos="n")              # [acquire.01]
 lc.roll_up("lc:buy.01", max_depth=2)                  # Commerce_buy -> Getting -> Event + role maps
 lc.get_state_relation("P108")                         # lc.state:employer (SUMO: employs)
 lc.get_state_relation("lc.state:spouse")              # SUMO Merge.kif factual state
-
-# Self-contained Jev-only SUMO Merge.kif router (bundles polarity/modality/aspect in Call 1)
-router = JevSumoRouter.from_pack(lc)                  # auto-loads bundled SUMO Merge.kif DB
-res = router.route(
-    "After Q3 budget cuts, Acme gave Jane the ax on Friday.",
-    target="gave Jane the ax",
-)  # -> fire.02 | scope=(affirmed, actual, completed)
-
-# End-to-end multi-event extraction and deterministic cross-passage comparison
-extractor = MultiEventExtractor(lc, router)
-g1 = extractor.extract("Last quarter, Acme bought Beta.")
-g2 = extractor.extract("Acme's acquisition of Beta closed in March.")
-cmp = compare_graphs(lc, g1, g2)  # matches via rollup_frame:Getting with aligned roles & scope
+merge_kif_json = installed_sumo_hierarchy_path()      # clean IEEE SUMO Merge.kif hierarchy JSON
 ```
 
-Or run from the command line:
-
-```bash
-linguistic-core "Under antitrust pressure, Acme called off the merger with Beta."
-# or: uv run python -m linguistic_core "Under antitrust pressure, Acme called off the merger with Beta."
-```
-
-### Jev-Only SUMO `Merge.kif` Top-Down Router (`jev_sumo_router.py`) & Multi-Event Extractor (`multi_event_extractor.py`)
-
-`src/linguistic_core/jev_sumo_router.py` routes unseen sentences—or explicit
-`(target, context)` spans for contextualized idioms and nested multi-event
-reification—from SUMO `Entity` (`Process` / `Relation` / `Attribute`) down
-unmodified SUMO `Merge.kif` subclasses using OpenRouter's Jev decision endpoint
-(`POST /api/v1/decisions`, `~typesafe/jev-latest`), with zero keyword lookup
-and zero embeddings:
-- Bundles `top_kind` + `polarity` + `modality` + `aspect` in parallel in Call 1 (`6/6` on flagship scope contrasts; `7/7` on contextualized idioms and nested reification pairs in `evaluation/pack_050_verification/REPORT.md`).
-- Full-scale 66-pair benchmark (`evaluation/jev_sumo_full_v1/REPORT.md`): **`0.851 F1`** (`0.909` precision, `2` FPs) on the clean 62-pair subset (`0.784 F1` full 66) combining pure Jev top-1 predicate routing (`$0.00019`–`$0.00041`/sentence) with `claude-haiku-5.5` role/entity/scope extraction (`$0.0299` total for 66 pairs).
-- `src/linguistic_core/multi_event_extractor.py` (Milestone B, [ADR-0042](docs/adr/0042-multi-event-decomposition-and-reification.md)) wraps `JevSumoRouter` and `LinguisticCoreV2` with a pluggable surface mention decomposer and Jev role binder to extract validated multi-event / nested reification graphs directly from raw sentences or multi-sentence passages (`evaluation/milestone_b_multi_event/REPORT.md`).
+> **Note (`ADR-0049`):** `linguistic-core` (`v0.6.0`) is strictly a pure offline vocabulary pack and compiler/verification repository. Live extraction, entity resolution, and pairwise claim comparison live in consuming applications (such as `onto-canon6`); the earlier v2 runtime exploration snapshot remains preserved in git history at commit `43e4e32`.
 
 Earlier packs (`0.1.0`–`0.4.0`) remain under `ontology_packs/linguistic_core/`
 for backward compatibility with pinned consumers. See each pack's `manifest.yaml`

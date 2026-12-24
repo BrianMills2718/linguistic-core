@@ -19,16 +19,14 @@ linked from the design rather than copied into it.
 ## Read first
 
 - `README.md` — what is here and how to build it.
-- **`docs/index.md`** — complete documentation index (v2 guides, API reference, pack schema, evaluation scoreboard, interactive diagram, ADRs `0040`–`0048`).
-- **`docs/ARCHITECTURE_V2.md`** — plain-English guide to the current `0.5.0`
-  v2 pack, `LinguisticCoreV2` roll-up semantics, the Jev-only SUMO `Merge.kif`
-  router, `(target, context)` multi-event reification, and open gaps.
+- **`docs/index.md`** — complete documentation index (v2 pack guides, schema, evaluation history, ADRs `0040`–`0049`).
+- **`docs/adr/0049-pure-vocabulary-pack-boundary.md`** — current boundary decision (`v0.6.0`): `linguistic-core` is strictly a pure offline vocabulary pack and compiler/verification repo (zero LLM/Jev runtime, zero claim comparator, zero entity resolver).
 - **`docs/design/SEMANTIC_PREDICATE_VOCABULARY.md`** — the living design. What this
   vocabulary is becoming, what is settled, what is open, and where every piece
   of cited evidence lives. Read this before proposing any change to the pack's
   shape.
 - `docs/design/DESIGN_LOG.md` — what changed in that design and why.
-- `docs/adr/` — accepted decisions (`ADR-0040` licensing, `ADR-0041` Jev SUMO routing, `ADR-0042` multi-event extraction, `ADR-0043` deterministic graph comparison, `ADR-0044` local reference grounding & quantified comparison, `ADR-0045` bi-temporal bounds, graded contradictions & syndication dedup, `ADR-0046` hybrid `sqlite-vec`/`fastembed` & event-first candidate generation, `ADR-0047` three-stage pipeline boundary, standards alignment & open failure modes, `ADR-0048` strict logical eligibility, explicit abstention & event identity).
+- `docs/adr/` — accepted decisions (`ADR-0040` licensing, `ADR-0049` pure vocabulary pack boundary; historical runtime exploration ADRs `0041`–`0048` superseded per `ADR-0049`).
 
 ## Working rules
 

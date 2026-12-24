@@ -1,6 +1,6 @@
 # `linguistic-core` Documentation Index
 
-Entry point for all technical guides, architecture decisions, diagrams, evaluation scoreboards, and historical design records in `linguistic-core` (`v0.5.1` package / `linguistic_core@0.5.0` pack, ADRs `0040`–`0048`).
+Entry point for all technical guides, architecture decisions, evaluation history, and design records in `linguistic-core` (`v0.6.0` pure vocabulary pack / `linguistic_core@0.5.0` pack, ADRs `0040`–`0049`).
 
 ---
 
@@ -11,9 +11,8 @@ Entry point for all technical guides, architecture decisions, diagrams, evaluati
 | [ARCHITECTURE_V2.md](ARCHITECTURE_V2.md) | Plain-English overview of `linguistic_core@0.5.0`, `LinguisticCoreV2.roll_up()`, the Jev SUMO `Merge.kif` router, `MultiEventExtractor`, `EntityResolver`, graded bi-temporal `compare_graphs()`, milestones A–E, and open gaps. |
 | [USAGE_AND_API.md](USAGE_AND_API.md) | Installation (wheel & checkout), CLI (`linguistic-core`), and Python API reference with exact signatures and runnable examples for `LinguisticCoreV2`, `JevSumoRouter`, `MultiEventExtractor`, and `compare_graphs()`. |
 | [PACK_SCHEMA_V2.md](PACK_SCHEMA_V2.md) | Exact file schemas for `manifest.yaml` and the 5 JSONL files in `0.5.0`, provenance tags, `StateRelationV1` conventions, and the Jev build/rebuild pipeline. |
-| [EVALUATION_SUMMARY.md](EVALUATION_SUMMARY.md) | Consolidated scoreboard, costs, and lessons learned across all 9 v2 evaluations (including Milestone C, wild multi-paragraph text, live Wikipedia articles, the 5-source UAP framing study, the ADR-0044/0045 resolver prototype, and the 20-doc multi-topic ADR-0046 hybrid retrieval eval). |
-| [planning/IMPLEMENTATION_PLAN_V06.md](planning/IMPLEMENTATION_PLAN_V06.md) | Seven copy-pasteable 1-PR implementation packets (exact files, schemas, guardrails, acceptance tests, and commands) turning ADRs `0047`–`0048` into ready-to-execute work across Stages 1, 2, and 3. |
-| [diagrams/architecture_v2_explorer.html](diagrams/architecture_v2_explorer.html) | Self-contained interactive visual explorer covering `linguistic_core@0.5.0`, the Jev SUMO router, `MultiEventExtractor`, and Milestones A–D (open directly in any desktop browser; blue/orange/grey colorblind-safe palette). |
+| [EVALUATION_SUMMARY.md](EVALUATION_SUMMARY.md) | Consolidated historical scoreboard across the v2 runtime exploration evaluations. |
+| [diagrams/architecture_v2_explorer.html](diagrams/architecture_v2_explorer.html) | Historical interactive explorer for `linguistic_core@0.5.0` and the retired v2 runtime exploration. |
 
 ---
 
@@ -22,14 +21,15 @@ Entry point for all technical guides, architecture decisions, diagrams, evaluati
 | ADR | Status | Decision |
 | --- | --- | --- |
 | [ADR-0040](adr/0040-sumo-module-licensing-publish-under-open-terms.md) | Accepted | SUMO module allowlist (46 approved modules) and GPL-compatible open publication terms. |
-| [ADR-0041](adr/0041-jev-sumo-merge-kif-routing.md) | Accepted | Jev-only top-down routing over unmodified SUMO `Merge.kif` (and why raw embeddings / custom top-level domain redesign were set aside). |
-| [ADR-0042](adr/0042-multi-event-decomposition-and-reification.md) | Accepted | Three-stage `MultiEventExtractor` separating LLM surface span decomposition from Jev canonical predicate/scope/role grounding and `RelationAssertionV1` projection. |
-| [ADR-0043](adr/0043-deterministic-graph-comparison.md) | Accepted | Zero-LLM cross-passage `compare_assertions()` / `compare_graphs()` combining exact IDs, state cross-links, bounded `roll_up()`, FrameNet role alignment, `ScopeJudgmentV1`, and whole-token participant matching. |
-| [ADR-0044](adr/0044-local-reference-grounding-and-quantified-comparison.md) | Accepted (Prototype) | Document-local reference grounding (`antecedent_text`), reversible SQLite entity resolution (`EntityResolver`) with constrained clustering and separate directed relations, and quantifier/concept-aware comparison (`ResolutionSnapshotV1`). |
-| [ADR-0045](adr/0045-bitemporal-graded-comparison-and-syndication-dedup.md) | Accepted | Graphiti-style 4-timestamp bi-temporal intervals + `dateparser`, graded contradictions (`polarity_contradiction` vs. `overlap_tension` vs. `temporal_change`) with directed `subset`/`superset` rules, `datasketch` MinHash LSH syndication deduplication, and anti-bridge constrained clustering. |
-| [ADR-0046](adr/0046-hybrid-sqlite-vec-and-event-first-candidate-generation.md) | Accepted | Deduplicated name-weighted `entities_fts` BM25, optional `sqlite-vec` + `fastembed` (ONNX CPU) cosine KNN inside the same SQLite file (`linguistic-core[vector]`), and 3-channel event-first `generate_candidate_pairs()` (never auto-merges). |
-| [ADR-0047](adr/0047-three-stage-pipeline-standards-and-post-extraction-enrichment.md) | Accepted (Architecture & Roadmap) | Three-stage pipeline boundary (Pre-Extraction -> Immutable Extraction -> Revisable Post-Extraction Enrichment), alignment with FactBank / Generalized Quantifiers / ISO-TimeML / W3C ORG, Jev-preferred entity-matched fallback, and tracked open failure modes. |
-| [ADR-0048](adr/0048-logical-eligibility-explicit-abstention-and-event-identity.md) | Accepted | Strict logical eligibility gates (all aligned roles must match, factual modality required, `temporal_status`, same-polarity disjoint-year `temporal_change`), explicit `undecidable` abstention & lossy `roll_up()` propagation, `propose_event_pairs()` separation, and compiler role-uniqueness enforcement (Issue #33). |
+| [ADR-0041](adr/0041-jev-sumo-merge-kif-routing.md) | Superseded (`ADR-0049`) | Jev-only top-down routing over unmodified SUMO `Merge.kif` (runtime moved out of `linguistic-core`). |
+| [ADR-0042](adr/0042-multi-event-decomposition-and-reification.md) | Superseded (`ADR-0049`) | Three-stage `MultiEventExtractor` (runtime moved out of `linguistic-core`). |
+| [ADR-0043](adr/0043-deterministic-graph-comparison.md) | Superseded (`ADR-0049`) | Zero-LLM cross-passage `compare_assertions()` / `compare_graphs()` (runtime moved out of `linguistic-core`). |
+| [ADR-0044](adr/0044-local-reference-grounding-and-quantified-comparison.md) | Superseded (`ADR-0049`) | Document-local reference grounding and reversible SQLite `EntityResolver` (runtime moved out of `linguistic-core`). |
+| [ADR-0045](adr/0045-bitemporal-graded-comparison-and-syndication-dedup.md) | Superseded (`ADR-0049`) | Bi-temporal intervals, graded contradictions, and MinHash LSH syndication dedup (runtime moved out of `linguistic-core`). |
+| [ADR-0046](adr/0046-hybrid-sqlite-vec-and-event-first-candidate-generation.md) | Superseded (`ADR-0049`) | Hybrid `sqlite-vec`/`fastembed` retrieval and 3-channel candidate generation (runtime moved out of `linguistic-core`). |
+| [ADR-0047](adr/0047-three-stage-pipeline-standards-and-post-extraction-enrichment.md) | Superseded (`ADR-0049`) | Three-stage pipeline boundary and standards alignment (runtime moved out of `linguistic-core`). |
+| [ADR-0048](adr/0048-logical-eligibility-explicit-abstention-and-event-identity.md) | Superseded (`ADR-0049`) | Strict logical eligibility gates and explicit `undecidable` abstention (runtime moved out of `linguistic-core`; compiler role-uniqueness check retained). |
+| [ADR-0049](adr/0049-pure-vocabulary-pack-boundary.md) | **Accepted** | Pure offline vocabulary pack boundary (`v0.6.0`): retire in-repo LLM/Jev runtime, graph comparator, entity resolver, and temporal parser; keep only vocabulary packs, `LinguisticCoreV2`, clean IEEE `sumo_merge_kif.json`, and compiler/verification tooling (`pydantic` + `PyYAML` only). |
 
 ---
 

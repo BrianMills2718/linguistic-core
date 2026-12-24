@@ -4,20 +4,15 @@ build-backend = "hatchling.build"
 
 [project]
 name = "linguistic-core"
-version = "0.5.1"
-description = "SUMO/PropBank/FrameNet-derived predicate vocabulary pack, compiler, and donor-mapping verification tooling"
+version = "0.6.0"
+description = "Pure offline SUMO/PropBank/FrameNet/VerbNet/WordNet/Wikidata predicate vocabulary pack, compiler, and verification tooling"
 readme = "README.md"
 license = "GPL-3.0-only"
 requires-python = ">=3.11"
 dependencies = [
-  "datasketch>=2.1.0",
-  "dateparser>=1.5.1",
   "pydantic>=2.8.0",
   "PyYAML>=6.0.1",
 ]
-
-[project.scripts]
-linguistic-core = "linguistic_core.multi_event_extractor:main"
 
 [project.optional-dependencies]
 glazing = [
@@ -29,10 +24,6 @@ review = [
 dev = [
   "pytest>=8.0",
   "jsonschema>=4.0",
-]
-vector = [
-    "fastembed>=0.10.0",
-    "sqlite-vec>=0.1.9",
 ]
 
 [tool.hatch.metadata]
