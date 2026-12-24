@@ -1,0 +1,39 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "apply_patch|Edit|Write|Bash|shell|exec_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "uvx --from git+https://github.com/BrianMills2718/agentic-engineering-system-canonical@8a4679701b83c098e2c714b0470cb06f2deefe11 lockstep-hook --client codex",
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "apply_patch|Edit|Write|Bash|shell|exec_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "uvx --from git+https://github.com/BrianMills2718/agentic-engineering-system-canonical@8a4679701b83c098e2c714b0470cb06f2deefe11 lockstep refresh --client codex",
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "uvx --from git+https://github.com/BrianMills2718/agentic-engineering-system-canonical@8a4679701b83c098e2c714b0470cb06f2deefe11 lockstep session-start --client codex",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

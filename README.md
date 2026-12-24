@@ -33,6 +33,7 @@ The earlier dated baseline is historical.
 
 ## Start here
 
+- **[`docs/INDEX.md`](docs/INDEX.md)** — auto-generated plain-English routing front door (goal, architecture & visual module diagram, decisions, open questions, Projection Flow Map, and link to [`docs/generated/files.md`](docs/generated/files.md)).
 - **`docs/ARCHITECTURE_V2.md`** — concise plain-English guide to the current
   `linguistic_core@0.5.0` pack layout, `LinguisticCoreV2` roll-up rules, the
   Jev-only SUMO `Merge.kif` top-down router, `(target, context)` multi-event
@@ -54,9 +55,12 @@ Downstream benchmark wins are not a prerequisite for building the foundation.
 
 ## What's here
 
-- [`docs/index.md`](docs/index.md) — full documentation index:
+- [`docs/GUIDE.md`](docs/GUIDE.md) — full technical reading guide (v2 pack guides, schema, evaluation history, and ADRs `0040`–`0049`):
+  - [`docs/architecture/arc42.md`](docs/architecture/arc42.md) & [`docs/architecture/model.c4`](docs/architecture/model.c4) — arc42 architecture overview and enforceable module boundary diagram.
+  - [`docs/decisions/DECISIONS.md`](docs/decisions/DECISIONS.md) — single living register of active decisions and ruled-out options.
+  - [`docs/REVIEW_BRIEF.md`](docs/REVIEW_BRIEF.md) — current-state review briefing and verified test evidence.
   - [`docs/ARCHITECTURE_V2.md`](docs/ARCHITECTURE_V2.md) — plain-English architecture & design guide (`0.5.0`).
-  - [`docs/USAGE_AND_API.md`](docs/USAGE_AND_API.md) — wheel installation, `linguistic-core` CLI, and Python API reference.
+  - [`docs/USAGE_AND_API.md`](docs/USAGE_AND_API.md) — wheel installation and offline Python API reference.
   - [`docs/PACK_SCHEMA_V2.md`](docs/PACK_SCHEMA_V2.md) — exact JSONL pack schemas, provenance tags, and pack build pipeline.
   - [`docs/adr/0049-pure-vocabulary-pack-boundary.md`](docs/adr/0049-pure-vocabulary-pack-boundary.md) — `v0.6.0` pure vocabulary pack boundary (retiring in-repo LLM extraction, graph comparison, and entity resolution machinery).
   - [`docs/EVALUATION_SUMMARY.md`](docs/EVALUATION_SUMMARY.md) — consolidated historical evaluation scoreboard.
@@ -67,7 +71,7 @@ Downstream benchmark wins are not a prerequisite for building the foundation.
 - `evaluation/` — retained v1 construction and v2 evaluation evidence (`jev_sumo_full_v1/`, `pack_050_verification/`, `milestone_b_multi_event/`, `milestone_c_poc/`, `milestone_d_wild_text/`, `real_wikipedia_eval/`, `uap_framing_study/`, `uap_resolver_prototype/`, `multitopic_20doc/`).
 - `experimental_grounding/` — separate, deferred grounded-word-meaning overview and probes (zero imports from `src/linguistic_core/`).
 - `scripts/` — CLI scripts for compiling, aligning, verifying, and benchmarking the pack.
-- `tests/` — standalone test suite (`215 passed, 8 skipped`).
+- `tests/` — standalone test suite (`184 passed, 8 skipped`).
 
 ## Licensing and attribution
 

@@ -1,0 +1,133 @@
+# Generated from docs/architecture/*.c4 by `lockstep check arch gen`. Do not edit by hand.
+
+[importlinter]
+root_packages =
+    linguistic_core
+
+[importlinter:contract:linguistic_core.consumer_projection_v1]
+name = linguistic_core.consumer_projection_v1 imports only what the diagram allows
+type = forbidden
+source_modules = linguistic_core.consumer_projection_v1
+forbidden_modules =
+    linguistic_core.contracts
+    linguistic_core.glazing_compiler_v1
+    linguistic_core.linguistic_bundle_v1
+    linguistic_core.linguistic_sources_v1
+    linguistic_core.packaged_assets
+    linguistic_core.state_relations_v1
+    linguistic_core.v2_query
+allow_indirect_imports = True
+
+[importlinter:contract:linguistic_core.contracts]
+name = linguistic_core.contracts imports only what the diagram allows
+type = forbidden
+source_modules = linguistic_core.contracts
+forbidden_modules =
+    linguistic_core.consumer_projection_v1
+    linguistic_core.glazing_compiler_v1
+    linguistic_core.linguistic_bundle_v1
+    linguistic_core.linguistic_sources_v1
+    linguistic_core.packaged_assets
+    linguistic_core.role_definition_v1
+    linguistic_core.state_relations_v1
+    linguistic_core.v2_query
+allow_indirect_imports = True
+
+[importlinter:contract:linguistic_core.glazing_compiler_v1]
+name = linguistic_core.glazing_compiler_v1 imports only what the diagram allows
+type = forbidden
+source_modules = linguistic_core.glazing_compiler_v1
+forbidden_modules =
+    linguistic_core.consumer_projection_v1
+    linguistic_core.contracts
+    linguistic_core.linguistic_bundle_v1
+    linguistic_core.linguistic_sources_v1
+    linguistic_core.packaged_assets
+    linguistic_core.role_definition_v1
+    linguistic_core.state_relations_v1
+    linguistic_core.v2_query
+allow_indirect_imports = True
+
+[importlinter:contract:linguistic_core.linguistic_bundle_v1]
+name = linguistic_core.linguistic_bundle_v1 imports only what the diagram allows
+type = forbidden
+source_modules = linguistic_core.linguistic_bundle_v1
+forbidden_modules =
+    linguistic_core.consumer_projection_v1
+    linguistic_core.glazing_compiler_v1
+    linguistic_core.role_definition_v1
+    linguistic_core.state_relations_v1
+    linguistic_core.v2_query
+allow_indirect_imports = True
+
+[importlinter:contract:linguistic_core.linguistic_sources_v1]
+name = linguistic_core.linguistic_sources_v1 imports only what the diagram allows
+type = forbidden
+source_modules = linguistic_core.linguistic_sources_v1
+forbidden_modules =
+    linguistic_core.consumer_projection_v1
+    linguistic_core.contracts
+    linguistic_core.glazing_compiler_v1
+    linguistic_core.linguistic_bundle_v1
+    linguistic_core.packaged_assets
+    linguistic_core.role_definition_v1
+    linguistic_core.state_relations_v1
+    linguistic_core.v2_query
+allow_indirect_imports = True
+
+[importlinter:contract:linguistic_core.packaged_assets]
+name = linguistic_core.packaged_assets imports only what the diagram allows
+type = forbidden
+source_modules = linguistic_core.packaged_assets
+forbidden_modules =
+    linguistic_core.consumer_projection_v1
+    linguistic_core.contracts
+    linguistic_core.glazing_compiler_v1
+    linguistic_core.linguistic_bundle_v1
+    linguistic_core.linguistic_sources_v1
+    linguistic_core.role_definition_v1
+    linguistic_core.state_relations_v1
+    linguistic_core.v2_query
+allow_indirect_imports = True
+
+[importlinter:contract:linguistic_core.role_definition_v1]
+name = linguistic_core.role_definition_v1 imports only what the diagram allows
+type = forbidden
+source_modules = linguistic_core.role_definition_v1
+forbidden_modules =
+    linguistic_core.consumer_projection_v1
+    linguistic_core.contracts
+    linguistic_core.glazing_compiler_v1
+    linguistic_core.linguistic_bundle_v1
+    linguistic_core.linguistic_sources_v1
+    linguistic_core.packaged_assets
+    linguistic_core.state_relations_v1
+    linguistic_core.v2_query
+allow_indirect_imports = True
+
+[importlinter:contract:linguistic_core.state_relations_v1]
+name = linguistic_core.state_relations_v1 imports only what the diagram allows
+type = forbidden
+source_modules = linguistic_core.state_relations_v1
+forbidden_modules =
+    linguistic_core.consumer_projection_v1
+    linguistic_core.contracts
+    linguistic_core.glazing_compiler_v1
+    linguistic_core.linguistic_bundle_v1
+    linguistic_core.linguistic_sources_v1
+    linguistic_core.packaged_assets
+    linguistic_core.role_definition_v1
+    linguistic_core.v2_query
+allow_indirect_imports = True
+
+[importlinter:contract:linguistic_core.v2_query]
+name = linguistic_core.v2_query imports only what the diagram allows
+type = forbidden
+source_modules = linguistic_core.v2_query
+forbidden_modules =
+    linguistic_core.consumer_projection_v1
+    linguistic_core.contracts
+    linguistic_core.linguistic_bundle_v1
+    linguistic_core.linguistic_sources_v1
+    linguistic_core.role_definition_v1
+allow_indirect_imports = True

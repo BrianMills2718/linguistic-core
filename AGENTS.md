@@ -18,9 +18,10 @@ linked from the design rather than copied into it.
 
 ## Read first
 
+- **[`docs/INDEX.md`](docs/INDEX.md)** — auto-generated routing front door (goal, architecture diagram, decisions, open questions, Projection Flow Map, and [`docs/generated/files.md`](docs/generated/files.md); never edit directly, rebuilt by `lockstep check project`).
 - `README.md` — what is here and how to build it.
-- **`docs/index.md`** — complete documentation index (v2 pack guides, schema, evaluation history, ADRs `0040`–`0049`).
-- **`docs/adr/0049-pure-vocabulary-pack-boundary.md`** — current boundary decision (`v0.6.0`): `linguistic-core` is strictly a pure offline vocabulary pack and compiler/verification repo (zero LLM/Jev runtime, zero claim comparator, zero entity resolver).
+- **`docs/GUIDE.md`** — complete technical reading guide (v2 pack guides, schema, evaluation history, ADRs `0040`–`0049`).
+- **`docs/decisions/DECISIONS.md`** — single living decision register (`ADR-0040` licensing, `ADR-0049` pure vocabulary pack boundary, and ruled-out runtime options).
 - **`docs/design/SEMANTIC_PREDICATE_VOCABULARY.md`** — the living design. What this
   vocabulary is becoming, what is settled, what is open, and where every piece
   of cited evidence lives. Read this before proposing any change to the pack's

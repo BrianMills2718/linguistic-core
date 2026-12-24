@@ -5,7 +5,7 @@ This document is the plain-English technical guide to the `linguistic-core` pure
 - For the `v0.6.0` pure vocabulary pack boundary (retiring in-repo LLM/Jev routing, multi-event extraction, graph comparison, and entity resolution), see [ADR-0049](adr/0049-pure-vocabulary-pack-boundary.md).
 - For SUMO module licensing rules, see [ADR-0040](adr/0040-sumo-module-licensing-publish-under-open-terms.md). **Licensing reminder:** although individual rows carry `CC0-1.0` (Wikidata) or `IEEE-SUMO` (`Merge.kif`) source tags, the combined `0.5.0` pack derives from PropBank (`CC BY-SA 4.0`) and GPL SUMO modules and must be distributed under GPL-3.0-compatible open terms per ADR-0040.
 - For the project's broader goals, formal semantic contract, and v1 (`0.3.3`) construction lineage, see [docs/design/SEMANTIC_PREDICATE_VOCABULARY.md](design/SEMANTIC_PREDICATE_VOCABULARY.md) and [docs/design/DESIGN_LOG.md](design/DESIGN_LOG.md).
-- For the full documentation index, Python API reference, pack schema, and historical evaluation records, see [docs/index.md](index.md), [USAGE_AND_API.md](USAGE_AND_API.md), [PACK_SCHEMA_V2.md](PACK_SCHEMA_V2.md), and [EVALUATION_SUMMARY.md](EVALUATION_SUMMARY.md).
+- For the auto-generated routing index, reading guide, Python API reference, pack schema, and historical evaluation records, see [docs/INDEX.md](INDEX.md), [docs/GUIDE.md](GUIDE.md), [USAGE_AND_API.md](USAGE_AND_API.md), [PACK_SCHEMA_V2.md](PACK_SCHEMA_V2.md), and [EVALUATION_SUMMARY.md](EVALUATION_SUMMARY.md).
 
 ---
 
