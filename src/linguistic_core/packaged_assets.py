@@ -34,6 +34,12 @@ def installed_linguistic_trace_adjuncts_root() -> Path:
     return _repo_root_fallback() / "linguistic_trace_adjuncts"
 
 
+def installed_pack_root() -> Path:
+    """Return the path to the bundled `ontology_packs/linguistic_core/` directory."""
+
+    return installed_ontology_packs_root() / "linguistic_core"
+
+
 def installed_pack_dir(version: str = "0.5.0") -> Path:
     """Return the path to a specific compiled `linguistic_core` pack version."""
 

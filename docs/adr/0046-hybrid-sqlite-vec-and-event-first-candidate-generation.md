@@ -1,6 +1,6 @@
 # ADR-0046: Hybrid BM25, Optional `sqlite-vec`/`fastembed` KNN, and Event-First Candidate Generation
 
-- **Status:** Accepted
+- **Status:** Superseded by [ADR-0049](0049-pure-vocabulary-pack-boundary.md) (historical runtime exploration preserved at git commit 43e4e32)
 - **Date:** 2026-12-23
 - **Relates to:** [ARCHITECTURE_V2.md](../ARCHITECTURE_V2.md), [ADR-0044](0044-local-reference-grounding-and-quantified-comparison.md), [ADR-0045](0045-bitemporal-graded-comparison-and-syndication-dedup.md), [ADR-0047](0047-three-stage-pipeline-standards-and-post-extraction-enrichment.md), [evaluation/multitopic_20doc/REPORT.md](../../evaluation/multitopic_20doc/REPORT.md)
 

@@ -112,13 +112,15 @@ On load, `LinguisticCoreV2.load(pack_dir, verify_hashes=True)` computes the SHA-
 ```
 - `138` rows total: `35` CC0 Wikidata properties (`source="wikidata_cc0"`) + `103` factual `Merge.kif` binary relations (`source="sumo_merge_kif"`, `license="IEEE-SUMO"`).
 - `21` state relations carry domain-scoped `related_predicate_ids` (`28` total cross-links) linking equivalent PropBank predicates to standing states.
-- When `MultiEventExtractor` binds arguments to a state relation, it uses deterministic synthetic role IDs: `lc.state.roledef.<slug>.<subject_role>` and `lc.state.roledef.<slug>.<object_role>`.
+- Consumers binding arguments to a state relation use deterministic synthetic role IDs: `lc.state.roledef.<slug>.<subject_role>` and `lc.state.roledef.<slug>.<object_role>` (formerly emitted by the retired `MultiEventExtractor` at commit `43e4e32`).
 
 ---
 
-## 3. Rebuilding `0.5.0` from `0.4.0`
+## 3. Rebuilding `0.5.0` from `0.4.0` (Historical `43e4e32`-era Build Scripts)
 
-`0.5.0` is assembled deterministically from `0.4.0` + four Jev checkpoint JSONL files in gitignored `out/`:
+> **Build-script note (`ADR-0049`):** The five Jev enrichment and pack-assembly scripts below import `linguistic_core.jev_sumo_router`, which was retired from `main` in `v0.6.0` (preserved at git commit `43e4e32`). Re-running these offline build scripts from scratch requires checking out `43e4e32` (or providing a compatible router client).
+
+`0.5.0` was assembled deterministically from `0.4.0` + four Jev checkpoint JSONL files in gitignored `out/`:
 
 1. **Multi-label SUMO `Merge.kif` index (`9,435` predicates, `~$0.59`):**
    ```bash

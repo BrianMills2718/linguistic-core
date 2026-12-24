@@ -25,13 +25,13 @@ CANDIDATE_PARSE_REJECT index=0 details=source_meaning_id: string_pattern_mismatc
 call_llm_structured attempt 2/3 failed (retrying in 2.9s, source=none): Pydantic validation failed on provider-accepted response: 1 error(s). First: Value error, candidate[0] failed extraction validation: source_meaning_id: string_pattern_mismatch; : value_error: Value error, role 'theme' requires an entity of type lc:sumo_type.Entity
 CANDIDATE_PARSE_REJECT index=0 details=source_meaning_id: string_pattern_mismatch; : value_error: Value error, role 'recipient' requires an entity of type lc:sumo_type.CognitiveAgent
 Traceback (most recent call last):
-  File "/home/brian/code/onto-canon6/.venv/lib/python3.12/site-packages/llm_client/execution/structured_runtime.py", line 1763, in _invoke_native_schema_attempt
+  File "<venv>/lib/python3.12/site-packages/llm_client/execution/structured_runtime.py", line 1763, in _invoke_native_schema_attempt
     parsed = _robust_validate_json(response_model, raw_content)
              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/brian/code/onto-canon6/.venv/lib/python3.12/site-packages/llm_client/execution/structured_runtime.py", line 394, in _robust_validate_json
+  File "<venv>/lib/python3.12/site-packages/llm_client/execution/structured_runtime.py", line 394, in _robust_validate_json
     return response_model.model_validate_json(raw_content)
            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/brian/code/onto-canon6/.venv/lib/python3.12/site-packages/pydantic/main.py", line 782, in model_validate_json
+  File "<venv>/lib/python3.12/site-packages/pydantic/main.py", line 782, in model_validate_json
     return cls.__pydantic_validator__.validate_json(
            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 pydantic_core._pydantic_core.ValidationError: 1 validation error for CompactProfileResponse_4d6675b9693b
@@ -41,41 +41,41 @@ pydantic_core._pydantic_core.ValidationError: 1 validation error for CompactProf
 The above exception was the direct cause of the following exception:
 
 Traceback (most recent call last):
-  File "/home/brian/code/onto-canon6/.venv/lib/python3.12/site-packages/llm_client/execution/structured_runtime.py", line 2233, in _call_llm_structured_impl
+  File "<venv>/lib/python3.12/site-packages/llm_client/execution/structured_runtime.py", line 2233, in _call_llm_structured_impl
     return cast(tuple[T, LLMCallResult], run_sync_with_fallback(
                                          ^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/brian/code/onto-canon6/.venv/lib/python3.12/site-packages/llm_client/execution/execution_kernel.py", line 251, in run_sync_with_fallback
+  File "<venv>/lib/python3.12/site-packages/llm_client/execution/execution_kernel.py", line 251, in run_sync_with_fallback
     return execute_model(model_idx, current_model)
            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/brian/code/onto-canon6/.venv/lib/python3.12/site-packages/llm_client/execution/structured_runtime.py", line 1894, in _execute_model
+  File "<venv>/lib/python3.12/site-packages/llm_client/execution/structured_runtime.py", line 1894, in _execute_model
     return cast(tuple[T, LLMCallResult], run_sync_with_retry(
                                          ^^^^^^^^^^^^^^^^^^^^
-  File "/home/brian/code/onto-canon6/.venv/lib/python3.12/site-packages/llm_client/execution/execution_kernel.py", line 94, in run_sync_with_retry
+  File "<venv>/lib/python3.12/site-packages/llm_client/execution/execution_kernel.py", line 94, in run_sync_with_retry
     result = invoke(attempt)
              ^^^^^^^^^^^^^^^
-  File "/home/brian/code/onto-canon6/.venv/lib/python3.12/site-packages/llm_client/execution/structured_runtime.py", line 1773, in _invoke_native_schema_attempt
+  File "<venv>/lib/python3.12/site-packages/llm_client/execution/structured_runtime.py", line 1773, in _invoke_native_schema_attempt
     raise retry_exc from ve
 llm_client.execution.structured_runtime._StructuredValidationRetry: Pydantic validation failed on provider-accepted response: 1 error(s). First: Value error, candidate[0] failed extraction validation: source_meaning_id: string_pattern_mismatch; : value_error: Value error, role 'recipient' requires an entity of type lc:sumo_type.CognitiveAgent
 
 The above exception was the direct cause of the following exception:
 
 Traceback (most recent call last):
-  File "/home/brian/code/onto-canon6/src/onto_canon6/pipeline/text_extraction.py", line 2528, in execute_prepared_candidate_run
+  File "<home>/code/onto-canon6/src/onto_canon6/pipeline/text_extraction.py", line 2528, in execute_prepared_candidate_run
     response, meta = llm_client_api.call_llm_structured(
                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/brian/code/onto-canon6/.venv/lib/python3.12/site-packages/data_contracts/decorator.py", line 195, in wrapper
+  File "<venv>/lib/python3.12/site-packages/data_contracts/decorator.py", line 195, in wrapper
     result = _validated_output(func(*validated_args, **validated_kwargs))
                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/brian/code/onto-canon6/.venv/lib/python3.12/site-packages/llm_client/core/client.py", line 689, in call_llm_structured
+  File "<venv>/lib/python3.12/site-packages/llm_client/core/client.py", line 689, in call_llm_structured
     return _run_sync_public_call(
            ^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/brian/code/onto-canon6/.venv/lib/python3.12/site-packages/llm_client/execution/call_wrappers.py", line 218, in _run_sync_public_call
+  File "<venv>/lib/python3.12/site-packages/llm_client/execution/call_wrappers.py", line 218, in _run_sync_public_call
     result = invoke(runtime_kwargs)
              ^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/brian/code/onto-canon6/.venv/lib/python3.12/site-packages/llm_client/core/client.py", line 695, in <lambda>
+  File "<venv>/lib/python3.12/site-packages/llm_client/core/client.py", line 695, in <lambda>
     invoke=lambda runtime_kwargs: _call_llm_structured_impl(
                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/brian/code/onto-canon6/.venv/lib/python3.12/site-packages/llm_client/execution/structured_runtime.py", line 2266, in _call_llm_structured_impl
+  File "<venv>/lib/python3.12/site-packages/llm_client/execution/structured_runtime.py", line 2266, in _call_llm_structured_impl
     raise public_error from terminal_error
 llm_client.core.errors.LLMError: Pydantic validation failed on provider-accepted response: 1 error(s). First: Value error, candidate[0] failed extraction validation: source_meaning_id: string_pattern_mismatch; : value_error: Value error, role 'recipient' requires an entity of type lc:sumo_type.CognitiveAgent
 
@@ -85,10 +85,10 @@ Traceback (most recent call last):
   File "/tmp/claude-1000/-home-brian-code/e7472338-62eb-4915-bdc4-0e29259e6ad9/scratchpad/neg_probe_n3.py", line 30, in <module>
     run = svc.extract_candidate_run(
           ^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/brian/code/onto-canon6/src/onto_canon6/pipeline/text_extraction.py", line 2685, in extract_candidate_run
+  File "<home>/code/onto-canon6/src/onto_canon6/pipeline/text_extraction.py", line 2685, in extract_candidate_run
     return self.execute_prepared_candidate_run(prepared)
            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/brian/code/onto-canon6/src/onto_canon6/pipeline/text_extraction.py", line 2539, in execute_prepared_candidate_run
+  File "<home>/code/onto-canon6/src/onto_canon6/pipeline/text_extraction.py", line 2539, in execute_prepared_candidate_run
     raise ExtractionError(f"llm_client text extraction failed: {exc}") from exc
 onto_canon6.pipeline.text_extraction.ExtractionError: llm_client text extraction failed: Pydantic validation failed on provider-accepted response: 1 error(s). First: Value error, candidate[0] failed extraction validation: source_meaning_id: string_pattern_mismatch; : value_error: Value error, role 'recipient' requires an entity of type lc:sumo_type.CognitiveAgent
 {"version": "0.3.3-neg", "text": "Acme will not acquire Beta.", "run": 0, "n_candidates": null, "error": "ExtractionError: llm_client text extraction failed: Pydantic validation failed on provider-accepted response: 1 error(s). First: Value error, candidate[0] failed extraction validation: source_meaning_id: string_pattern_mismatch; : value_error: Value error, role 'recipient' requires an entity of type"}

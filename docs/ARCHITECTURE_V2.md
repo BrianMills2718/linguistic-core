@@ -23,7 +23,7 @@ This document is the plain-English technical guide to the `linguistic-core` pure
 | `src/linguistic_core/state_relations_v1.py` | Persistent state-relation schema (`StateRelationV1`) and the 35 curated CC0 Wikidata starter relations. |
 | `src/linguistic_core/relation_assertion_v1.py` | Candidate M4 reification schema (`RelationAssertionV1`, `FillerRefV1`) for structured role/event assertions. |
 | `src/linguistic_core/linguistic_bundle_v1.py` & `semantic_provenance.py` | Bundle inspection, lineage verification, and donor provenance contracts consumed by downstream platforms. |
-| `scripts/export_clean_sumo_merge.py` & `scripts/build_pack_050.py` | Offline export and pack compilation scripts. |
+| `scripts/export_clean_sumo_merge.py` & `scripts/build_pack_050.py` | Clean IEEE SUMO export script; `build_pack_050.py` and the `build_jev_*` scripts are `43e4e32`-era offline build scripts (requiring the retired `jev_sumo_router` snapshot at `43e4e32` to re-run). |
 | `evaluation/` | Retained historical construction and runtime exploration evidence (the earlier v2 runtime modules themselves are preserved in git history at commit `43e4e32`). |
 
 ---

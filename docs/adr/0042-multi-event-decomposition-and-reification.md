@@ -1,6 +1,6 @@
 # ADR-0042: Three-Stage Multi-Event Decomposition and Reification (`MultiEventExtractor`)
 
-- **Status:** Accepted
+- **Status:** Superseded by [ADR-0049](0049-pure-vocabulary-pack-boundary.md) (historical runtime exploration preserved at git commit 43e4e32)
 - **Date:** 2026-12-21
 - **Relates to:** [ARCHITECTURE_V2.md](../ARCHITECTURE_V2.md), [ADR-0041](0041-jev-sumo-merge-kif-routing.md), [ADR-0044](0044-local-reference-grounding-and-quantified-comparison.md), [evaluation/milestone_b_multi_event/REPORT.md](../../evaluation/milestone_b_multi_event/REPORT.md)
 

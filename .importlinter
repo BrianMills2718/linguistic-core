@@ -4,17 +4,54 @@
 root_packages =
     linguistic_core
 
+[importlinter:contract:linguistic_core.consumer_profile_v1]
+name = linguistic_core.consumer_profile_v1 imports only what the diagram allows
+type = forbidden
+source_modules = linguistic_core.consumer_profile_v1
+forbidden_modules =
+    linguistic_core.consumer_projection_v1
+    linguistic_core.contracts
+    linguistic_core.framenet_projection_v1
+    linguistic_core.glazing_compiler_v1
+    linguistic_core.linguistic_bundle_v1
+    linguistic_core.linguistic_source_audit_v1
+    linguistic_core.linguistic_source_coverage_v1
+    linguistic_core.linguistic_source_projection_v1
+    linguistic_core.linguistic_sources_v1
+    linguistic_core.m4_acquisition_mapping_v1
+    linguistic_core.multi_model_verifier_v1
+    linguistic_core.packaged_assets
+    linguistic_core.role_slots_lookup
+    linguistic_core.semantic_construction_v1
+    linguistic_core.semantic_provenance
+    linguistic_core.state_relations_v1
+    linguistic_core.sumo_projection_v1
+    linguistic_core.sumo_publication_v1
+    linguistic_core.v2_query
+allow_indirect_imports = True
+
 [importlinter:contract:linguistic_core.consumer_projection_v1]
 name = linguistic_core.consumer_projection_v1 imports only what the diagram allows
 type = forbidden
 source_modules = linguistic_core.consumer_projection_v1
 forbidden_modules =
     linguistic_core.contracts
+    linguistic_core.framenet_projection_v1
     linguistic_core.glazing_compiler_v1
     linguistic_core.linguistic_bundle_v1
+    linguistic_core.linguistic_source_audit_v1
+    linguistic_core.linguistic_source_coverage_v1
+    linguistic_core.linguistic_source_projection_v1
     linguistic_core.linguistic_sources_v1
+    linguistic_core.m4_acquisition_mapping_v1
+    linguistic_core.multi_model_verifier_v1
     linguistic_core.packaged_assets
+    linguistic_core.role_slots_lookup
+    linguistic_core.semantic_construction_v1
+    linguistic_core.semantic_provenance
     linguistic_core.state_relations_v1
+    linguistic_core.sumo_projection_v1
+    linguistic_core.sumo_publication_v1
     linguistic_core.v2_query
 allow_indirect_imports = True
 
@@ -23,13 +60,53 @@ name = linguistic_core.contracts imports only what the diagram allows
 type = forbidden
 source_modules = linguistic_core.contracts
 forbidden_modules =
+    linguistic_core.consumer_profile_v1
     linguistic_core.consumer_projection_v1
+    linguistic_core.framenet_projection_v1
     linguistic_core.glazing_compiler_v1
     linguistic_core.linguistic_bundle_v1
+    linguistic_core.linguistic_source_audit_v1
+    linguistic_core.linguistic_source_coverage_v1
+    linguistic_core.linguistic_source_projection_v1
     linguistic_core.linguistic_sources_v1
+    linguistic_core.m4_acquisition_mapping_v1
+    linguistic_core.multi_model_verifier_v1
     linguistic_core.packaged_assets
+    linguistic_core.relation_assertion_v1
     linguistic_core.role_definition_v1
+    linguistic_core.role_slots_lookup
+    linguistic_core.semantic_construction_v1
+    linguistic_core.semantic_provenance
     linguistic_core.state_relations_v1
+    linguistic_core.sumo_projection_v1
+    linguistic_core.sumo_publication_v1
+    linguistic_core.v2_query
+allow_indirect_imports = True
+
+[importlinter:contract:linguistic_core.framenet_projection_v1]
+name = linguistic_core.framenet_projection_v1 imports only what the diagram allows
+type = forbidden
+source_modules = linguistic_core.framenet_projection_v1
+forbidden_modules =
+    linguistic_core.consumer_profile_v1
+    linguistic_core.consumer_projection_v1
+    linguistic_core.contracts
+    linguistic_core.glazing_compiler_v1
+    linguistic_core.linguistic_bundle_v1
+    linguistic_core.linguistic_source_audit_v1
+    linguistic_core.linguistic_source_coverage_v1
+    linguistic_core.linguistic_source_projection_v1
+    linguistic_core.m4_acquisition_mapping_v1
+    linguistic_core.multi_model_verifier_v1
+    linguistic_core.packaged_assets
+    linguistic_core.relation_assertion_v1
+    linguistic_core.role_definition_v1
+    linguistic_core.role_slots_lookup
+    linguistic_core.semantic_construction_v1
+    linguistic_core.semantic_provenance
+    linguistic_core.state_relations_v1
+    linguistic_core.sumo_projection_v1
+    linguistic_core.sumo_publication_v1
     linguistic_core.v2_query
 allow_indirect_imports = True
 
@@ -38,13 +115,26 @@ name = linguistic_core.glazing_compiler_v1 imports only what the diagram allows
 type = forbidden
 source_modules = linguistic_core.glazing_compiler_v1
 forbidden_modules =
+    linguistic_core.consumer_profile_v1
     linguistic_core.consumer_projection_v1
     linguistic_core.contracts
+    linguistic_core.framenet_projection_v1
     linguistic_core.linguistic_bundle_v1
+    linguistic_core.linguistic_source_audit_v1
+    linguistic_core.linguistic_source_coverage_v1
+    linguistic_core.linguistic_source_projection_v1
     linguistic_core.linguistic_sources_v1
+    linguistic_core.m4_acquisition_mapping_v1
+    linguistic_core.multi_model_verifier_v1
     linguistic_core.packaged_assets
+    linguistic_core.relation_assertion_v1
     linguistic_core.role_definition_v1
+    linguistic_core.role_slots_lookup
+    linguistic_core.semantic_construction_v1
+    linguistic_core.semantic_provenance
     linguistic_core.state_relations_v1
+    linguistic_core.sumo_projection_v1
+    linguistic_core.sumo_publication_v1
     linguistic_core.v2_query
 allow_indirect_imports = True
 
@@ -53,10 +143,96 @@ name = linguistic_core.linguistic_bundle_v1 imports only what the diagram allows
 type = forbidden
 source_modules = linguistic_core.linguistic_bundle_v1
 forbidden_modules =
+    linguistic_core.consumer_profile_v1
     linguistic_core.consumer_projection_v1
     linguistic_core.glazing_compiler_v1
+    linguistic_core.linguistic_source_audit_v1
+    linguistic_core.linguistic_source_coverage_v1
+    linguistic_core.linguistic_source_projection_v1
+    linguistic_core.m4_acquisition_mapping_v1
+    linguistic_core.multi_model_verifier_v1
+    linguistic_core.relation_assertion_v1
     linguistic_core.role_definition_v1
+    linguistic_core.role_slots_lookup
+    linguistic_core.semantic_construction_v1
     linguistic_core.state_relations_v1
+    linguistic_core.sumo_projection_v1
+    linguistic_core.v2_query
+allow_indirect_imports = True
+
+[importlinter:contract:linguistic_core.linguistic_source_audit_v1]
+name = linguistic_core.linguistic_source_audit_v1 imports only what the diagram allows
+type = forbidden
+source_modules = linguistic_core.linguistic_source_audit_v1
+forbidden_modules =
+    linguistic_core.consumer_profile_v1
+    linguistic_core.consumer_projection_v1
+    linguistic_core.contracts
+    linguistic_core.glazing_compiler_v1
+    linguistic_core.linguistic_bundle_v1
+    linguistic_core.linguistic_source_coverage_v1
+    linguistic_core.linguistic_source_projection_v1
+    linguistic_core.m4_acquisition_mapping_v1
+    linguistic_core.multi_model_verifier_v1
+    linguistic_core.packaged_assets
+    linguistic_core.relation_assertion_v1
+    linguistic_core.role_definition_v1
+    linguistic_core.role_slots_lookup
+    linguistic_core.semantic_construction_v1
+    linguistic_core.semantic_provenance
+    linguistic_core.state_relations_v1
+    linguistic_core.sumo_projection_v1
+    linguistic_core.sumo_publication_v1
+    linguistic_core.v2_query
+allow_indirect_imports = True
+
+[importlinter:contract:linguistic_core.linguistic_source_coverage_v1]
+name = linguistic_core.linguistic_source_coverage_v1 imports only what the diagram allows
+type = forbidden
+source_modules = linguistic_core.linguistic_source_coverage_v1
+forbidden_modules =
+    linguistic_core.consumer_profile_v1
+    linguistic_core.consumer_projection_v1
+    linguistic_core.contracts
+    linguistic_core.glazing_compiler_v1
+    linguistic_core.linguistic_bundle_v1
+    linguistic_core.linguistic_source_audit_v1
+    linguistic_core.m4_acquisition_mapping_v1
+    linguistic_core.multi_model_verifier_v1
+    linguistic_core.packaged_assets
+    linguistic_core.relation_assertion_v1
+    linguistic_core.role_definition_v1
+    linguistic_core.role_slots_lookup
+    linguistic_core.semantic_construction_v1
+    linguistic_core.semantic_provenance
+    linguistic_core.state_relations_v1
+    linguistic_core.sumo_publication_v1
+    linguistic_core.v2_query
+allow_indirect_imports = True
+
+[importlinter:contract:linguistic_core.linguistic_source_projection_v1]
+name = linguistic_core.linguistic_source_projection_v1 imports only what the diagram allows
+type = forbidden
+source_modules = linguistic_core.linguistic_source_projection_v1
+forbidden_modules =
+    linguistic_core.consumer_profile_v1
+    linguistic_core.consumer_projection_v1
+    linguistic_core.contracts
+    linguistic_core.framenet_projection_v1
+    linguistic_core.glazing_compiler_v1
+    linguistic_core.linguistic_bundle_v1
+    linguistic_core.linguistic_source_coverage_v1
+    linguistic_core.m4_acquisition_mapping_v1
+    linguistic_core.multi_model_verifier_v1
+    linguistic_core.packaged_assets
+    linguistic_core.relation_assertion_v1
+    linguistic_core.role_definition_v1
+    linguistic_core.role_slots_lookup
+    linguistic_core.semantic_construction_v1
+    linguistic_core.semantic_provenance
+    linguistic_core.state_relations_v1
+    linguistic_core.sumo_projection_v1
+    linguistic_core.sumo_publication_v1
     linguistic_core.v2_query
 allow_indirect_imports = True
 
@@ -65,13 +241,80 @@ name = linguistic_core.linguistic_sources_v1 imports only what the diagram allow
 type = forbidden
 source_modules = linguistic_core.linguistic_sources_v1
 forbidden_modules =
+    linguistic_core.consumer_profile_v1
     linguistic_core.consumer_projection_v1
     linguistic_core.contracts
+    linguistic_core.framenet_projection_v1
     linguistic_core.glazing_compiler_v1
     linguistic_core.linguistic_bundle_v1
+    linguistic_core.linguistic_source_audit_v1
+    linguistic_core.linguistic_source_coverage_v1
+    linguistic_core.linguistic_source_projection_v1
+    linguistic_core.m4_acquisition_mapping_v1
+    linguistic_core.multi_model_verifier_v1
     linguistic_core.packaged_assets
+    linguistic_core.relation_assertion_v1
     linguistic_core.role_definition_v1
+    linguistic_core.role_slots_lookup
+    linguistic_core.semantic_construction_v1
+    linguistic_core.semantic_provenance
     linguistic_core.state_relations_v1
+    linguistic_core.sumo_projection_v1
+    linguistic_core.sumo_publication_v1
+    linguistic_core.v2_query
+allow_indirect_imports = True
+
+[importlinter:contract:linguistic_core.m4_acquisition_mapping_v1]
+name = linguistic_core.m4_acquisition_mapping_v1 imports only what the diagram allows
+type = forbidden
+source_modules = linguistic_core.m4_acquisition_mapping_v1
+forbidden_modules =
+    linguistic_core.consumer_profile_v1
+    linguistic_core.consumer_projection_v1
+    linguistic_core.contracts
+    linguistic_core.framenet_projection_v1
+    linguistic_core.glazing_compiler_v1
+    linguistic_core.linguistic_bundle_v1
+    linguistic_core.linguistic_source_audit_v1
+    linguistic_core.linguistic_source_coverage_v1
+    linguistic_core.linguistic_source_projection_v1
+    linguistic_core.linguistic_sources_v1
+    linguistic_core.multi_model_verifier_v1
+    linguistic_core.packaged_assets
+    linguistic_core.relation_assertion_v1
+    linguistic_core.role_definition_v1
+    linguistic_core.role_slots_lookup
+    linguistic_core.semantic_provenance
+    linguistic_core.state_relations_v1
+    linguistic_core.sumo_projection_v1
+    linguistic_core.sumo_publication_v1
+    linguistic_core.v2_query
+allow_indirect_imports = True
+
+[importlinter:contract:linguistic_core.multi_model_verifier_v1]
+name = linguistic_core.multi_model_verifier_v1 imports only what the diagram allows
+type = forbidden
+source_modules = linguistic_core.multi_model_verifier_v1
+forbidden_modules =
+    linguistic_core.consumer_profile_v1
+    linguistic_core.consumer_projection_v1
+    linguistic_core.contracts
+    linguistic_core.framenet_projection_v1
+    linguistic_core.linguistic_bundle_v1
+    linguistic_core.linguistic_source_audit_v1
+    linguistic_core.linguistic_source_coverage_v1
+    linguistic_core.linguistic_source_projection_v1
+    linguistic_core.linguistic_sources_v1
+    linguistic_core.m4_acquisition_mapping_v1
+    linguistic_core.packaged_assets
+    linguistic_core.relation_assertion_v1
+    linguistic_core.role_definition_v1
+    linguistic_core.role_slots_lookup
+    linguistic_core.semantic_construction_v1
+    linguistic_core.semantic_provenance
+    linguistic_core.state_relations_v1
+    linguistic_core.sumo_projection_v1
+    linguistic_core.sumo_publication_v1
     linguistic_core.v2_query
 allow_indirect_imports = True
 
@@ -80,13 +323,53 @@ name = linguistic_core.packaged_assets imports only what the diagram allows
 type = forbidden
 source_modules = linguistic_core.packaged_assets
 forbidden_modules =
+    linguistic_core.consumer_profile_v1
     linguistic_core.consumer_projection_v1
     linguistic_core.contracts
+    linguistic_core.framenet_projection_v1
     linguistic_core.glazing_compiler_v1
     linguistic_core.linguistic_bundle_v1
+    linguistic_core.linguistic_source_audit_v1
+    linguistic_core.linguistic_source_coverage_v1
+    linguistic_core.linguistic_source_projection_v1
     linguistic_core.linguistic_sources_v1
+    linguistic_core.m4_acquisition_mapping_v1
+    linguistic_core.multi_model_verifier_v1
+    linguistic_core.relation_assertion_v1
     linguistic_core.role_definition_v1
+    linguistic_core.role_slots_lookup
+    linguistic_core.semantic_construction_v1
+    linguistic_core.semantic_provenance
     linguistic_core.state_relations_v1
+    linguistic_core.sumo_projection_v1
+    linguistic_core.sumo_publication_v1
+    linguistic_core.v2_query
+allow_indirect_imports = True
+
+[importlinter:contract:linguistic_core.relation_assertion_v1]
+name = linguistic_core.relation_assertion_v1 imports only what the diagram allows
+type = forbidden
+source_modules = linguistic_core.relation_assertion_v1
+forbidden_modules =
+    linguistic_core.consumer_profile_v1
+    linguistic_core.consumer_projection_v1
+    linguistic_core.contracts
+    linguistic_core.framenet_projection_v1
+    linguistic_core.glazing_compiler_v1
+    linguistic_core.linguistic_bundle_v1
+    linguistic_core.linguistic_source_audit_v1
+    linguistic_core.linguistic_source_coverage_v1
+    linguistic_core.linguistic_source_projection_v1
+    linguistic_core.linguistic_sources_v1
+    linguistic_core.m4_acquisition_mapping_v1
+    linguistic_core.multi_model_verifier_v1
+    linguistic_core.packaged_assets
+    linguistic_core.role_slots_lookup
+    linguistic_core.semantic_construction_v1
+    linguistic_core.semantic_provenance
+    linguistic_core.state_relations_v1
+    linguistic_core.sumo_projection_v1
+    linguistic_core.sumo_publication_v1
     linguistic_core.v2_query
 allow_indirect_imports = True
 
@@ -95,13 +378,109 @@ name = linguistic_core.role_definition_v1 imports only what the diagram allows
 type = forbidden
 source_modules = linguistic_core.role_definition_v1
 forbidden_modules =
+    linguistic_core.consumer_profile_v1
     linguistic_core.consumer_projection_v1
     linguistic_core.contracts
+    linguistic_core.framenet_projection_v1
     linguistic_core.glazing_compiler_v1
     linguistic_core.linguistic_bundle_v1
+    linguistic_core.linguistic_source_audit_v1
+    linguistic_core.linguistic_source_coverage_v1
+    linguistic_core.linguistic_source_projection_v1
     linguistic_core.linguistic_sources_v1
+    linguistic_core.m4_acquisition_mapping_v1
+    linguistic_core.multi_model_verifier_v1
     linguistic_core.packaged_assets
+    linguistic_core.relation_assertion_v1
+    linguistic_core.role_slots_lookup
+    linguistic_core.semantic_construction_v1
+    linguistic_core.semantic_provenance
     linguistic_core.state_relations_v1
+    linguistic_core.sumo_projection_v1
+    linguistic_core.sumo_publication_v1
+    linguistic_core.v2_query
+allow_indirect_imports = True
+
+[importlinter:contract:linguistic_core.role_slots_lookup]
+name = linguistic_core.role_slots_lookup imports only what the diagram allows
+type = forbidden
+source_modules = linguistic_core.role_slots_lookup
+forbidden_modules =
+    linguistic_core.consumer_profile_v1
+    linguistic_core.consumer_projection_v1
+    linguistic_core.contracts
+    linguistic_core.framenet_projection_v1
+    linguistic_core.glazing_compiler_v1
+    linguistic_core.linguistic_bundle_v1
+    linguistic_core.linguistic_source_audit_v1
+    linguistic_core.linguistic_source_coverage_v1
+    linguistic_core.linguistic_source_projection_v1
+    linguistic_core.linguistic_sources_v1
+    linguistic_core.m4_acquisition_mapping_v1
+    linguistic_core.multi_model_verifier_v1
+    linguistic_core.packaged_assets
+    linguistic_core.relation_assertion_v1
+    linguistic_core.role_definition_v1
+    linguistic_core.semantic_construction_v1
+    linguistic_core.semantic_provenance
+    linguistic_core.state_relations_v1
+    linguistic_core.sumo_projection_v1
+    linguistic_core.sumo_publication_v1
+    linguistic_core.v2_query
+allow_indirect_imports = True
+
+[importlinter:contract:linguistic_core.semantic_construction_v1]
+name = linguistic_core.semantic_construction_v1 imports only what the diagram allows
+type = forbidden
+source_modules = linguistic_core.semantic_construction_v1
+forbidden_modules =
+    linguistic_core.consumer_profile_v1
+    linguistic_core.consumer_projection_v1
+    linguistic_core.framenet_projection_v1
+    linguistic_core.glazing_compiler_v1
+    linguistic_core.linguistic_bundle_v1
+    linguistic_core.linguistic_source_audit_v1
+    linguistic_core.linguistic_source_coverage_v1
+    linguistic_core.linguistic_source_projection_v1
+    linguistic_core.linguistic_sources_v1
+    linguistic_core.m4_acquisition_mapping_v1
+    linguistic_core.multi_model_verifier_v1
+    linguistic_core.packaged_assets
+    linguistic_core.relation_assertion_v1
+    linguistic_core.role_definition_v1
+    linguistic_core.role_slots_lookup
+    linguistic_core.semantic_provenance
+    linguistic_core.state_relations_v1
+    linguistic_core.sumo_projection_v1
+    linguistic_core.sumo_publication_v1
+    linguistic_core.v2_query
+allow_indirect_imports = True
+
+[importlinter:contract:linguistic_core.semantic_provenance]
+name = linguistic_core.semantic_provenance imports only what the diagram allows
+type = forbidden
+source_modules = linguistic_core.semantic_provenance
+forbidden_modules =
+    linguistic_core.consumer_profile_v1
+    linguistic_core.consumer_projection_v1
+    linguistic_core.contracts
+    linguistic_core.framenet_projection_v1
+    linguistic_core.glazing_compiler_v1
+    linguistic_core.linguistic_bundle_v1
+    linguistic_core.linguistic_source_audit_v1
+    linguistic_core.linguistic_source_coverage_v1
+    linguistic_core.linguistic_source_projection_v1
+    linguistic_core.linguistic_sources_v1
+    linguistic_core.m4_acquisition_mapping_v1
+    linguistic_core.multi_model_verifier_v1
+    linguistic_core.packaged_assets
+    linguistic_core.relation_assertion_v1
+    linguistic_core.role_definition_v1
+    linguistic_core.role_slots_lookup
+    linguistic_core.semantic_construction_v1
+    linguistic_core.state_relations_v1
+    linguistic_core.sumo_projection_v1
+    linguistic_core.sumo_publication_v1
     linguistic_core.v2_query
 allow_indirect_imports = True
 
@@ -110,13 +489,80 @@ name = linguistic_core.state_relations_v1 imports only what the diagram allows
 type = forbidden
 source_modules = linguistic_core.state_relations_v1
 forbidden_modules =
+    linguistic_core.consumer_profile_v1
     linguistic_core.consumer_projection_v1
     linguistic_core.contracts
+    linguistic_core.framenet_projection_v1
     linguistic_core.glazing_compiler_v1
     linguistic_core.linguistic_bundle_v1
+    linguistic_core.linguistic_source_audit_v1
+    linguistic_core.linguistic_source_coverage_v1
+    linguistic_core.linguistic_source_projection_v1
     linguistic_core.linguistic_sources_v1
+    linguistic_core.m4_acquisition_mapping_v1
+    linguistic_core.multi_model_verifier_v1
     linguistic_core.packaged_assets
+    linguistic_core.relation_assertion_v1
     linguistic_core.role_definition_v1
+    linguistic_core.role_slots_lookup
+    linguistic_core.semantic_construction_v1
+    linguistic_core.semantic_provenance
+    linguistic_core.sumo_projection_v1
+    linguistic_core.sumo_publication_v1
+    linguistic_core.v2_query
+allow_indirect_imports = True
+
+[importlinter:contract:linguistic_core.sumo_projection_v1]
+name = linguistic_core.sumo_projection_v1 imports only what the diagram allows
+type = forbidden
+source_modules = linguistic_core.sumo_projection_v1
+forbidden_modules =
+    linguistic_core.consumer_profile_v1
+    linguistic_core.consumer_projection_v1
+    linguistic_core.contracts
+    linguistic_core.framenet_projection_v1
+    linguistic_core.glazing_compiler_v1
+    linguistic_core.linguistic_bundle_v1
+    linguistic_core.linguistic_source_audit_v1
+    linguistic_core.linguistic_source_coverage_v1
+    linguistic_core.linguistic_source_projection_v1
+    linguistic_core.m4_acquisition_mapping_v1
+    linguistic_core.multi_model_verifier_v1
+    linguistic_core.packaged_assets
+    linguistic_core.relation_assertion_v1
+    linguistic_core.role_definition_v1
+    linguistic_core.role_slots_lookup
+    linguistic_core.semantic_construction_v1
+    linguistic_core.semantic_provenance
+    linguistic_core.state_relations_v1
+    linguistic_core.sumo_publication_v1
+    linguistic_core.v2_query
+allow_indirect_imports = True
+
+[importlinter:contract:linguistic_core.sumo_publication_v1]
+name = linguistic_core.sumo_publication_v1 imports only what the diagram allows
+type = forbidden
+source_modules = linguistic_core.sumo_publication_v1
+forbidden_modules =
+    linguistic_core.consumer_profile_v1
+    linguistic_core.consumer_projection_v1
+    linguistic_core.contracts
+    linguistic_core.framenet_projection_v1
+    linguistic_core.glazing_compiler_v1
+    linguistic_core.linguistic_bundle_v1
+    linguistic_core.linguistic_source_audit_v1
+    linguistic_core.linguistic_source_coverage_v1
+    linguistic_core.linguistic_source_projection_v1
+    linguistic_core.linguistic_sources_v1
+    linguistic_core.m4_acquisition_mapping_v1
+    linguistic_core.multi_model_verifier_v1
+    linguistic_core.packaged_assets
+    linguistic_core.relation_assertion_v1
+    linguistic_core.role_definition_v1
+    linguistic_core.role_slots_lookup
+    linguistic_core.semantic_construction_v1
+    linguistic_core.semantic_provenance
+    linguistic_core.state_relations_v1
     linguistic_core.v2_query
 allow_indirect_imports = True
 
@@ -125,9 +571,22 @@ name = linguistic_core.v2_query imports only what the diagram allows
 type = forbidden
 source_modules = linguistic_core.v2_query
 forbidden_modules =
+    linguistic_core.consumer_profile_v1
     linguistic_core.consumer_projection_v1
     linguistic_core.contracts
+    linguistic_core.framenet_projection_v1
     linguistic_core.linguistic_bundle_v1
+    linguistic_core.linguistic_source_audit_v1
+    linguistic_core.linguistic_source_coverage_v1
+    linguistic_core.linguistic_source_projection_v1
     linguistic_core.linguistic_sources_v1
+    linguistic_core.m4_acquisition_mapping_v1
+    linguistic_core.multi_model_verifier_v1
+    linguistic_core.relation_assertion_v1
     linguistic_core.role_definition_v1
+    linguistic_core.role_slots_lookup
+    linguistic_core.semantic_construction_v1
+    linguistic_core.semantic_provenance
+    linguistic_core.sumo_projection_v1
+    linguistic_core.sumo_publication_v1
 allow_indirect_imports = True

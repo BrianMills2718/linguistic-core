@@ -11,10 +11,9 @@ planning_path: durable_solo
 
 # The Semantic Predicate Vocabulary — design
 
-**Status: current living design.** This is the authority for what Linguistic
-Core is becoming, not a claim that the planned representation already ships.
-For the concise plain-English technical guide to the shipped `0.5.0` pack and
-Jev-only SUMO `Merge.kif` router, see [ARCHITECTURE_V2.md](../ARCHITECTURE_V2.md).
+> **Current Boundary Notice (`ADR-0049`, `v0.6.0`):** `linguistic-core` is strictly a pure offline vocabulary pack and compiler/verification repository (`pydantic` + `PyYAML` only). Live LLM/Jev extraction, graph comparison, entity resolution, and temporal parsing discussed in historical `v0.5.1` exploration sections (`ADR-0041`–`0048`) were retired from `main` to git commit `43e4e32`. See [`docs/INDEX.md`](../INDEX.md), [`docs/ARCHITECTURE_V2.md`](../ARCHITECTURE_V2.md), and [`docs/decisions/DECISIONS.md`](../decisions/DECISIONS.md) for current `v0.6.0` truth.
+
+**Status: formal semantic contract and construction lineage.** For the concise plain-English guide to the shipped `v0.6.0` package and `0.5.0` pack, see [ARCHITECTURE_V2.md](../ARCHITECTURE_V2.md).
 [DESIGN_LOG.md](DESIGN_LOG.md) records decisions and the recoverable earlier
 design. Raw runs and historical plans remain evidence, not competing roadmaps.
 
@@ -24,7 +23,7 @@ here.
 
 **Actor:** Brian and future authorized coding agents continuing the build.
 **Continuity consumer:** a fresh session resuming without this conversation.
-**Maturity boundary:** `linguistic-core` `v0.5.1` package (bundling `linguistic_core@0.5.0` pack, [ARCHITECTURE_V2.md](../ARCHITECTURE_V2.md)) is published as a standalone v2 release, with ADRs `0044`–`0048` extending extraction, reversible SQLite entity resolution, bi-temporal graded comparison, hybrid retrieval, and strict logical eligibility/abstention on `main`; pinned v1 packs (`0.1.0`–`0.3.3`) remain bundled unchanged for backward compatibility.
+**Maturity boundary:** `linguistic-core` `v0.6.0` package (bundling `linguistic_core@0.5.0` pack, [ARCHITECTURE_V2.md](../ARCHITECTURE_V2.md)) is published as a pure offline vocabulary pack (`ADR-0049`; earlier `v0.5.1` runtime exploration ADRs `0041`–`0048` were superseded and preserved at git `43e4e32`); pinned v1 packs (`0.1.0`–`0.3.3`) remain bundled unchanged for backward compatibility.
 **Selected controls:** durable continuity, one writer, reversible repository
 changes, no consequential external action, and explicit human gates for spend
 or publication.
