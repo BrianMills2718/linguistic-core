@@ -8,8 +8,8 @@ Entry point for all technical guides, architecture decisions, evaluation history
 
 | Document | What it covers |
 | --- | --- |
-| [ARCHITECTURE_V2.md](ARCHITECTURE_V2.md) | Plain-English overview of `linguistic_core@0.5.0`, `LinguisticCoreV2.roll_up()`, the Jev SUMO `Merge.kif` router, `MultiEventExtractor`, `EntityResolver`, graded bi-temporal `compare_graphs()`, milestones A–E, and open gaps. |
-| [USAGE_AND_API.md](USAGE_AND_API.md) | Installation (wheel & checkout), CLI (`linguistic-core`), and Python API reference with exact signatures and runnable examples for `LinguisticCoreV2`, `JevSumoRouter`, `MultiEventExtractor`, and `compare_graphs()`. |
+| [ARCHITECTURE_V2.md](ARCHITECTURE_V2.md) | Plain-English overview of `linguistic_core@0.5.0`, `LinguisticCoreV2.roll_up()`, clean IEEE `sumo_merge_kif.json`, and the `v0.6.0` pure vocabulary pack boundary (`ADR-0049`). |
+| [USAGE_AND_API.md](USAGE_AND_API.md) | Installation (wheel & checkout) and offline Python API reference for `LinguisticCoreV2`, `StateRelationV1`, and `packaged_assets`. |
 | [PACK_SCHEMA_V2.md](PACK_SCHEMA_V2.md) | Exact file schemas for `manifest.yaml` and the 5 JSONL files in `0.5.0`, provenance tags, `StateRelationV1` conventions, and the Jev build/rebuild pipeline. |
 | [EVALUATION_SUMMARY.md](EVALUATION_SUMMARY.md) | Consolidated historical scoreboard across the v2 runtime exploration evaluations. |
 | [diagrams/architecture_v2_explorer.html](diagrams/architecture_v2_explorer.html) | Historical interactive explorer for `linguistic_core@0.5.0` and the retired v2 runtime exploration. |
