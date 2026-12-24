@@ -211,13 +211,13 @@ that grounding claims can be inspected, challenged, tested, and refused.
 
 ## Where to look next
 
-- [Semantic grounding six-concept probe](../../evaluation/semantic_grounding/README.md)
+- [Semantic grounding six-concept probe](semantic_grounding/README.md)
   — Grounding IR and the six target concepts.
-- [Grounding-floor audit](../../evaluation/grounding_floor/README.md)
+- [Grounding-floor audit](grounding_floor/README.md)
   — psychophysical and sensorimotor lower-boundary analysis.
-- [Measurement-to-factor gate](../../evaluation/measurement_to_factor/README.md)
+- [Measurement-to-factor gate](measurement_to_factor/README.md)
   — executable raw-observation → factor → semantic-classification cases.
-- [Semantic predicate vocabulary design](SEMANTIC_PREDICATE_VOCABULARY.md)
+- [Semantic predicate vocabulary design](../docs/design/SEMANTIC_PREDICATE_VOCABULARY.md)
   — the authoritative living design for the broader vocabulary project.
 
 ## Short version

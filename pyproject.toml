@@ -18,16 +18,10 @@ dependencies = [
 glazing = [
   "glazing>=0.1.0; python_version >= '3.13'",
 ]
-review = [
-  "llm-client @ git+https://github.com/BrianMills2718/llm_client.git",
-]
 dev = [
   "pytest>=8.0",
   "jsonschema>=4.0",
 ]
-
-[tool.hatch.metadata]
-allow-direct-references = true
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/linguistic_core"]

@@ -19,7 +19,7 @@ status: current
 - **6,024** multi-model-verified FrameNet 1.7 links (`5,932` / `98.5%` carrying explicit role maps; `1,349` noisy native links explicitly rejected).
 - **6,613** VerbNet 3.4 links (`4,809` unique predicates) and **1,595** FrameNet specificity-hierarchy edges.
 - **100% SUMO coverage (`9,435 / 9,435`):** `3,087` `linguist_native` WordNet-bridged links + `17,967` `jev_sumo_classified` multi-label `Merge.kif` links, 100% verified against the 46 ADR-0040-approved SUMO modules.
-- **138** persistent state relations (`35` CC0 Wikidata + `103` factual `Merge.kif` SUMO relations; `21` cross-linked to `25` PropBank predicates).
+- **138** persistent state relations (`35` CC0 Wikidata + `103` factual `Merge.kif` SUMO relations; `21` cross-linked via `28` links to `25` distinct PropBank predicates).
 
 ## 3. Mechanically Verified Evidence (2026-12-23, native Windows)
 

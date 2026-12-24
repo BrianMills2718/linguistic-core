@@ -58,4 +58,4 @@ The pack consists of five deterministic JSONL files verified at load time agains
 
 - **Runtime boundary (`ADR-0049`):** `linguistic-core` owns only the offline vocabulary pack, clean IEEE `Merge.kif` JSON, and compilation/verification tooling (`pydantic` + `PyYAML` only). Live LLM/Jev extraction, pairwise claim comparison, entity resolution, and temporal parsing live in consuming applications.
 - **Unlinked FrameNet predicates:** `4,119 / 9,435` predicates (`3,091` verbs + `1,028` non-verbal) do not yet have a verified FrameNet link, and `92` verified links still lack a `role_map`.
-- **State relations beyond `Merge.kif`:** `0.5.0` carries `138` persistent state relations (`35` Wikidata + `103` `Merge.kif`; `21` cross-linked to `28` PropBank predicates). Additional approved SUMO modules can be added if a downstream consumer needs them.
+- **State relations beyond `Merge.kif`:** `0.5.0` carries `138` persistent state relations (`35` Wikidata + `103` `Merge.kif`; `21` cross-linked via `28` links to `25` distinct PropBank predicates). Additional approved SUMO modules can be added if a downstream consumer needs them.
