@@ -1,6 +1,6 @@
-# `linguistic-core` Documentation Index
+# `linguistic-core` Documentation Guide
 
-Entry point for all technical guides, architecture decisions, evaluation history, and design records in `linguistic-core` (`v0.6.0` pure vocabulary pack / `linguistic_core@0.5.0` pack, ADRs `0040`–`0049`).
+Entry point for all technical guides, architecture decisions, evaluation history, and design records in `linguistic-core` (`v0.6.0` pure vocabulary pack / `linguistic_core@0.5.0` pack, ADRs `0040`–`0049`). For the auto-generated front door and Projection Flow Map, see [docs/INDEX.md](INDEX.md).
 
 ---
 

@@ -1,0 +1,54 @@
+# Lockstep's settings (docs: README.md, "Install Lockstep in a repository").
+schema: lockstep.side.v1
+profile: lean  # lean (projections + docs/links + arch + document_homes) | full (all strict spec/proposal checks)
+generated_wiki: true
+file_index: true
+session_start:
+  specs: false  # docs/INDEX.md already surfaces all capabilities; set true to also dump raw spec summaries
+
+# Override any individual check (`block` | `warn` | `off`). Under `profile: lean`, `project`, `arch`, and `layout`
+# default to `block`; `docs` is set to `off` here for existing repos until docs/ is ready (`block` on fresh templates).
+checks:
+  docs: block
+
+ship:
+  check: uv run --extra dev pytest -q
+
+# Hard ceiling on tracked production Python lines enforced when `maintainability` is enabled.
+maintainability:
+  max_prod_lines: 17000
+
+# The GitHub owner of this repository's organization or account.
+owner: BrianMills2718
+
+sources:
+  # A `Source:` line starting with this regex counts as a human's word; `Source: inferred by agent (...)` never does.
+  human_pattern: "brian"
+
+# The edit guard (the agent hook): warn allows normal source edits while derived_targets blocks direct edits to generated files.
+guard:
+  mode: warn
+  derived_targets: block
+
+# Standard concern roots plus linguistic-core's existing brownfield documentation and pack folders.
+document_homes:
+  docs/INDEX.md: "Auto-generated routing front door (never edit; rebuilt by lockstep check project)"
+  docs/generated/: "Auto-generated file catalog (never edit; rebuilt by lockstep check project)"
+  docs/GUIDE.md: "Documentation reading guide and legacy v2 doc index"
+  docs/GOAL.md: "What this repository is for (1-page forward-intent contract)"
+  docs/REVIEW_BRIEF.md: "Self-contained current-state briefing (deliverable, domain bar, methodology, verified evidence, known limits)"
+  docs/ARCHITECTURE_V2.md: "Plain-English technical guide for linguistic_core@0.5.0 pack layout and LinguisticCoreV2"
+  docs/EVALUATION_SUMMARY.md: "Consolidated historical evaluation scoreboard"
+  docs/PACK_SCHEMA_V2.md: "Exact JSONL pack schemas, provenance tags, and pack build pipeline"
+  docs/USAGE_AND_API.md: "Wheel installation and offline Python API reference"
+  docs/adr/: "Historical and accepted numbered ADRs (0040-0049; living summary in docs/decisions/DECISIONS.md)"
+  docs/design/: "Living semantic contract (SEMANTIC_PREDICATE_VOCABULARY.md) and chronological DESIGN_LOG.md"
+  docs/architecture/: "Design: what the system should be (arc42.md and LikeC4 model.c4)"
+  docs/decisions/: "Living decision register (DECISIONS.md) and ruled-out options"
+  docs/planning/: "Active open questions (open-questions.json)"
+  evaluation/: "Retained v1 construction and v2 evaluation evidence"
+  experimental_grounding/: "Separate deferred grounded-word-meaning research track (zero imports from src/linguistic_core/)"
+  ontology_packs/: "Versioned, SHA-256-verified compiled vocabulary packs"
+  openspec/: "Normative behavior requirements (openspec/specs/) and change proposals (openspec/changes/) for new work"
+
+# Opt-in stricter settings: switch `profile: full`, or enable individual checks under `checks:`, `project: {docstring_text: true}`, or `planning: {intent_check: warn}`.

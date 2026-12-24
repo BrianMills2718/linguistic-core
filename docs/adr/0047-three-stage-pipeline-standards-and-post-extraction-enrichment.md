@@ -2,7 +2,7 @@
 
 - **Status:** Accepted (Architecture & Roadmap)
 - **Date:** 2026-12-23
-- **Relates to:** [ARCHITECTURE_V2.md](../ARCHITECTURE_V2.md), [IMPLEMENTATION_PLAN_V06.md](../planning/IMPLEMENTATION_PLAN_V06.md), [ADR-0042](0042-multi-event-decomposition-and-reification.md), [ADR-0043](0043-deterministic-graph-comparison.md), [ADR-0044](0044-local-reference-grounding-and-quantified-comparison.md), [ADR-0045](0045-bitemporal-graded-comparison-and-syndication-dedup.md), [ADR-0046](0046-hybrid-sqlite-vec-and-event-first-candidate-generation.md), [ADR-0048](0048-logical-eligibility-explicit-abstention-and-event-identity.md)
+- **Relates to:** [ARCHITECTURE_V2.md](../ARCHITECTURE_V2.md), `IMPLEMENTATION_PLAN_V06.md` (retired per [ADR-0049](0049-pure-vocabulary-pack-boundary.md)), [ADR-0042](0042-multi-event-decomposition-and-reification.md), [ADR-0043](0043-deterministic-graph-comparison.md), [ADR-0044](0044-local-reference-grounding-and-quantified-comparison.md), [ADR-0045](0045-bitemporal-graded-comparison-and-syndication-dedup.md), [ADR-0046](0046-hybrid-sqlite-vec-and-event-first-candidate-generation.md), [ADR-0048](0048-logical-eligibility-explicit-abstention-and-event-identity.md)
 
 ## Context
 

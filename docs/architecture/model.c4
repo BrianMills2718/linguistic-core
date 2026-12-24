@@ -1,0 +1,58 @@
+// Enforceable module boundaries for `src/linguistic_core/`.
+// Run `lockstep check arch gen` after edits to regenerate `.importlinter` and the Mermaid diagram in `arc42.md`.
+specification {
+  element module
+}
+model {
+  lc_contracts = module 'Shared contracts' {
+    description 'Core typed schemas and constants (linguistic_core.contracts)'
+    metadata { python 'linguistic_core.contracts' }
+  }
+  lc_assets = module 'Packaged assets' {
+    description 'Offline wheel/checkout asset locator for packs and sumo_merge_kif.json (linguistic_core.packaged_assets)'
+    metadata { python 'linguistic_core.packaged_assets' }
+  }
+  lc_compiler = module 'Pack compiler' {
+    description 'Glazing v2 compiler, ADR-0040 SUMO allowlist, and JSONL exporter (linguistic_core.glazing_compiler_v1)'
+    metadata { python 'linguistic_core.glazing_compiler_v1' }
+  }
+  lc_states = module 'State relations' {
+    description 'Persistent state-relation schema and starter definitions (linguistic_core.state_relations_v1)'
+    metadata { python 'linguistic_core.state_relations_v1' }
+  }
+  lc_sources = module 'Donor sources' {
+    description 'Donor source declarations and metadata (linguistic_core.linguistic_sources_v1)'
+    metadata { python 'linguistic_core.linguistic_sources_v1' }
+  }
+  lc_roles = module 'Role definitions' {
+    description 'Predicate-local role schemas (linguistic_core.role_definition_v1)'
+    metadata { python 'linguistic_core.role_definition_v1' }
+  }
+  lc_query = module 'Offline v2 query API' {
+    description 'LinguisticCoreV2 loader, SHA-256 check, lookups, and roll_up() (linguistic_core.v2_query)'
+    metadata { python 'linguistic_core.v2_query' }
+  }
+  lc_bundle = module 'Bundle & lineage' {
+    description 'Bundle assembly, provenance checks, and donor projections (linguistic_core.linguistic_bundle_v1)'
+    metadata { python 'linguistic_core.linguistic_bundle_v1' }
+  }
+  lc_consumer = module 'Consumer projections' {
+    description 'Downstream consumer profile and role-assertion projections (linguistic_core.consumer_projection_v1)'
+    metadata { python 'linguistic_core.consumer_projection_v1' }
+  }
+
+  lc_query -> lc_compiler 'uses compiled pack schemas'
+  lc_query -> lc_assets 'locates bundled packs and Merge.kif'
+  lc_query -> lc_states 'loads state-relation models'
+  lc_bundle -> lc_contracts 'uses shared contracts'
+  lc_bundle -> lc_assets 'locates packaged assets'
+  lc_bundle -> lc_sources 'reads donor source metadata'
+  lc_consumer -> lc_roles 'projects predicate-local roles'
+}
+views {
+  view linguistic_core_modules {
+    title 'Enforced import boundaries inside src/linguistic_core'
+    include lc_contracts, lc_assets, lc_compiler, lc_states, lc_sources, lc_roles, lc_query, lc_bundle, lc_consumer
+    autoLayout TopBottom
+  }
+}

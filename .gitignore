@@ -13,3 +13,8 @@ uv.lock
 
 # Local scratch outputs and checkpoints
 out/
+.lockstep/
+.code2check/
+docs/status.md
+docs/links.json
+docs/generated/wiki/results.md
