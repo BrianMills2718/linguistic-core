@@ -1,5 +1,10 @@
 # Design log
 
+## 2026-12-23 — Pure vocabulary pack boundary (`v0.6.0`, ADR-0049)
+
+- **Consumer import audit & 5-arm build-vs-adopt benchmark:** Verified that zero external repositories import `entity_resolver`, `graph_compare`, `jev_sumo_router`, `multi_event_extractor`, or `temporal` (`onto-canon6` imports only vocabulary-pack, bundle, and provenance modules). Across a 200-pair adversarial claim-comparison benchmark (10 slices x 20 pairs) plus a 30-pair live end-to-end subset, 1-call `anthropic/claude-haiku-5.5` (`98.5%`, F1 `0.975`, `$0.134`/1k pairs) and 1-call Direct Jev (`95.0%`, F1 `0.924`, `$0.0125`/1k pairs) decisively outperformed both gold-structured `graph_compare.py` (`76.5%`, F1 `0.647`) and live E2E `MultiEventExtractor + graph_compare.py` (`80.0%` on 30 pairs at `$1.525`/1k pairs — `122x` the cost of 1-call Jev).
+- **ADR-0049 (`v0.6.0`):** Retired the five in-repo runtime modules (`entity_resolver.py`, `graph_compare.py`, `jev_sumo_router.py`, `multi_event_extractor.py`, `temporal.py`, `__main__.py`), their runtime test/eval suites, `docs/planning/IMPLEMENTATION_PLAN_V06.md`, and runtime-only dependencies (`datasketch`, `dateparser`, `fastembed`, `sqlite-vec`). `linguistic-core` is now strictly a pure offline vocabulary pack and compiler/verification repo (`pydantic` and `PyYAML` only), enforced by a blocking test in `tests/packs/test_v2_query.py`. Full v2 runtime history remains preserved at commit `43e4e32`.
+
 ## 2026-12-23 — Local reference grounding, reversible SQLite `EntityResolver`, bi-temporal graded comparison, hybrid `sqlite-vec` retrieval, 3-stage boundary, and strict logical eligibility (ADRs `0044`–`0048`)
 
 - **ADR-0044 (PR #60, `evaluation/uap_resolver_prototype/`):** Separated four distinct participant-matching problems (document-local antecedents with verbatim/possessive guardrails, reversible SQLite cross-document entity identity with supersession & functional-property conflict blocking, directed `lc.state:part_of` relations, and generic/quantified concept relations) with a frozen read-only `ResolutionSnapshotV1` hook into `compare_graphs()`.

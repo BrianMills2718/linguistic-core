@@ -341,7 +341,6 @@ def test_bundled_sumo_assets_enforce_adr0040_and_wheel_excludes_sumo_plus_db() -
     """ADR-0040 blocking gate: wheel bundles clean Merge.kif JSON, and sumo_plus.db carries 0 excluded rows."""
     import json
     import sqlite3
-    from linguistic_core.jev_sumo_router import SumoMergeHierarchy
     from linguistic_core.packaged_assets import installed_sumo_hierarchy_path
 
     repo_root = Path(__file__).resolve().parents[2]
@@ -349,18 +348,20 @@ def test_bundled_sumo_assets_enforce_adr0040_and_wheel_excludes_sumo_plus_db() -
     assert '"data/sumo_merge_kif.json"' in pyproject_text
     assert '"data/sumo_plus.db"' not in pyproject_text
 
-    # 1. Clean Merge.kif JSON loads identically and contains only approved terms
+    # 1. Clean Merge.kif JSON loads cleanly and contains only approved terms
     merge_json = installed_sumo_hierarchy_path()
     assert merge_json.is_file()
-    hier = SumoMergeHierarchy.load(merge_json)
-    assert "IntentionalProcess" in hier.child_options("Process")
-    assert "Buying" in hier.process_nodes
+    merge_data = json.loads(merge_json.read_text(encoding="utf-8"))
+    children = merge_data["children"]
+    parents = merge_data["parents"]
+    assert "IntentionalProcess" in children.get("Process", [])
+    assert "Buying" in parents
 
     approved_terms = load_approved_sumo_terms(
         repo_root / "data" / "sumo_plus.db",
         repo_root / "docs" / "runs" / "artifacts" / "plan0147_sumo_module_publication_v2.json",
     )
-    all_merge_nodes = set(hier.children) | set(hier.parents)
+    all_merge_nodes = set(children) | set(parents)
     assert all_merge_nodes <= approved_terms
 
     # 2. Dev data/sumo_plus.db itself contains 0 rows from ADR-0040 excluded modules or sumo:unknown
@@ -388,3 +389,20 @@ def test_bundled_sumo_assets_enforce_adr0040_and_wheel_excludes_sumo_plus_db() -
         assert emo_descs == 0, "ADR-0040 Decision #2 forbids republishing emotion.kif descriptions"
     finally:
         conn.close()
+
+
+def test_pure_vocabulary_pack_has_no_runtime_dependencies() -> None:
+    """ADR-0049 blocking gate: linguistic-core ships only pure offline vocabulary pack & compiler code."""
+    repo_root = Path(__file__).resolve().parents[2]
+    pyproject_text = (repo_root / "pyproject.toml").read_text(encoding="utf-8")
+    for forbidden_dep in ("datasketch", "dateparser", "fastembed", "sqlite-vec"):
+        assert forbidden_dep not in pyproject_text, f"ADR-0049 violation: runtime dependency {forbidden_dep} in pyproject.toml"
+    src_dir = repo_root / "src" / "linguistic_core"
+    for retired_mod in (
+        "entity_resolver.py",
+        "graph_compare.py",
+        "jev_sumo_router.py",
+        "multi_event_extractor.py",
+        "temporal.py",
+    ):
+        assert not (src_dir / retired_mod).exists(), f"ADR-0049 violation: retired runtime module {retired_mod} present"
