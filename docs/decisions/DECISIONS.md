@@ -26,7 +26,7 @@ Single living decisions register for `linguistic-core`. Full numbered Architectu
 - Source: Brian, 2026-12-23 ([ADR-0049](../adr/0049-pure-vocabulary-pack-boundary.md))
 
 1. Keep `linguistic-core` strictly an offline vocabulary pack, clean IEEE `sumo_merge_kif.json`, and compiler/verification repository (`pydantic` and `PyYAML` core dependencies only).
-2. Retire the five v2 runtime exploration modules (`entity_resolver.py`, `graph_compare.py`, `jev_sumo_router.py`, `multi_event_extractor.py`, `temporal.py`) and runtime-only dependencies from `main` (preserved at git commit `43e4e32`), enforcing the boundary via regression test in `tests/packs/test_v2_query.py`. (`multi_model_verifier_v1.py` and the optional `[review]` extra remain strictly as offline build-time verification tooling and are never imported by the core offline wheel.)
+2. Retire the five v2 runtime exploration modules (`entity_resolver.py`, `graph_compare.py`, `jev_sumo_router.py`, `multi_event_extractor.py`, `temporal.py`) and runtime-only dependencies from `main` (preserved at git commit `43e4e32`), enforcing the boundary via regression test in `tests/packs/test_v2_query.py`. (`multi_model_verifier_v1.py` remains strictly maintainer-only offline verification tooling — never imported by `linguistic_core.__init__` and not wired to any private dependency in public `pyproject.toml`.)
 
 ### 2026-09-04 — SUMO module licensing and open publication terms (`ADR-0040`)
 

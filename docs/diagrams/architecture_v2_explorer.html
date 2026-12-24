@@ -78,9 +78,12 @@
     <header>
       <div>
         <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px;">
-          <h1>Linguistic Core v2 (<code>0.5.0</code>) — Interactive Architecture</h1>
-          <span class="badge b-blue">v0.5.0 RELEASED · MILESTONES A–D COMPLETE</span>
+          <h1>Linguistic Core v2 (<code>0.5.0</code>) — Interactive Architecture (Historical)</h1>
+          <span class="badge b-orange">HISTORICAL · SUPERSEDED BY ADR-0049 (v0.6.0 PURE PACK)</span>
         </div>
+        <p class="muted" style="border-left:3px solid var(--orange);padding-left:10px;">
+          <strong>Historical diagram:</strong> The runtime modules shown below (<code>jev_sumo_router.py</code>, <code>multi_event_extractor.py</code>, <code>graph_compare.py</code>, <code>entity_resolver.py</code>, <code>temporal.py</code>) were retired from <code>main</code> under ADR-0049 (preserved at commit <code>43e4e32</code>). See <code>docs/architecture/arc42.md</code> for the current v0.6.0 pure offline vocabulary pack architecture.
+        </p>
         <p class="muted">
           Self-contained visual guide to the compiled pack, Jev SUMO router, Milestone B multi-event extractor, and safe frame roll-up.
           Color key: <strong style="color:var(--blue)">Blue = Built / Allowed</strong> · <strong style="color:var(--orange)">Orange = Blocked / Caveat / Open Gap</strong> · <strong>Grey = Neutral / Planned</strong>.

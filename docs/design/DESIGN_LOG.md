@@ -840,11 +840,10 @@ where a human cannot resolve it neither can anything else. Vagueness is
 different and is a schema requirement rather than a representation limit.
 
 Open questions gained proposition identity and the coherence-instrumentation
-answer. Both connect to the Inside Success graph-maintenance methodology, which
-records proposition identity (§24.4) and binary/n-ary composition (§24.12) as
-open on its own account, and whose §22 carries 52 failure modes each with
-prevention and recovery columns. Its per-run gap detection already exists in
-onto-canon6; only cross-run aggregation is missing.
+answer. Both connect to downstream graph-maintenance workflows that track
+proposition identity, binary/n-ary composition, and failure-mode prevention
+across repeated extraction runs; per-run gap detection exists in downstream
+consumers while cross-run aggregation remains open.
 
 ## 2026-09-05 — Licensing checked; two resources removed from the architecture
 

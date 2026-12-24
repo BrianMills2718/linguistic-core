@@ -7,12 +7,19 @@ session_start:
   specs: false  # docs/INDEX.md already surfaces all capabilities; set true to also dump raw spec summaries
 
 # Override any individual check (`block` | `warn` | `off`). Under `profile: lean`, `project`, `arch`, and `layout`
-# default to `block`; `docs` is set to `off` here for existing repos until docs/ is ready (`block` on fresh templates).
+# default to `block`; `docs` is enabled at `block` here to enforce standard docs/ structure and relative links.
 checks:
   docs: block
+docs:
+  link_roots:
+    - docs
+    - README.md
+    - AGENTS.md
+    - experimental_grounding
+    - evaluation
 
 ship:
-  check: uv run --extra dev pytest -q
+  check: uv run --extra dev python -m pytest -q && uvx --from git+https://github.com/BrianMills2718/agentic-engineering-system-canonical@d321a998dccd49998f5cb6ec7dd1b94c0d678084 lockstep pre-push && uvx --from git+https://github.com/BrianMills2718/agentic-engineering-system-canonical@d321a998dccd49998f5cb6ec7dd1b94c0d678084 lockstep check project --check
 
 # Hard ceiling on tracked production Python lines enforced when `maintainability` is enabled.
 maintainability:
@@ -49,6 +56,5 @@ document_homes:
   evaluation/: "Retained v1 construction and v2 evaluation evidence"
   experimental_grounding/: "Separate deferred grounded-word-meaning research track (zero imports from src/linguistic_core/)"
   ontology_packs/: "Versioned, SHA-256-verified compiled vocabulary packs"
-  openspec/: "Normative behavior requirements (openspec/specs/) and change proposals (openspec/changes/) for new work"
 
 # Opt-in stricter settings: switch `profile: full`, or enable individual checks under `checks:`, `project: {docstring_text: true}`, or `planning: {intent_check: warn}`.
