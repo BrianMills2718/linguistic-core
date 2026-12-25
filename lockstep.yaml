@@ -19,7 +19,11 @@ docs:
     - evaluation
 
 ship:
-  check: uv run --extra dev python -m pytest -q && uvx --from git+https://github.com/BrianMills2718/agentic-engineering-system-canonical@d321a998dccd49998f5cb6ec7dd1b94c0d678084 lockstep pre-push && uvx --from git+https://github.com/BrianMills2718/agentic-engineering-system-canonical@d321a998dccd49998f5cb6ec7dd1b94c0d678084 lockstep check project --check
+  check: uv run --extra dev python -m pytest -q && uvx --from git+https://github.com/BrianMills2718/agentic-engineering-system-canonical@05d7ea0dc442eaf5e8b30a78ad486505d24b61c3 lockstep pre-push && uvx --from git+https://github.com/BrianMills2718/agentic-engineering-system-canonical@05d7ea0dc442eaf5e8b30a78ad486505d24b61c3 lockstep check project --check
+
+addons:
+  plan-fidelity:
+    mode: warn
 
 # Hard ceiling on tracked production Python lines enforced when `maintainability` is enabled.
 maintainability:
