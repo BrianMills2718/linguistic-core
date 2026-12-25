@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "cd \"$CLAUDE_PROJECT_DIR\" && uvx --from git+https://github.com/BrianMills2718/agentic-engineering-system-canonical@05d7ea0dc442eaf5e8b30a78ad486505d24b61c3 lockstep-hook",
+            "command": "cd \"$CLAUDE_PROJECT_DIR\" && uvx --from git+https://github.com/BrianMills2718/agentic-engineering-system-canonical@6c0e2abc0f10bda768dc8f81f783d02525971afe lockstep-hook",
             "timeout": 30
           }
         ]
@@ -18,7 +18,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "cd \"$CLAUDE_PROJECT_DIR\" && uvx --from git+https://github.com/BrianMills2718/agentic-engineering-system-canonical@05d7ea0dc442eaf5e8b30a78ad486505d24b61c3 lockstep refresh --client claude",
+            "command": "cd \"$CLAUDE_PROJECT_DIR\" && uvx --from git+https://github.com/BrianMills2718/agentic-engineering-system-canonical@6c0e2abc0f10bda768dc8f81f783d02525971afe lockstep refresh --client claude",
             "timeout": 30
           }
         ]
@@ -29,7 +29,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "cd \"$CLAUDE_PROJECT_DIR\" && uvx --from git+https://github.com/BrianMills2718/agentic-engineering-system-canonical@05d7ea0dc442eaf5e8b30a78ad486505d24b61c3 lockstep session-start --client claude",
+            "command": "cd \"$CLAUDE_PROJECT_DIR\" && uvx --from git+https://github.com/BrianMills2718/agentic-engineering-system-canonical@6c0e2abc0f10bda768dc8f81f783d02525971afe lockstep session-start --client claude",
             "timeout": 10
           }
         ]

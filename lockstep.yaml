@@ -1,12 +1,12 @@
 # Lockstep's settings (docs: README.md, "Install Lockstep in a repository").
 schema: lockstep.side.v1
-profile: lean  # lean (projections + docs/links + arch + document_homes) | full (all strict spec/proposal checks)
+profile: lean  # lean (projections + docs/links + arch + layout + maintainability) | full (all strict spec/proposal checks)
 generated_wiki: true
 file_index: true
 session_start:
   specs: false  # docs/INDEX.md already surfaces all capabilities; set true to also dump raw spec summaries
 
-# Override any individual check (`block` | `warn` | `off`). Under `profile: lean`, `project`, `arch`, and `layout`
+# Override any individual check (`block` | `warn` | `off`). Under `profile: lean`, `project`, `arch`, `layout`, and `maintainability`
 # default to `block`; `docs` is enabled at `block` here to enforce standard docs/ structure and relative links.
 checks:
   docs: block
@@ -19,7 +19,7 @@ docs:
     - evaluation
 
 ship:
-  check: uv run --extra dev python -m pytest -q && uvx --from git+https://github.com/BrianMills2718/agentic-engineering-system-canonical@05d7ea0dc442eaf5e8b30a78ad486505d24b61c3 lockstep pre-push && uvx --from git+https://github.com/BrianMills2718/agentic-engineering-system-canonical@05d7ea0dc442eaf5e8b30a78ad486505d24b61c3 lockstep check project --check
+  check: uv run --extra dev python -m pytest -q && uvx --from git+https://github.com/BrianMills2718/agentic-engineering-system-canonical@6c0e2abc0f10bda768dc8f81f783d02525971afe lockstep pre-push && uvx --from git+https://github.com/BrianMills2718/agentic-engineering-system-canonical@6c0e2abc0f10bda768dc8f81f783d02525971afe lockstep check project --check
 
 addons:
   plan-fidelity:

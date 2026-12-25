@@ -57,10 +57,9 @@ flowchart LR
     n6 -->|"Enforces imports"| n7
     n8["Architecture doc (arc42.md)"]
     n5 -->|"Mermaid diagram"| n8
-    n7 -->|"Status & code links"| n1
+    n7 -->|"Package docstrings"| n1
     n9["Tests (tests/)"]
     n9 -->|"Verifies behavior"| n7
-    n9 -->|"Coverage & tests"| n1
 ```
 
 | Source (edit here) | Target (auto-updated) | What flows | Trigger |
@@ -71,8 +70,7 @@ flowchart LR
 | [`docs/architecture/model.c4`](architecture/model.c4) | `.importlinter` | Import boundary rules | `lockstep check arch gen` |
 | Import rules (`.importlinter`) | Python code (`src/**/*.py`) | Enforces package import boundaries | `lockstep check arch check` |
 | [`docs/architecture/model.c4`](architecture/model.c4) | [`docs/architecture/arc42.md`](architecture/arc42.md) | Mermaid architecture diagram | `lockstep check arch gen` |
-| Python code (`src/**/*.py`) | `docs/INDEX.md` | Upward `Status:` & code links | `lockstep check project` |
-| Tests (`tests/**/*.py`) | `docs/INDEX.md` | Coverage & test links (`@pytest.mark.req`) | `lockstep check project` |
+| Python code (`src/**/*.py`) | `docs/INDEX.md` | Package docstrings & Code Map | `lockstep check project` |
 
 ## Generated Views & Pre-code Contracts
 
