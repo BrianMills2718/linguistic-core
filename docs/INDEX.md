@@ -28,9 +28,13 @@ Deliver a broad, offline predicate and persistent-state vocabulary pack compiled
 - **Remaining 4,119 unlinked FrameNet predicates and 92 missing role maps in 0.5.0** (`Q1`, owner: brian)
 - **Additional ADR-0040-approved SUMO state relations beyond Merge.kif** (`Q2`, owner: brian)
 
-## Capabilities & Behaviors
+## Code Map (Packages & Modules)
 
-No OpenSpec capabilities declared yet under `openspec/specs/`.
+*Auto-projected from `src/` package docstrings (no OpenSpec capabilities declared yet under `openspec/specs/`).*
+
+| Package | What it does (from `__init__.py`) | Modules |
+| --- | --- | --- |
+| [`src/linguistic_core/`](../src/linguistic_core/__init__.py) | Public v2 Python API for `linguistic-core` (pure offline vocabulary pack, lazy-loaded via PEP 562) | 22 ([`consumer_profile_v1.py`](../src/linguistic_core/consumer_profile_v1.py), [`consumer_projection_v1.py`](../src/linguistic_core/consumer_projection_v1.py) (+20 more)) |
 
 ## Projection Flow Map (Source → Target)
 
