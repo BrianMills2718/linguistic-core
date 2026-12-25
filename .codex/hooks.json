@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "uvx --from git+https://github.com/BrianMills2718/agentic-engineering-system-canonical@05d7ea0dc442eaf5e8b30a78ad486505d24b61c3 lockstep-hook --client codex",
+            "command": "uvx --from git+https://github.com/BrianMills2718/agentic-engineering-system-canonical@6c0e2abc0f10bda768dc8f81f783d02525971afe lockstep-hook --client codex",
             "timeout": 30
           }
         ]
@@ -18,7 +18,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "uvx --from git+https://github.com/BrianMills2718/agentic-engineering-system-canonical@05d7ea0dc442eaf5e8b30a78ad486505d24b61c3 lockstep refresh --client codex",
+            "command": "uvx --from git+https://github.com/BrianMills2718/agentic-engineering-system-canonical@6c0e2abc0f10bda768dc8f81f783d02525971afe lockstep refresh --client codex",
             "timeout": 30
           }
         ]
@@ -29,7 +29,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "uvx --from git+https://github.com/BrianMills2718/agentic-engineering-system-canonical@05d7ea0dc442eaf5e8b30a78ad486505d24b61c3 lockstep session-start --client codex",
+            "command": "uvx --from git+https://github.com/BrianMills2718/agentic-engineering-system-canonical@6c0e2abc0f10bda768dc8f81f783d02525971afe lockstep session-start --client codex",
             "timeout": 10
           }
         ]
