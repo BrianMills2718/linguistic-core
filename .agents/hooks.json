@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "cd .. && uvx --from git+https://github.com/BrianMills2718/agentic-engineering-system-canonical@9efc43af6bb57c259860b901be34d6fd25a493e6 lockstep-hook --client antigravity",
+            "command": "cd .. && uvx --from git+https://github.com/BrianMills2718/agentic-engineering-system-canonical@1e334ad6a816151f38185f7ecd44caea18cb8418 lockstep-hook --client antigravity",
             "timeout": 30
           }
         ]
@@ -18,7 +18,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "cd .. && uvx --from git+https://github.com/BrianMills2718/agentic-engineering-system-canonical@9efc43af6bb57c259860b901be34d6fd25a493e6 lockstep refresh --client antigravity",
+            "command": "cd .. && uvx --from git+https://github.com/BrianMills2718/agentic-engineering-system-canonical@1e334ad6a816151f38185f7ecd44caea18cb8418 lockstep refresh --client antigravity",
             "timeout": 30
           }
         ]
@@ -27,7 +27,7 @@
     "SessionStart": [
       {
         "type": "command",
-        "command": "cd .. && uvx --from git+https://github.com/BrianMills2718/agentic-engineering-system-canonical@9efc43af6bb57c259860b901be34d6fd25a493e6 lockstep session-start --client antigravity",
+        "command": "cd .. && uvx --from git+https://github.com/BrianMills2718/agentic-engineering-system-canonical@1e334ad6a816151f38185f7ecd44caea18cb8418 lockstep session-start --client antigravity",
         "timeout": 10
       }
     ]
