@@ -336,10 +336,11 @@ Tracked files grouped by area, with one-line summaries (and top-level Python exp
 | [.claude/settings.json](../../.claude/settings.json) | JSON data |
 | [.codex/hooks.json](../../.codex/hooks.json) | JSON data |
 | [.gitattributes](../../.gitattributes) | Preserve LF line endings for byte-hashed pack artifacts and JSON/YAML fixtures on Windows. |
+| [.githooks/pre-push](../../.githooks/pre-push) | Repository file |
 | [.gitignore](../../.gitignore) | Repository file |
+| [.gitleaksignore](../../.gitleaksignore) | Verified false positives: public PropBank 3.4 dataset identifiers (field name ends in "_key"). |
 | [.importlinter](../../.importlinter) | Generated from docs/architecture/*.c4 by `lockstep check arch gen`. |
 | [LICENSE](../../LICENSE) | Repository file |
 | [Makefile](../../Makefile) | Repository file |
-| [lefthook.yml](../../lefthook.yml) | YAML configuration |
 | [lockstep.yaml](../../lockstep.yaml) | Lockstep's settings (docs: README.md, "Install Lockstep in a repository"). |
 | [pyproject.toml](../../pyproject.toml) | TOML configuration |
