@@ -3,5 +3,5 @@
 case ",${LEFTHOOK_EXCLUDE:-}," in
   *,lockstep,*|*,lockstep-fast,*) exit 0 ;;
 esac
-uvx --from git+https://github.com/BrianMills2718/agentic-engineering-system-canonical@858d3e8c9f1a4d77d7f1e2cc73c24197a94548a5 lockstep pre-push || exit $?
-uvx --from git+https://github.com/BrianMills2718/agentic-engineering-system-canonical@858d3e8c9f1a4d77d7f1e2cc73c24197a94548a5 lockstep check project --check || exit $?
+uvx --from git+https://github.com/BrianMills2718/agentic-engineering-system-canonical@9efc43af6bb57c259860b901be34d6fd25a493e6 lockstep pre-push || exit $?
+uvx --from git+https://github.com/BrianMills2718/agentic-engineering-system-canonical@9efc43af6bb57c259860b901be34d6fd25a493e6 lockstep check project --check || exit $?
