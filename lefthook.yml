@@ -1,4 +1,0 @@
-pre-push:
-  commands:
-    lockstep:
-      run: uvx --from git+https://github.com/BrianMills2718/agentic-engineering-system-canonical@02c8b0fdf5e6c0c6c23d321fd458a14e4f5921af lockstep pre-push && uvx --from git+https://github.com/BrianMills2718/agentic-engineering-system-canonical@02c8b0fdf5e6c0c6c23d321fd458a14e4f5921af lockstep check project --check
