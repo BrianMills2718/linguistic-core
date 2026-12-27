@@ -24,6 +24,7 @@ ship:
 addons:
   plan-fidelity:
     mode: warn
+    require_plan_lines: 60
 
 # Hard ceiling on tracked production Python lines enforced when `maintainability` is enabled.
 maintainability:
@@ -40,6 +41,7 @@ sources:
 guard:
   mode: warn
   derived_targets: block
+  file_brief: true
 
 # Standard concern roots plus linguistic-core's existing brownfield documentation and pack folders.
 document_homes:
