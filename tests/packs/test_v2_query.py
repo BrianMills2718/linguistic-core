@@ -417,3 +417,27 @@ def test_public_all_exports_resolve_cleanly() -> None:
         assert obj is not None, name
     pack_root = linguistic_core.installed_pack_root()
     assert pack_root.is_dir() and (pack_root / "0.5.0" / "manifest.yaml").is_file()
+
+
+def test_curated_common_verb_sumo_links_present_and_in_merge_kif() -> None:
+    """Curated everyday English verbs expose accurate Merge.kif SUMO links with valid pack hashes."""
+    import json
+    from linguistic_core.packaged_assets import installed_sumo_hierarchy_path
+
+    lc = LinguisticCoreV2.load_default(verify_hashes=True)
+    merge = json.loads(installed_sumo_hierarchy_path().read_text(encoding="utf-8"))
+    merge_nodes = set(merge["children"]) | set(merge["parents"])
+    expected = {
+        "lc:bypass.01": {"IntentionalProcess", "Selecting"},
+        "lc:keep.01": {"Keeping", "Maintaining"},
+        "lc:remain.01": {"Maintaining", "Keeping", "StateChange"},
+        "lc:include.91": {"Combining", "Putting"},
+        "lc:propose.01": {"LinguisticCommunication", "Requesting", "Planning"},
+        "lc:offer.01": {"Offering"},
+    }
+    for pid, must_have in expected.items():
+        pred = lc.get_predicate(pid)
+        assert pred is not None, pid
+        targets = {lk.target_id for lk in pred.sumo_links()}
+        assert must_have <= targets, f"{pid} missing curated SUMO links: {must_have - targets}"
+        assert must_have <= merge_nodes
