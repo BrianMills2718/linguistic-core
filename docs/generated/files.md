@@ -111,6 +111,7 @@ Tracked files grouped by area, with one-line summaries (and top-level Python exp
 | --- | --- |
 | [config/linguistic_source_repairs_v1.yaml](../../config/linguistic_source_repairs_v1.yaml) | YAML configuration |
 | [config/linguistic_sources_v1.yaml](../../config/linguistic_sources_v1.yaml) | YAML configuration |
+| [config/sumo_link_curations_v1.yaml](../../config/sumo_link_curations_v1.yaml) | Curated Merge.kif SUMO link additions for everyday English predicates in linguistic_core@0.5.0. |
 | [config/sumo_module_publication_v1.yaml](../../config/sumo_module_publication_v1.yaml) | YAML configuration |
 | [data/sumo_merge_kif.json](../../data/sumo_merge_kif.json) | JSON data |
 | [data/sumo_plus.db](../../data/sumo_plus.db) | Repository file |
@@ -301,6 +302,7 @@ Tracked files grouped by area, with one-line summaries (and top-level Python exp
 | [ontology_packs/linguistic_core/_candidates/value_types.jsonl](../../ontology_packs/linguistic_core/_candidates/value_types.jsonl) | JSONL data |
 | [scripts/_archive/derive_role_correspondences.py](../../scripts/_archive/derive_role_correspondences.py) | Derive role correspondences for every collapsing predicate relation. |
 | [scripts/_archive/derive_symmetric_roles.py](../../scripts/_archive/derive_symmetric_roles.py) | Which predicates have interchangeable role pairs? |
+| [scripts/apply_sumo_link_curations.py](../../scripts/apply_sumo_link_curations.py) | Apply curated Merge.kif SUMO links to `ontology_packs/linguistic_core/0.5.0` with SHA-256 verification. |
 | [scripts/audit_linguistic_source_labels.py](../../scripts/audit_linguistic_source_labels.py) | Compare donor source labels with exact current linguistic source checkouts. |
 | [scripts/build_jev_framenet_role_maps.py](../../scripts/build_jev_framenet_role_maps.py) | Align PropBank roles to FrameNet Frame Elements on verified 0.4.0 links via Jev. |
 | [scripts/build_jev_sumo_index.py](../../scripts/build_jev_sumo_index.py) | Checkpointed full-pack (9,435 predicates) Jev multi-label SUMO Merge.kif indexer. |
