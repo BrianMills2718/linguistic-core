@@ -1,0 +1,41 @@
+# Curated Merge.kif SUMO link additions for everyday English predicates in linguistic_core@0.5.0.
+# Every target_id MUST exist in data/sumo_merge_kif.json and pass ADR-0040 approved-module checks.
+schema: linguistic_core.sumo_link_curations.v1
+source_detail: curated_sumo_merge_kif_v1
+curations:
+  - predicate_id: "lc:bypass.01"
+    add_sumo_classes: ["IntentionalProcess", "Selecting"]
+    rationale: "Circumventing a system, policy, or route is an intentional process, not only physical Carrying/Walking."
+  - predicate_id: "lc:keep.01"
+    add_sumo_classes: ["Keeping", "Maintaining"]
+    rationale: "Retaining or holding unchanged maps directly to Merge.kif Keeping and Maintaining, not only Confining."
+  - predicate_id: "lc:remain.01"
+    add_sumo_classes: ["Maintaining", "Keeping", "StateChange"]
+    rationale: "Continuing in a state maps to Maintaining/Keeping/StateChange rather than only GeologicalProcess."
+  - predicate_id: "lc:include.91"
+    add_sumo_classes: ["Combining", "Putting"]
+    rationale: "Containing or incorporating elements maps to Combining/Putting in addition to Comparing."
+  - predicate_id: "lc:propose.01"
+    add_sumo_classes: ["LinguisticCommunication", "Requesting", "Planning", "Expressing"]
+    rationale: "Putting forward a plan, method, or framework is a communicative/planning proposal, not only Directing."
+  - predicate_id: "lc:ensure.01"
+    add_sumo_classes: ["Maintaining", "Managing"]
+    rationale: "Guaranteeing or safeguarding an outcome spans Maintaining/Managing in addition to Committing."
+  - predicate_id: "lc:implement.01"
+    add_sumo_classes: ["Creation", "Making", "IntentionalProcess"]
+    rationale: "Putting a change or system into effect spans Creation/Making/IntentionalProcess in addition to Managing."
+  - predicate_id: "lc:offer.01"
+    add_sumo_classes: ["Offering"]
+    rationale: "Direct Merge.kif class Offering was omitted alongside Giving/Selling/Transaction."
+  - predicate_id: "lc:handle.01"
+    add_sumo_classes: ["Managing", "IntentionalProcess"]
+    rationale: "Dealing with or managing an issue/ambiguity maps to Managing/IntentionalProcess, not only Grabbing/Surgery."
+  - predicate_id: "lc:address.02"
+    add_sumo_classes: ["Managing", "Planning", "IntentionalProcess"]
+    rationale: "Tackling a gap or problem maps to Managing/Planning/IntentionalProcess, not only CommercialService/Surgery."
+  - predicate_id: "lc:introduce.02"
+    add_sumo_classes: ["Creation", "Making"]
+    rationale: "Presenting or bringing in a new method/concept spans Creation/Making in addition to LinguisticCommunication."
+  - predicate_id: "lc:need.01"
+    add_sumo_classes: ["IntentionalPsychologicalProcess"]
+    rationale: "Requiring or needing an action/resource spans IntentionalPsychologicalProcess alongside NormativeAttribute."
