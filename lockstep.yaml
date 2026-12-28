@@ -19,7 +19,7 @@ docs:
     - evaluation
 
 ship:
-  check: uv run --extra dev python -m pytest -q && uvx --from git+https://github.com/BrianMills2718/agentic-engineering-system-canonical@1e334ad6a816151f38185f7ecd44caea18cb8418 lockstep pre-push && uvx --from git+https://github.com/BrianMills2718/agentic-engineering-system-canonical@1e334ad6a816151f38185f7ecd44caea18cb8418 lockstep check project --check
+  check: uv run --extra dev python -m pytest -q && uvx --from git+https://github.com/BrianMills2718/agentic-engineering-system-canonical@ff5f39318c346898a5becd35c119f6b4153e0656 lockstep pre-push && uvx --from git+https://github.com/BrianMills2718/agentic-engineering-system-canonical@ff5f39318c346898a5becd35c119f6b4153e0656 lockstep check project --check
 
 addons:
   plan-fidelity:
