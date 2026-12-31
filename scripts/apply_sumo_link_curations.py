@@ -65,12 +65,17 @@ def apply_sumo_link_curations(
     ]
     removed = before_count - len(rows)
 
-    existing = {(str(r["predicate_id"]), str(r["target_id"])) for r in rows if r["resource"] == "sumo"}
+    existing = {(str(r["predicate_id"]), str(r["target_id"])): r for r in rows if r["resource"] == "sumo"}
     added = 0
     for pid, cls_name in additions:
-        if (pid, cls_name) in existing:
+        prior = existing.get((pid, cls_name))
+        if prior is not None:
+            # Rows written by an earlier run of this curation file but labelled with another provenance are
+            # relabelled; rows independently produced by another source keep their own attribution.
+            if prior["source_detail"] == source_detail and prior["provenance"] != "curated_override":
+                prior["provenance"] = "curated_override"
+                added += 1
             continue
-        existing.add((pid, cls_name))
         link_obj = ExternalLinkV2(
             resource="sumo",
             target_id=cls_name,
@@ -79,6 +84,7 @@ def apply_sumo_link_curations(
             source_detail=source_detail,
         )
         rows.append({"predicate_id": pid, **link_obj.model_dump(mode="json")})
+        existing[(pid, cls_name)] = rows[-1]
         added += 1
 
     rows.sort(key=lambda r: (str(r["predicate_id"]), str(r["resource"]), str(r["target_id"])))
@@ -89,7 +95,7 @@ def apply_sumo_link_curations(
     manifest = yaml.safe_load(manifest_path.read_text(encoding="utf-8"))
     manifest["counts"]["external_links"] = len(rows)
     manifest["build"]["artifact_sha256"]["external_links.jsonl"] = hashlib.sha256(links_bytes).hexdigest()
-    manifest_path.write_text(yaml.safe_dump(manifest, sort_keys=False), encoding="utf-8")
+    manifest_path.write_text(yaml.safe_dump(manifest, sort_keys=False), encoding="utf-8", newline="\n")
 
     loaded = LinguisticCoreV2.load(pack_dir, verify_hashes=True)
     return added, removed, len(loaded.predicates)

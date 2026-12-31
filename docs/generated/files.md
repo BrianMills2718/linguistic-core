@@ -63,6 +63,7 @@ Tracked files grouped by area, with one-line summaries (and top-level Python exp
 | [tests/packs/test_linguistic_source_projection_v1.py](../../tests/packs/test_linguistic_source_projection_v1.py) | Deterministic source-repair and PropBank projection tests. |
 | [tests/packs/test_linguistic_sources_v1.py](../../tests/packs/test_linguistic_sources_v1.py) | Fail-closed tests for exact linguistic source snapshots. |
 | [tests/packs/test_m4_acquisition_mapping_v1.py](../../tests/packs/test_m4_acquisition_mapping_v1.py) | Focused M4 acquisition mapping integration checks. |
+| [tests/packs/test_pack_050_sumo_links.py](../../tests/packs/test_pack_050_sumo_links.py) | Integrity checks for the shipped `linguistic_core@0.5.0` SUMO links and the curation script's relabelling. |
 | [tests/packs/test_relation_assertion_v1.py](../../tests/packs/test_relation_assertion_v1.py) | First-class grouped relation assertions and objectification checks. |
 | [tests/packs/test_repo_sweep_fixes_v1.py](../../tests/packs/test_repo_sweep_fixes_v1.py) | Regression tests for surgical contract fixes from the 2026-12-20 repo sweep. |
 | [tests/packs/test_role_definition_v1.py](../../tests/packs/test_role_definition_v1.py) | Construction checks for the candidate predicate-local role-definition contract. |
