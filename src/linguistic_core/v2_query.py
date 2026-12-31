@@ -26,7 +26,7 @@ from linguistic_core.glazing_compiler_v1 import (
 )
 from linguistic_core.state_relations_v1 import StateRelationV1
 
-_VERIFIED_PROVENANCES = frozenset({"two_model_verified", "three_model_majority"})
+_VERIFIED_PROVENANCES = frozenset({"two_model_verified", "three_model_majority", "curated_override"})
 _REJECTED_PROVENANCES = frozenset({"rejected_by_two_models", "rejected_by_majority"})
 _INHERITANCE_RELATIONS = frozenset({"Inherits from"})
 _PERSPECTIVE_RELATIONS = frozenset({"Inherits from", "Perspective on"})

@@ -38,6 +38,7 @@ LinkProvenance = Literal[
     "two_model_verified",
     "three_model_majority",
     "jev_sumo_classified",
+    "curated_override",
     "rejected_by_two_models",
     "rejected_by_majority",
     "two_model_disagreed",
@@ -106,37 +107,24 @@ class VerticalSlicePackV2(_Strict):
 
 
 _SUMO_TAG_RE = re.compile(r"&%([A-Za-z0-9_-]+)([=+@:\[\]])")
-_TOKEN_RE = re.compile(r"[a-z]{3,}")
-_STOPWORDS = frozenset(
-    {
-        "the",
-        "and",
-        "for",
-        "with",
-        "that",
-        "this",
-        "from",
-        "into",
-        "something",
-        "someone",
-        "entity",
-        "thing",
-        "person",
-        "agent",
-        "action",
-        "event",
-        "state",
-        "which",
-        "have",
-        "being",
-        "about",
-        "over",
-        "under",
-        "some",
-        "one",
-        "other",
-    }
+_SUMO_OP_TO_RELATION: dict[str, RelationKind] = {
+    "=": "exactMatch", "+": "narrowerThan", "[": "broaderThan", "@": "closeMatch",
+}
+_WN_SS_TYPE_TO_POS: dict[str, str] = {"1": "n", "2": "v", "3": "a", "4": "r", "5": "a"}
+_WN_POS_FILES: tuple[tuple[str, str], ...] = (
+    ("n", "WordNetMappings30-noun.txt"),
+    ("v", "WordNetMappings30-verb.txt"),
+    ("a", "WordNetMappings30-adj.txt"),
+    ("r", "WordNetMappings30-adv.txt"),
 )
+_RELATION_PRIORITY: dict[str, int] = {"exactMatch": 4, "closeMatch": 3, "narrowerThan": 2, "broaderThan": 1}
+_TOKEN_RE = re.compile(r"[a-z]{3,}")
+_STOPWORDS = frozenset({
+    "the", "and", "for", "with", "that", "this", "from", "into",
+    "something", "someone", "entity", "thing", "person", "agent",
+    "action", "event", "state", "which", "have", "being", "about",
+    "over", "under", "some", "one", "other",
+})
 
 
 def _slug(text: str) -> str:
@@ -187,15 +175,85 @@ def load_approved_sumo_terms(
     return approved_terms
 
 
+def _parse_sumo_wordnet_mapping_file(
+    map_path: Path,
+    *,
+    approved_sumo_terms: set[str] | None = None,
+) -> dict[str, tuple[tuple[str, RelationKind], ...]]:
+    """Parse a single SUMO `WordNetMappings30-<pos>.txt` file into `offset -> ((term, relation), ...)`."""
+
+    offset_to_sumo: dict[str, tuple[tuple[str, RelationKind], ...]] = {}
+    for line in map_path.read_text(encoding="utf-8", errors="ignore").splitlines():
+        if not line.strip() or line.startswith(";"):
+            continue
+        offset = line[:8]
+        if not offset.isdigit():
+            continue
+        matches: list[tuple[str, RelationKind]] = []
+        for term, op in _SUMO_TAG_RE.findall(line):
+            if approved_sumo_terms is not None and term not in approved_sumo_terms:
+                continue
+            rel = _SUMO_OP_TO_RELATION.get(op)
+            if rel is not None:
+                matches.append((term, rel))
+        if matches:
+            seen: set[tuple[str, str]] = set()
+            deduped: list[tuple[str, RelationKind]] = []
+            for item in matches:
+                if item not in seen:
+                    seen.add(item)
+                    deduped.append(item)
+            offset_to_sumo[offset] = tuple(deduped)
+    return offset_to_sumo
+
+
+def load_sumo_wordnet_map(
+    sumo_root: Path,
+    *,
+    approved_sumo_terms: set[str] | None = None,
+) -> tuple[dict[str, str], dict[str, tuple[tuple[str, RelationKind], ...]]]:
+    """Load deterministic WordNet 3.0 sense_key -> `pos:offset` -> SUMO `(class, relation)` maps.
+
+    Loads all present POS mapping files (`noun`, `verb`, `adj`, `adv`), falling back cleanly
+    when a minimal fixture provides only a subset (e.g., verb-only). Supports SUMO operators
+    `=` (`exactMatch`), `+` (`narrowerThan`), `[` (`broaderThan`), and `@` (`closeMatch`).
+    When `approved_sumo_terms` is provided (ADR-0040 compliance), unapproved SUMO terms are excluded.
+    """
+
+    wn_dir = sumo_root / "WordNetMappings"
+    sense_to_pos_offset: dict[str, str] = {}
+    index_path = wn_dir / "index.sense"
+    for line in index_path.read_text(encoding="utf-8", errors="ignore").splitlines():
+        parts = line.split()
+        if len(parts) < 2 or "%" not in parts[0]:
+            continue
+        sense_key = parts[0]
+        ss_part = sense_key.split("%", 1)[1].split(":", 1)[0]
+        pos = _WN_SS_TYPE_TO_POS.get(ss_part)
+        if pos is not None:
+            sense_to_pos_offset[sense_key] = f"{pos}:{parts[1]}"
+
+    pos_offset_to_sumo: dict[str, tuple[tuple[str, RelationKind], ...]] = {}
+    for pos, filename in _WN_POS_FILES:
+        map_path = wn_dir / filename
+        if not map_path.is_file():
+            continue
+        for offset, entries in _parse_sumo_wordnet_mapping_file(
+            map_path, approved_sumo_terms=approved_sumo_terms
+        ).items():
+            pos_offset_to_sumo[f"{pos}:{offset}"] = entries
+    return sense_to_pos_offset, pos_offset_to_sumo
+
+
 def load_sumo_wordnet_verb_map(
     sumo_root: Path,
     *,
     approved_sumo_terms: set[str] | None = None,
-) -> tuple[dict[str, str], dict[str, tuple[tuple[str, Literal["exactMatch", "narrowerThan"]], ...]]]:
-    """Load deterministic WordNet 3.0 sense_key -> offset -> SUMO (class, relation) maps.
+) -> tuple[dict[str, str], dict[str, tuple[tuple[str, RelationKind], ...]]]:
+    """Load verb-only WordNet 3.0 sense_key -> offset -> SUMO `(class, relation)` maps.
 
-    When `approved_sumo_terms` is provided (ADR-0040 compliance), any SUMO term not
-    positively present in the approved-module allowlist is excluded.
+    Preserves the bare-offset return shape for existing callers while supporting all SUMO
+    mapping operators (`=`, `+`, `[`, `@`) and ADR-0040 allowlist filtering.
     """
 
     wn_dir = sumo_root / "WordNetMappings"
@@ -206,31 +264,12 @@ def load_sumo_wordnet_verb_map(
         if len(parts) >= 2 and "%2:" in parts[0]:
             sense_to_offset[parts[0]] = parts[1]
 
-    offset_to_sumo: dict[str, tuple[tuple[str, Literal["exactMatch", "narrowerThan"]], ...]] = {}
     verb_map_path = wn_dir / "WordNetMappings30-verb.txt"
-    for line in verb_map_path.read_text(encoding="utf-8", errors="ignore").splitlines():
-        if not line.strip() or line.startswith(";"):
-            continue
-        offset = line[:8]
-        if not offset.isdigit():
-            continue
-        matches: list[tuple[str, Literal["exactMatch", "narrowerThan"]]] = []
-        for term, op in _SUMO_TAG_RE.findall(line):
-            if approved_sumo_terms is not None and term not in approved_sumo_terms:
-                continue
-            if op == "=":
-                matches.append((term, "exactMatch"))
-            elif op == "+":
-                matches.append((term, "narrowerThan"))
-        if matches:
-            # Deduplicate preserving order
-            seen: set[tuple[str, str]] = set()
-            deduped: list[tuple[str, Literal["exactMatch", "narrowerThan"]]] = []
-            for item in matches:
-                if item not in seen:
-                    seen.add(item)
-                    deduped.append(item)
-            offset_to_sumo[offset] = tuple(deduped)
+    offset_to_sumo = (
+        _parse_sumo_wordnet_mapping_file(verb_map_path, approved_sumo_terms=approved_sumo_terms)
+        if verb_map_path.is_file()
+        else {}
+    )
     return sense_to_offset, offset_to_sumo
 
 
@@ -269,32 +308,35 @@ def _rank_framenet_candidates(
     )
 
 
-def compile_vertical_slice(
-    lemmas: tuple[str, ...],
-    *,
-    glazing_data_dir: Path,
-    sumo_root: Path,
-    max_rolesets_per_lemma: int = 2,
-    approved_sumo_terms: set[str] | None = None,
-) -> VerticalSlicePackV2:
-    """Compile a clean v2 slice for the given verb lemmas using `glazing` + SUMO."""
+def _matches_verbnet_version(version: str | None, expected: str | None) -> bool:
+    if expected is None:
+        return True
+    return (version or "").endswith(expected)
 
-    os.environ["GLAZING_DATA_DIR"] = str(glazing_data_dir)
-    from glazing.framenet.loader import FrameNetLoader
-    from glazing.propbank.loader import PropBankLoader
-    from glazing.verbnet.loader import VerbNetLoader
 
-    pb = PropBankLoader()
-    fn = FrameNetLoader()
-    vn = VerbNetLoader()
-    sense_to_offset, offset_to_sumo = load_sumo_wordnet_verb_map(
-        sumo_root, approved_sumo_terms=approved_sumo_terms
+def _extract_aliases(rs: object) -> tuple[str, ...]:
+    raw_aliases = getattr(rs, "aliases", None)
+    alias_list = getattr(raw_aliases, "alias", None) if raw_aliases is not None else None
+    if alias_list is None and isinstance(raw_aliases, (list, tuple)):
+        alias_list = raw_aliases
+    return tuple(
+        sorted(
+            {
+                f"{getattr(a, 'text', '').strip()}:{getattr(a, 'pos', '').strip()}"
+                for a in (alias_list or ())
+                if getattr(a, "text", "").strip()
+            }
+        )
     )
 
-    # Index FrameNet frames, definitions, lexical units, and hierarchy relations
-    fn_by_name = {frame.name: frame for frame in fn.frames}
+
+def _build_framenet_index(
+    frames: object,
+) -> tuple[dict[str, object], dict[str, tuple[str, tuple[str, ...], set[str], set[str]]]]:
+    fn_by_name: dict[str, object] = {}
     fn_index: dict[str, tuple[str, tuple[str, ...], set[str], set[str]]] = {}
-    for frame in fn.frames:
+    for frame in frames:  # type: ignore[attr-defined]
+        fn_by_name[frame.name] = frame
         defn = _strip_markup(frame.definition.plain_text if frame.definition else "")
         core_fes = tuple(
             fe.name for fe in frame.frame_elements if getattr(fe, "core_type", "") == "Core"
@@ -306,171 +348,209 @@ def compile_vertical_slice(
         }
         toks = _tokens(f"{frame.name.replace('_', ' ')} {defn} " + " ".join(core_fes))
         fn_index[frame.name] = (defn, core_fes, lu_lemmas, toks)
+    return fn_by_name, fn_index
 
-    # Index VerbNet 3.4 members by PropBank roleset ID and by lemma
+
+def _build_verbnet_by_pb(vn_classes: object) -> dict[str, list[tuple[str, object]]]:
     vn_by_pb: dict[str, list[tuple[str, object]]] = {}
-    vn_by_lemma: dict[str, list[tuple[str, object]]] = {}
 
     def _walk_vn(cls_obj: object) -> None:
         cls_id = cls_obj.id  # type: ignore[attr-defined]
         for member in cls_obj.members:  # type: ignore[attr-defined]
-            vn_by_lemma.setdefault(member.name.lower(), []).append((cls_id, member))
             for pm in member.propbank_mappings or ():
                 vn_by_pb.setdefault(pm.target_id, []).append((cls_id, member))
         for sub in cls_obj.subclasses or ():  # type: ignore[attr-defined]
             _walk_vn(sub)
 
-    for cls_obj in vn.classes.values():
+    for cls_obj in vn_classes:  # type: ignore[attr-defined]
         _walk_vn(cls_obj)
+    return vn_by_pb
 
-    predicates: list[CanonicalPredicateV2] = []
-    touched_frames: set[str] = set()
 
-    for lemma in lemmas:
-        fs = pb.get_frameset(lemma)
-        if fs is None:
+def _compile_roles(
+    rs: object, verbnet_version: str | None
+) -> tuple[list[CanonicalRoleV2], dict[str, dict[str, str]], dict[str, dict[str, str]]]:
+    rs_id = rs.id  # type: ignore[attr-defined]
+    used_local_names: set[str] = set()
+    roles: list[CanonicalRoleV2] = []
+    fn_role_maps: dict[str, dict[str, str]] = {}
+    vn_role_maps: dict[str, dict[str, str]] = {}
+
+    for role in rs.roles:  # type: ignore[attr-defined]
+        arg_pos = f"ARG{role.n}"
+        base_local = _slug(role.descr or arg_pos)
+        local_name = base_local if base_local not in used_local_names else f"{base_local}_{str(role.n).lower()}"
+        used_local_names.add(local_name)
+
+        vn_r: list[str] = []
+        fn_r: list[str] = []
+        for rl in role.rolelinks or ():
+            res_l = (rl.resource or "").lower()
+            if res_l == "verbnet" and _matches_verbnet_version(rl.version, verbnet_version):
+                vn_r.append(f"{rl.class_name}:{rl.role}")
+                vn_role_maps.setdefault(rl.class_name, {})[rl.role] = local_name
+            elif res_l == "framenet":
+                fn_r.append(f"{rl.class_name}:{rl.role}")
+                fn_role_maps.setdefault(rl.class_name, {})[rl.role] = local_name
+
+        roles.append(
+            CanonicalRoleV2(
+                role_definition_id=f"lc.roledef.{rs_id}.{local_name}",
+                arg_position=arg_pos,
+                local_name=local_name,
+                description=role.descr or "",
+                verbnet_roles=tuple(sorted(set(vn_r))),
+                framenet_roles=tuple(sorted(set(fn_r))),
+            )
+        )
+    return roles, fn_role_maps, vn_role_maps
+
+
+def _collect_sumo_links(
+    wn_keys: set[str],
+    sense_to_pos_offset: dict[str, str],
+    pos_offset_to_sumo: dict[str, tuple[tuple[str, RelationKind], ...]],
+) -> tuple[ExternalLinkV2, ...]:
+    sumo_links_by_target: dict[str, ExternalLinkV2] = {}
+    for sk in sorted(wn_keys):
+        pos_offset = sense_to_pos_offset.get(sk)
+        if not pos_offset:
             continue
-        selected_rolesets = [
-            rs
-            for rs in fs.rolesets
-            if rs.id.startswith(f"{lemma}.")
-        ][:max_rolesets_per_lemma]
-
-        for rs in selected_rolesets:
-            pred_id = f"lc:{rs.id}"
-            used_local_names: set[str] = set()
-            roles: list[CanonicalRoleV2] = []
-            fn_role_maps: dict[str, dict[str, str]] = {}
-            vn_role_maps: dict[str, dict[str, str]] = {}
-
-            for role in rs.roles:
-                arg_pos = f"ARG{role.n}"
-                base_local = _slug(role.descr or arg_pos)
-                local_name = base_local
-                if local_name in used_local_names:
-                    local_name = f"{base_local}_{role.n.lower()}"
-                used_local_names.add(local_name)
-                roledef_id = f"lc.roledef.{rs.id}.{local_name}"
-
-                vn_r: list[str] = []
-                fn_r: list[str] = []
-                for rl in role.rolelinks or ():
-                    res_l = (rl.resource or "").lower()
-                    if res_l == "verbnet" and (rl.version or "").endswith("3.4"):
-                        vn_r.append(f"{rl.class_name}:{rl.role}")
-                        vn_role_maps.setdefault(rl.class_name, {})[rl.role] = local_name
-                    elif res_l == "framenet":
-                        fn_r.append(f"{rl.class_name}:{rl.role}")
-                        fn_role_maps.setdefault(rl.class_name, {})[rl.role] = local_name
-
-                roles.append(
-                    CanonicalRoleV2(
-                        role_definition_id=roledef_id,
-                        arg_position=arg_pos,
-                        local_name=local_name,
-                        description=role.descr or "",
-                        verbnet_roles=tuple(sorted(set(vn_r))),
-                        framenet_roles=tuple(sorted(set(fn_r))),
-                    )
+        for sumo_term, rel in pos_offset_to_sumo.get(pos_offset, ()):
+            prev = sumo_links_by_target.get(sumo_term)
+            if prev is None or _RELATION_PRIORITY.get(rel, 0) > _RELATION_PRIORITY.get(prev.relation, 0):
+                sumo_links_by_target[sumo_term] = ExternalLinkV2(
+                    resource="sumo",
+                    target_id=sumo_term,
+                    relation=rel,
+                    provenance="linguist_native",
+                    source_detail=f"sumo_wn30:{sk}->{pos_offset}",
                 )
+    return tuple(sumo_links_by_target.values())
 
-            # Collect built-in FrameNet links (PropBank lexlinks + VerbNet fn_mapping)
-            fn_links_by_target: dict[str, ExternalLinkV2] = {}
-            for ll in rs.lexlinks or ():
-                if (ll.resource or "").lower() == "framenet" and ll.class_name in fn_by_name:
-                    touched_frames.add(ll.class_name)
-                    fn_links_by_target[ll.class_name] = ExternalLinkV2(
-                        resource="framenet",
-                        target_id=ll.class_name,
-                        relation="unverified_native",
-                        provenance="linguist_native",
-                        role_map=fn_role_maps.get(ll.class_name, {}),
-                        source_detail=f"propbank_lexlink:{ll.src or 'native'}:conf={ll.confidence}",
-                    )
 
-            # Collect VerbNet 3.4 links + WordNet sense keys
-            vn_links_by_target: dict[str, ExternalLinkV2] = {}
-            wn_keys: set[str] = set()
-            for ll in rs.lexlinks or ():
-                if (ll.resource or "").lower() == "verbnet" and (ll.version or "").endswith("3.4"):
-                    vn_links_by_target[ll.class_name] = ExternalLinkV2(
-                        resource="verbnet",
-                        target_id=ll.class_name,
-                        relation="unverified_native",
-                        provenance="linguist_native",
-                        role_map=vn_role_maps.get(ll.class_name, {}),
-                        source_detail=f"propbank_lexlink:{ll.src or 'native'}:conf={ll.confidence}",
-                    )
+def _collect_external_links(
+    rs: object,
+    *,
+    fn_by_name: dict[str, object],
+    fn_role_maps: dict[str, dict[str, str]],
+    vn_role_maps: dict[str, dict[str, str]],
+    vn_members: list[tuple[str, object]],
+    verbnet_version: str | None,
+    touched_frames: set[str] | None,
+) -> tuple[dict[str, ExternalLinkV2], dict[str, ExternalLinkV2], set[str]]:
+    fn_links: dict[str, ExternalLinkV2] = {}
+    vn_links: dict[str, ExternalLinkV2] = {}
+    wn_keys: set[str] = set()
+    vn_tag = f"verbnet{verbnet_version}" if verbnet_version else "verbnet"
 
-            for cls_id, member in vn_by_pb.get(rs.id, ()):
-                if cls_id not in vn_links_by_target:
-                    vn_links_by_target[cls_id] = ExternalLinkV2(
-                        resource="verbnet",
-                        target_id=cls_id,
-                        relation="unverified_native",
-                        provenance="linguist_native",
-                        role_map=vn_role_maps.get(cls_id, {}),
-                        source_detail="verbnet3.4_propbank_mapping",
-                    )
-                for wm in member.wordnet_mappings or ():
-                    if wm.sense_key:
-                        wn_keys.add(wm.sense_key)
-                for fm in member.framenet_mappings or ():
-                    if fm.frame_name in fn_by_name and fm.frame_name not in fn_links_by_target:
-                        touched_frames.add(fm.frame_name)
-                        fn_links_by_target[fm.frame_name] = ExternalLinkV2(
-                            resource="framenet",
-                            target_id=fm.frame_name,
-                            relation="unverified_native",
-                            provenance="linguist_native",
-                            role_map=fn_role_maps.get(fm.frame_name, {}),
-                            source_detail=f"verbnet3.4_fn_mapping:{cls_id}",
-                        )
-
-            # Join WordNet sense keys -> SUMO via WordNetMappings30-verb.txt
-            sumo_links_by_target: dict[str, ExternalLinkV2] = {}
-            for sk in sorted(wn_keys):
-                offset = sense_to_offset.get(sk)
-                if not offset:
-                    continue
-                for sumo_term, rel in offset_to_sumo.get(offset, ()):
-                    if sumo_term not in sumo_links_by_target or rel == "exactMatch":
-                        sumo_links_by_target[sumo_term] = ExternalLinkV2(
-                            resource="sumo",
-                            target_id=sumo_term,
-                            relation=rel,
-                            provenance="linguist_native",
-                            source_detail=f"sumo_wn30:{sk}->{offset}",
-                        )
-
-            gap_candidates: tuple[FrameCandidateV2, ...] = ()
-            if not fn_links_by_target:
-                gap_candidates = _rank_framenet_candidates(
-                    lemma,
-                    rs.name or "",
-                    tuple(r.description for r in roles),
-                    fn_index,
-                )
-
-            predicates.append(
-                CanonicalPredicateV2(
-                    predicate_id=pred_id,
-                    propbank_id=rs.id,
-                    lemma=lemma,
-                    name=rs.name or "",
-                    roles=tuple(roles),
-                    framenet_links=tuple(fn_links_by_target.values()),
-                    verbnet_links=tuple(vn_links_by_target.values()),
-                    wordnet_keys=tuple(sorted(wn_keys)),
-                    sumo_links=tuple(sumo_links_by_target.values()),
-                    framenet_gap_candidates=gap_candidates,
-                )
+    for ll in rs.lexlinks or ():  # type: ignore[attr-defined]
+        res_l = (ll.resource or "").lower()
+        detail = f"propbank_lexlink:{ll.src or 'native'}:conf={ll.confidence}"
+        if res_l == "framenet" and ll.class_name in fn_by_name:
+            if touched_frames is not None:
+                touched_frames.add(ll.class_name)
+            fn_links[ll.class_name] = ExternalLinkV2(
+                resource="framenet",
+                target_id=ll.class_name,
+                relation="unverified_native",
+                provenance="linguist_native",
+                role_map=fn_role_maps.get(ll.class_name, {}),
+                source_detail=detail,
+            )
+        elif res_l == "verbnet" and _matches_verbnet_version(ll.version, verbnet_version):
+            vn_links[ll.class_name] = ExternalLinkV2(
+                resource="verbnet",
+                target_id=ll.class_name,
+                relation="unverified_native",
+                provenance="linguist_native",
+                role_map=vn_role_maps.get(ll.class_name, {}),
+                source_detail=detail,
             )
 
-    # Extract FrameNet specificity hierarchy edges for all touched frames
+    for cls_id, member in vn_members:
+        vn_links.setdefault(
+            cls_id,
+            ExternalLinkV2(
+                resource="verbnet",
+                target_id=cls_id,
+                relation="unverified_native",
+                provenance="linguist_native",
+                role_map=vn_role_maps.get(cls_id, {}),
+                source_detail=f"{vn_tag}_propbank_mapping",
+            ),
+        )
+        wn_keys.update(wm.sense_key for wm in (member.wordnet_mappings or ()) if wm.sense_key)  # type: ignore[attr-defined]
+        for fm in member.framenet_mappings or ():  # type: ignore[attr-defined]
+            if fm.frame_name in fn_by_name and fm.frame_name not in fn_links:
+                if touched_frames is not None:
+                    touched_frames.add(fm.frame_name)
+                fn_links[fm.frame_name] = ExternalLinkV2(
+                    resource="framenet",
+                    target_id=fm.frame_name,
+                    relation="unverified_native",
+                    provenance="linguist_native",
+                    role_map=fn_role_maps.get(fm.frame_name, {}),
+                    source_detail=f"{vn_tag}_fn_mapping:{cls_id}",
+                )
+    return fn_links, vn_links, wn_keys
+
+
+def _compile_roleset(
+    rs: object,
+    lemma: str,
+    *,
+    aliases: tuple[str, ...],
+    fn_by_name: dict[str, object],
+    fn_index: dict[str, tuple[str, tuple[str, ...], set[str], set[str]]],
+    vn_by_pb: dict[str, list[tuple[str, object]]],
+    sense_to_pos_offset: dict[str, str],
+    pos_offset_to_sumo: dict[str, tuple[tuple[str, RelationKind], ...]],
+    verbnet_version: str | None = None,
+    touched_frames: set[str] | None = None,
+) -> CanonicalPredicateV2:
+    """Compile one PropBank roleset into a `CanonicalPredicateV2` with unified links and aliases."""
+
+    rs_id = rs.id  # type: ignore[attr-defined]
+    roles, fn_role_maps, vn_role_maps = _compile_roles(rs, verbnet_version)
+    fn_links, vn_links, wn_keys = _collect_external_links(
+        rs,
+        fn_by_name=fn_by_name,
+        fn_role_maps=fn_role_maps,
+        vn_role_maps=vn_role_maps,
+        vn_members=vn_by_pb.get(rs_id, []),
+        verbnet_version=verbnet_version,
+        touched_frames=touched_frames,
+    )
+    sumo_links = _collect_sumo_links(wn_keys, sense_to_pos_offset, pos_offset_to_sumo)
+    gap_candidates = (
+        ()
+        if fn_links
+        else _rank_framenet_candidates(
+            lemma,
+            rs.name or "",  # type: ignore[attr-defined]
+            tuple(r.description for r in roles),
+            fn_index,
+        )
+    )
+    return CanonicalPredicateV2(
+        predicate_id=f"lc:{rs_id}",
+        propbank_id=rs_id,
+        lemma=lemma,
+        name=rs.name or "",  # type: ignore[attr-defined]
+        aliases=aliases,
+        roles=tuple(roles),
+        framenet_links=tuple(fn_links.values()),
+        verbnet_links=tuple(vn_links.values()),
+        wordnet_keys=tuple(sorted(wn_keys)),
+        sumo_links=sumo_links,
+        framenet_gap_candidates=gap_candidates,
+    )
+
+
+def _extract_hierarchy_edges(frames: object) -> tuple[HierarchyEdgeV2, ...]:
     hierarchy_edges_map: dict[tuple[str, str, str], HierarchyEdgeV2] = {}
-    for frame_name in sorted(touched_frames):
-        frame = fn_by_name.get(frame_name)
+    for frame in frames:  # type: ignore[attr-defined]
         if frame is None:
             continue
         for rel in frame.frame_relations or ():
@@ -490,12 +570,77 @@ def compile_vertical_slice(
                 relation_type=rel.type,
                 role_transforms=transforms,
             )
+    return tuple(hierarchy_edges_map.values())
 
-    return VerticalSlicePackV2(
-        lemmas=lemmas,
-        predicates=tuple(predicates),
-        hierarchy_edges=tuple(hierarchy_edges_map.values()),
-    )
+
+def compile_vertical_slice(
+    lemmas: tuple[str, ...],
+    *,
+    glazing_data_dir: Path,
+    sumo_root: Path,
+    max_rolesets_per_lemma: int = 2,
+    approved_sumo_terms: set[str] | None = None,
+    verbnet_version: str | None = None,
+) -> VerticalSlicePackV2:
+    """Compile a clean v2 slice for the given lemmas using `glazing` + SUMO."""
+
+    prev_glazing_dir = os.environ.get("GLAZING_DATA_DIR")
+    os.environ["GLAZING_DATA_DIR"] = str(glazing_data_dir)
+    try:
+        from glazing.framenet.loader import FrameNetLoader
+        from glazing.propbank.loader import PropBankLoader
+        from glazing.verbnet.loader import VerbNetLoader
+
+        pb = PropBankLoader()
+        fn = FrameNetLoader()
+        vn = VerbNetLoader()
+        sense_to_pos_offset, pos_offset_to_sumo = load_sumo_wordnet_map(
+            sumo_root, approved_sumo_terms=approved_sumo_terms
+        )
+
+        fn_by_name, fn_index = _build_framenet_index(fn.frames)
+        vn_by_pb = _build_verbnet_by_pb(vn.classes.values())
+
+        predicates: list[CanonicalPredicateV2] = []
+        touched_frames: set[str] = set()
+
+        for lemma in lemmas:
+            fs = pb.get_frameset(lemma)
+            if fs is None:
+                continue
+            selected_rolesets = [
+                rs for rs in fs.rolesets if rs.id.startswith(f"{lemma}.")
+            ][:max_rolesets_per_lemma]
+
+            for rs in selected_rolesets:
+                predicates.append(
+                    _compile_roleset(
+                        rs,
+                        lemma,
+                        aliases=_extract_aliases(rs),
+                        fn_by_name=fn_by_name,
+                        fn_index=fn_index,
+                        vn_by_pb=vn_by_pb,
+                        sense_to_pos_offset=sense_to_pos_offset,
+                        pos_offset_to_sumo=pos_offset_to_sumo,
+                        verbnet_version=verbnet_version,
+                        touched_frames=touched_frames,
+                    )
+                )
+
+        hierarchy_edges = _extract_hierarchy_edges(
+            fn_by_name.get(frame_name) for frame_name in sorted(touched_frames)
+        )
+        return VerticalSlicePackV2(
+            lemmas=lemmas,
+            predicates=tuple(predicates),
+            hierarchy_edges=hierarchy_edges,
+        )
+    finally:
+        if prev_glazing_dir is None:
+            os.environ.pop("GLAZING_DATA_DIR", None)
+        else:
+            os.environ["GLAZING_DATA_DIR"] = prev_glazing_dir
 
 
 def compile_full_pack(
@@ -504,233 +649,71 @@ def compile_full_pack(
     sumo_root: Path,
     verbs_only: bool = False,
     approved_sumo_terms: set[str] | None = None,
+    verbnet_version: str | None = None,
 ) -> VerticalSlicePackV2:
-    """Compile the full PropBank 3.4 inventory + FrameNet 1.7 + VerbNet 3.4 + SUMO."""
+    """Compile the full PropBank inventory + FrameNet + VerbNet + SUMO."""
 
+    prev_glazing_dir = os.environ.get("GLAZING_DATA_DIR")
     os.environ["GLAZING_DATA_DIR"] = str(glazing_data_dir)
-    from glazing.framenet.loader import FrameNetLoader
-    from glazing.propbank.loader import PropBankLoader
-    from glazing.verbnet.loader import VerbNetLoader
+    try:
+        from glazing.framenet.loader import FrameNetLoader
+        from glazing.propbank.loader import PropBankLoader
+        from glazing.verbnet.loader import VerbNetLoader
 
-    pb = PropBankLoader()
-    fn = FrameNetLoader()
-    vn = VerbNetLoader()
-    sense_to_offset, offset_to_sumo = load_sumo_wordnet_verb_map(
-        sumo_root, approved_sumo_terms=approved_sumo_terms
-    )
-
-    fn_by_name = {frame.name: frame for frame in fn.frames}
-    fn_index: dict[str, tuple[str, tuple[str, ...], set[str], set[str]]] = {}
-    for frame in fn.frames:
-        defn = _strip_markup(frame.definition.plain_text if frame.definition else "")
-        core_fes = tuple(
-            fe.name for fe in frame.frame_elements if getattr(fe, "core_type", "") == "Core"
+        pb = PropBankLoader()
+        fn = FrameNetLoader()
+        vn = VerbNetLoader()
+        sense_to_pos_offset, pos_offset_to_sumo = load_sumo_wordnet_map(
+            sumo_root, approved_sumo_terms=approved_sumo_terms
         )
-        lu_lemmas = {
-            lu.name.split(".")[0].lower()
-            for lu in (frame.lexical_units or ())
-            if getattr(lu, "name", None)
-        }
-        toks = _tokens(f"{frame.name.replace('_', ' ')} {defn} " + " ".join(core_fes))
-        fn_index[frame.name] = (defn, core_fes, lu_lemmas, toks)
 
-    vn_by_pb: dict[str, list[tuple[str, object]]] = {}
+        fn_by_name, fn_index = _build_framenet_index(fn.frames)
+        vn_by_pb = _build_verbnet_by_pb(vn.classes.values())
 
-    def _walk_vn(cls_obj: object) -> None:
-        cls_id = cls_obj.id  # type: ignore[attr-defined]
-        for member in cls_obj.members:  # type: ignore[attr-defined]
-            for pm in member.propbank_mappings or ():
-                vn_by_pb.setdefault(pm.target_id, []).append((cls_id, member))
-        for sub in cls_obj.subclasses or ():  # type: ignore[attr-defined]
-            _walk_vn(sub)
+        framesets = pb.framesets.values() if isinstance(pb.framesets, dict) else pb.framesets
+        predicates: list[CanonicalPredicateV2] = []
+        lemmas_seen: list[str] = []
+        seen_rs_ids: set[str] = set()
 
-    for cls_obj in vn.classes.values():
-        _walk_vn(cls_obj)
-
-    framesets = pb.framesets.values() if isinstance(pb.framesets, dict) else pb.framesets
-    predicates: list[CanonicalPredicateV2] = []
-    lemmas_seen: list[str] = []
-    seen_rs_ids: set[str] = set()
-
-    for fs in sorted(framesets, key=lambda x: getattr(x, "predicate_lemma", "")):
-        lemma = getattr(fs, "predicate_lemma", "") or ""
-        if not lemma:
-            continue
-        added_for_lemma = False
-        for rs in fs.rolesets:
-            if not rs.id or rs.id in seen_rs_ids:
+        for fs in sorted(framesets, key=lambda x: getattr(x, "predicate_lemma", "")):
+            lemma = getattr(fs, "predicate_lemma", "") or ""
+            if not lemma:
                 continue
-            alias_list = getattr(rs.aliases, "alias", None) if rs.aliases is not None else None
-            if alias_list is None and isinstance(rs.aliases, (list, tuple)):
-                alias_list = rs.aliases
-            aliases = tuple(
-                sorted(
-                    {
-                        f"{getattr(a, 'text', '').strip()}:{getattr(a, 'pos', '').strip()}"
-                        for a in (alias_list or ())
-                        if getattr(a, "text", "").strip()
-                    }
-                )
-            )
-            if verbs_only and not any(a.endswith(":v") for a in aliases):
-                continue
-            seen_rs_ids.add(rs.id)
-            added_for_lemma = True
-
-            pred_id = f"lc:{rs.id}"
-            used_local_names: set[str] = set()
-            roles: list[CanonicalRoleV2] = []
-            fn_role_maps: dict[str, dict[str, str]] = {}
-            vn_role_maps: dict[str, dict[str, str]] = {}
-
-            for role in rs.roles:
-                arg_pos = f"ARG{role.n}"
-                base_local = _slug(role.descr or arg_pos)
-                local_name = base_local
-                if local_name in used_local_names:
-                    local_name = f"{base_local}_{str(role.n).lower()}"
-                used_local_names.add(local_name)
-                roledef_id = f"lc.roledef.{rs.id}.{local_name}"
-
-                vn_r: list[str] = []
-                fn_r: list[str] = []
-                for rl in role.rolelinks or ():
-                    res_l = (rl.resource or "").lower()
-                    if res_l == "verbnet" and (rl.version or "").endswith("3.4"):
-                        vn_r.append(f"{rl.class_name}:{rl.role}")
-                        vn_role_maps.setdefault(rl.class_name, {})[rl.role] = local_name
-                    elif res_l == "framenet":
-                        fn_r.append(f"{rl.class_name}:{rl.role}")
-                        fn_role_maps.setdefault(rl.class_name, {})[rl.role] = local_name
-
-                roles.append(
-                    CanonicalRoleV2(
-                        role_definition_id=roledef_id,
-                        arg_position=arg_pos,
-                        local_name=local_name,
-                        description=role.descr or "",
-                        verbnet_roles=tuple(sorted(set(vn_r))),
-                        framenet_roles=tuple(sorted(set(fn_r))),
-                    )
-                )
-
-            fn_links_by_target: dict[str, ExternalLinkV2] = {}
-            for ll in rs.lexlinks or ():
-                if (ll.resource or "").lower() == "framenet" and ll.class_name in fn_by_name:
-                    fn_links_by_target[ll.class_name] = ExternalLinkV2(
-                        resource="framenet",
-                        target_id=ll.class_name,
-                        relation="unverified_native",
-                        provenance="linguist_native",
-                        role_map=fn_role_maps.get(ll.class_name, {}),
-                        source_detail=f"propbank_lexlink:{ll.src or 'native'}:conf={ll.confidence}",
-                    )
-
-            vn_links_by_target: dict[str, ExternalLinkV2] = {}
-            wn_keys: set[str] = set()
-            for ll in rs.lexlinks or ():
-                if (ll.resource or "").lower() == "verbnet" and (ll.version or "").endswith("3.4"):
-                    vn_links_by_target[ll.class_name] = ExternalLinkV2(
-                        resource="verbnet",
-                        target_id=ll.class_name,
-                        relation="unverified_native",
-                        provenance="linguist_native",
-                        role_map=vn_role_maps.get(ll.class_name, {}),
-                        source_detail=f"propbank_lexlink:{ll.src or 'native'}:conf={ll.confidence}",
-                    )
-
-            for cls_id, member in vn_by_pb.get(rs.id, ()):
-                if cls_id not in vn_links_by_target:
-                    vn_links_by_target[cls_id] = ExternalLinkV2(
-                        resource="verbnet",
-                        target_id=cls_id,
-                        relation="unverified_native",
-                        provenance="linguist_native",
-                        role_map=vn_role_maps.get(cls_id, {}),
-                        source_detail="verbnet3.4_propbank_mapping",
-                    )
-                for wm in member.wordnet_mappings or ():
-                    if wm.sense_key:
-                        wn_keys.add(wm.sense_key)
-                for fm in member.framenet_mappings or ():
-                    if fm.frame_name in fn_by_name and fm.frame_name not in fn_links_by_target:
-                        fn_links_by_target[fm.frame_name] = ExternalLinkV2(
-                            resource="framenet",
-                            target_id=fm.frame_name,
-                            relation="unverified_native",
-                            provenance="linguist_native",
-                            role_map=fn_role_maps.get(fm.frame_name, {}),
-                            source_detail=f"verbnet3.4_fn_mapping:{cls_id}",
-                        )
-
-            sumo_links_by_target: dict[str, ExternalLinkV2] = {}
-            for sk in sorted(wn_keys):
-                offset = sense_to_offset.get(sk)
-                if not offset:
+            added_for_lemma = False
+            for rs in fs.rolesets:
+                if not rs.id or rs.id in seen_rs_ids:
                     continue
-                for sumo_term, rel in offset_to_sumo.get(offset, ()):
-                    if sumo_term not in sumo_links_by_target or rel == "exactMatch":
-                        sumo_links_by_target[sumo_term] = ExternalLinkV2(
-                            resource="sumo",
-                            target_id=sumo_term,
-                            relation=rel,
-                            provenance="linguist_native",
-                            source_detail=f"sumo_wn30:{sk}->{offset}",
-                        )
-
-            gap_candidates: tuple[FrameCandidateV2, ...] = ()
-            if not fn_links_by_target:
-                gap_candidates = _rank_framenet_candidates(
-                    lemma,
-                    rs.name or "",
-                    tuple(r.description for r in roles),
-                    fn_index,
+                aliases = _extract_aliases(rs)
+                if verbs_only and not any(a.endswith(":v") for a in aliases):
+                    continue
+                seen_rs_ids.add(rs.id)
+                added_for_lemma = True
+                predicates.append(
+                    _compile_roleset(
+                        rs,
+                        lemma,
+                        aliases=aliases,
+                        fn_by_name=fn_by_name,
+                        fn_index=fn_index,
+                        vn_by_pb=vn_by_pb,
+                        sense_to_pos_offset=sense_to_pos_offset,
+                        pos_offset_to_sumo=pos_offset_to_sumo,
+                        verbnet_version=verbnet_version,
+                    )
                 )
+            if added_for_lemma:
+                lemmas_seen.append(lemma)
 
-            predicates.append(
-                CanonicalPredicateV2(
-                    predicate_id=pred_id,
-                    propbank_id=rs.id,
-                    lemma=lemma,
-                    name=rs.name or "",
-                    aliases=aliases,
-                    roles=tuple(roles),
-                    framenet_links=tuple(fn_links_by_target.values()),
-                    verbnet_links=tuple(vn_links_by_target.values()),
-                    wordnet_keys=tuple(sorted(wn_keys)),
-                    sumo_links=tuple(sumo_links_by_target.values()),
-                    framenet_gap_candidates=gap_candidates,
-                )
-            )
-        if added_for_lemma:
-            lemmas_seen.append(lemma)
-
-    # Full FrameNet 1.7 specificity hierarchy
-    hierarchy_edges_map: dict[tuple[str, str, str], HierarchyEdgeV2] = {}
-    for frame in fn.frames:
-        for rel in frame.frame_relations or ():
-            if rel.type not in ("Inherits from", "Perspective on", "Subframe of", "Uses", "Causative of"):
-                continue
-            key = (rel.sub_frame_name, rel.super_frame_name, rel.type)
-            if key in hierarchy_edges_map:
-                continue
-            transforms = {
-                fe_rel.sub_fe_name: fe_rel.super_fe_name
-                for fe_rel in (rel.fe_relations or ())
-                if fe_rel.sub_fe_name and fe_rel.super_fe_name
-            }
-            hierarchy_edges_map[key] = HierarchyEdgeV2(
-                sub_frame=rel.sub_frame_name,
-                super_frame=rel.super_frame_name,
-                relation_type=rel.type,
-                role_transforms=transforms,
-            )
-
-    return VerticalSlicePackV2(
-        lemmas=tuple(lemmas_seen),
-        predicates=tuple(predicates),
-        hierarchy_edges=tuple(hierarchy_edges_map.values()),
-    )
+        return VerticalSlicePackV2(
+            lemmas=tuple(lemmas_seen),
+            predicates=tuple(predicates),
+            hierarchy_edges=_extract_hierarchy_edges(fn.frames),
+        )
+    finally:
+        if prev_glazing_dir is None:
+            os.environ.pop("GLAZING_DATA_DIR", None)
+        else:
+            os.environ["GLAZING_DATA_DIR"] = prev_glazing_dir
 
 
 def export_v2_pack(

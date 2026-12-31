@@ -1,13 +1,4 @@
-"""Curated CC0 Wikidata + SUMO persistent state-relations layer for linguistic_core v2.
-
-Complements PropBank/FrameNet/VerbNet (which cover events/actions) with persistent
-state relations (citizenship, employment, ownership, headquarters, containment,
-membership, part-whole, leadership, and biographical/organizational dates).
-
-All Wikidata property definitions are CC0-1.0. The first 19 entries preserve the
-field-tested encyclopedic-core properties; 16 additional properties cover
-organization, ownership, membership, location, and part-whole states.
-"""
+"""Curated CC0 Wikidata + SUMO persistent state-relations layer for linguistic_core v2."""
 
 from __future__ import annotations
 
@@ -34,6 +25,7 @@ class StateRelationV1(_Strict):
     subject_sumo_type: str = Field(min_length=1)
     object_sumo_type: str = Field(min_length=1)
     sumo_relation: str | None = None
+    sumo_relation_inverse: bool = False
     inverse_relation_id: str | None = None
     related_predicate_ids: tuple[str, ...] = ()
     aliases: tuple[str, ...] = ()
@@ -132,6 +124,7 @@ CANONICAL_STATE_RELATIONS: tuple[StateRelationV1, ...] = (
         subject_sumo_type="GeopoliticalArea",
         object_sumo_type="City",
         sumo_relation="capitalCity",
+        sumo_relation_inverse=True,
         aliases=("capital of", "capital city"),
         example="'Ottawa, the capital of Canada' -> subject=Canada, object=Ottawa",
     ),
@@ -158,6 +151,7 @@ CANONICAL_STATE_RELATIONS: tuple[StateRelationV1, ...] = (
         subject_sumo_type="Human",
         object_sumo_type="Organization",
         sumo_relation="employs",
+        sumo_relation_inverse=True,
         aliases=("worked for", "employed by", "joined the staff of", "employee of"),
         example="'Alice works for Acme' -> subject=Alice, object=Acme",
     ),
@@ -171,6 +165,7 @@ CANONICAL_STATE_RELATIONS: tuple[StateRelationV1, ...] = (
         subject_sumo_type="ContentBearingObject",
         object_sumo_type="Organization",
         sumo_relation="publishes",
+        sumo_relation_inverse=True,
         aliases=("published by", "the publisher of"),
         example="'Book X, published by Press Y' -> subject=Book X, object=Press Y",
     ),
@@ -210,6 +205,7 @@ CANONICAL_STATE_RELATIONS: tuple[StateRelationV1, ...] = (
         subject_sumo_type="Artifact",
         object_sumo_type="CognitiveAgent",
         sumo_relation="authors",
+        sumo_relation_inverse=True,
         aliases=("created by", "painted by", "written by", "composed by"),
         example="'Work X, written by Alice' -> subject=Work X, object=Alice",
     ),
@@ -354,6 +350,7 @@ CANONICAL_STATE_RELATIONS: tuple[StateRelationV1, ...] = (
         subject_sumo_type="Entity",
         object_sumo_type="CognitiveAgent",
         sumo_relation="possesses",
+        sumo_relation_inverse=True,
         aliases=("owned by", "belongs to", "property of", "controlled by"),
         example="'Beta is owned by Acme' -> subject=Beta, object=Acme",
     ),
@@ -380,6 +377,7 @@ CANONICAL_STATE_RELATIONS: tuple[StateRelationV1, ...] = (
         subject_sumo_type="Entity",
         object_sumo_type="Entity",
         sumo_relation="earlier",
+        sumo_relation_inverse=True,
         inverse_relation_id="lc.state:followed_by",
         aliases=("succeeded", "replaced", "comes after", "predecessor"),
         example="'v2 follows v1' -> subject=v2, object=v1",
@@ -475,6 +473,7 @@ CANONICAL_STATE_RELATIONS: tuple[StateRelationV1, ...] = (
         subject_sumo_type="Entity",
         object_sumo_type="Entity",
         sumo_relation="part",
+        sumo_relation_inverse=True,
         inverse_relation_id="lc.state:part_of",
         aliases=("consists of", "contains", "includes part", "composed of"),
         example="'The aircraft has part engine' -> subject=aircraft, object=engine",
@@ -510,17 +509,13 @@ CANONICAL_STATE_RELATIONS: tuple[StateRelationV1, ...] = (
 
 
 def write_state_relations_to_pack(
-    pack_dir: Path,
-    relations: tuple[StateRelationV1, ...] = CANONICAL_STATE_RELATIONS,
+    pack_dir: Path, relations: tuple[StateRelationV1, ...] = CANONICAL_STATE_RELATIONS
 ) -> str:
     """Write `state_relations.jsonl` into a v2 pack and update its `manifest.yaml`."""
-
     ordered = sorted(relations, key=lambda r: r.relation_id)
     payload = ("\n".join(json.dumps(r.model_dump(mode="json"), sort_keys=True) for r in ordered) + "\n").encode("utf-8")
-    out_path = pack_dir / "state_relations.jsonl"
-    out_path.write_bytes(payload)
+    (pack_dir / "state_relations.jsonl").write_bytes(payload)
     digest = hashlib.sha256(payload).hexdigest()
-
     manifest_path = pack_dir / "manifest.yaml"
     if manifest_path.is_file():
         manifest = yaml.safe_load(manifest_path.read_text(encoding="utf-8"))
