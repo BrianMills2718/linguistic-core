@@ -10,6 +10,8 @@ session_start:
 # default to `block`; `docs` is enabled at `block` here to enforce standard docs/ structure and relative links.
 checks:
   docs: block
+trace:
+  untraced_modules: warn
 docs:
   link_roots:
     - docs
@@ -19,7 +21,7 @@ docs:
     - evaluation
 
 ship:
-  check: uv run --extra dev python -m pytest -q && uvx --from git+https://github.com/BrianMills2718/agentic-engineering-system-canonical@ff5f39318c346898a5becd35c119f6b4153e0656 lockstep pre-push && uvx --from git+https://github.com/BrianMills2718/agentic-engineering-system-canonical@ff5f39318c346898a5becd35c119f6b4153e0656 lockstep check project --check
+  check: uv run --extra dev python -m pytest -q && uvx --from git+https://github.com/BrianMills2718/agentic-engineering-system-canonical@371aa4b0fd528a013fa1985754d8df6a723ee943 lockstep pre-push && uvx --from git+https://github.com/BrianMills2718/agentic-engineering-system-canonical@371aa4b0fd528a013fa1985754d8df6a723ee943 lockstep check project --check
 
 addons:
   plan-fidelity:
@@ -41,6 +43,7 @@ sources:
 guard:
   mode: warn
   derived_targets: block
+  spec_first: block
   file_brief: true
 
 # Standard concern roots plus linguistic-core's existing brownfield documentation and pack folders.
