@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 import argparse
+import collections
 import hashlib
 import json
 import re
+import sqlite3
 import sys
 from pathlib import Path
 
@@ -13,11 +15,54 @@ import yaml
 
 _REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(_REPO_ROOT / "src"))
+sys.path.insert(0, str(_REPO_ROOT / "scripts"))
 
+from _build_lib.jev_sumo_router import PredicateSumoMappingV1
 from linguistic_core.glazing_compiler_v1 import ExternalLinkV2, load_approved_sumo_terms
-from linguistic_core.jev_sumo_router import PredicateSumoMappingV1
 from linguistic_core.state_relations_v1 import CANONICAL_STATE_RELATIONS, StateRelationV1
 from linguistic_core.v2_query import LinguisticCoreV2
+
+
+def _load_type_parents(sumo_db: Path) -> dict[str, tuple[str, ...]]:
+    """Load `child -> sorted(parents)` from `sumo_plus.db` `type_hierarchy`."""
+    conn = sqlite3.connect(sumo_db)
+    try:
+        parents_map: dict[str, set[str]] = collections.defaultdict(set)
+        for child, parent in conn.execute("SELECT child, parent FROM type_hierarchy").fetchall():
+            parents_map[str(child)].add(str(parent))
+        return {k: tuple(sorted(v)) for k, v in parents_map.items()}
+    finally:
+        conn.close()
+
+
+def _resolve_approved_sumo_type(
+    term: str,
+    approved_sumo: set[str],
+    type_parents: dict[str, tuple[str, ...]],
+) -> str:
+    """Walk `type_hierarchy` upward to the nearest ADR-0040-approved ancestor before falling back to `Entity`."""
+    if term in approved_sumo:
+        return term
+    visited: set[str] = {term}
+    frontier: list[str] = [term]
+    while frontier:
+        next_frontier: list[str] = []
+        approved_at_depth: list[str] = []
+        for node in frontier:
+            for parent in type_parents.get(node, ()):
+                if parent in visited:
+                    continue
+                visited.add(parent)
+                if parent in approved_sumo:
+                    approved_at_depth.append(parent)
+                next_frontier.append(parent)
+        non_entity = [p for p in approved_at_depth if p != "Entity"]
+        if non_entity:
+            return sorted(non_entity)[0]
+        if approved_at_depth:
+            return "Entity"
+        frontier = next_frontier
+    return "Entity"
 
 
 def _camel_to_snake(name: str) -> str:
@@ -72,6 +117,7 @@ def main(argv: list[str] | None = None) -> int:
     # Verify base pack and ADR-0040 approved SUMO terms
     LinguisticCoreV2.load(args.base_pack_dir, verify_hashes=True)
     approved_sumo = load_approved_sumo_terms(args.sumo_db, args.sumo_pub)
+    type_parents = _load_type_parents(args.sumo_db)
 
     # 1. Load Jev SUMO Merge.kif multi-label mappings (9,435 predicates)
     sumo_maps: dict[str, PredicateSumoMappingV1] = {}
@@ -177,12 +223,12 @@ def main(argv: list[str] | None = None) -> int:
         sumo_rel = str(item["sumo_relation"])
         if sumo_rel in used_sumo or sumo_rel not in approved_sumo:
             continue
-        subj_t = str(item.get("subject_sumo_type") or "Entity")
-        obj_t = str(item.get("object_sumo_type") or "Entity")
-        if subj_t not in approved_sumo:
-            subj_t = "Entity"
-        if obj_t not in approved_sumo:
-            obj_t = "Entity"
+        subj_t = _resolve_approved_sumo_type(
+            str(item.get("subject_sumo_type") or "Entity"), approved_sumo, type_parents
+        )
+        obj_t = _resolve_approved_sumo_type(
+            str(item.get("object_sumo_type") or "Entity"), approved_sumo, type_parents
+        )
         snake = _camel_to_snake(sumo_rel)
         rel_id = f"lc.state:{snake}"
         if rel_id in used_ids:
@@ -226,7 +272,7 @@ def main(argv: list[str] | None = None) -> int:
                 "v2 predicate/role/hierarchy/state pack compiled from PropBank 3.4, FrameNet 1.7, "
                 "VerbNet 3.4, WordNet 3.1, CC0 Wikidata, and ADR-0040-approved SUMO Merge.kif, "
                 "with 100% Jev multi-label SUMO routing coverage, Jev FrameNet gap role maps, "
-                "and 138 persistent state relations."
+                f"and {len(all_states)} persistent state relations."
             ),
         },
         "counts": counts,
@@ -243,6 +289,9 @@ def main(argv: list[str] | None = None) -> int:
     # Verify round-trip load and hash integrity immediately
     loaded = LinguisticCoreV2.load(args.out_pack_dir, verify_hashes=True)
     sumo_cov = sum(1 for p in loaded.predicates if p.sumo_links())
+    fn_verified_total = sum(
+        1 for p in loaded.predicates for _l in p.verified_framenet_links()
+    )
     fn_rm_cov = sum(
         1
         for p in loaded.predicates
@@ -255,8 +304,8 @@ def main(argv: list[str] | None = None) -> int:
         f"Built & verified linguistic_core@0.5.0:\n"
         f"  predicates={len(loaded.predicates)} | roles={counts['roles']} | hierarchy_edges={len(loaded.hierarchy_edges)}\n"
         f"  external_links={counts['external_links']} (+{jev_sumo_added} Jev SUMO links -> {sumo_cov}/{len(loaded.predicates)} SUMO coverage)\n"
-        f"  verified FrameNet links with role_map={fn_rm_cov}/6024 (+{role_maps_added} Jev role maps)\n"
-        f"  state_relations={len(loaded.state_relations)} (35 Wikidata + {merge_states_added} Merge.kif factual states; {linked_states} cross-linked to {total_state_pred_links} PropBank predicates)"
+        f"  verified FrameNet links with role_map={fn_rm_cov}/{fn_verified_total} (+{role_maps_added} Jev role maps)\n"
+        f"  state_relations={len(loaded.state_relations)} ({len(CANONICAL_STATE_RELATIONS)} Wikidata + {merge_states_added} Merge.kif factual states; {linked_states} cross-linked to {total_state_pred_links} PropBank predicates)"
     )
     return 0
 

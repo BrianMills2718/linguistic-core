@@ -20,8 +20,9 @@ from pathlib import Path
 
 _REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(_REPO_ROOT / "src"))
+sys.path.insert(0, str(_REPO_ROOT / "scripts"))
 
-from linguistic_core.jev_sumo_router import OpenRouterJevClient
+from _build_lib.jev_sumo_router import OpenRouterJevClient
 from linguistic_core.v2_query import LinguisticCoreV2, PredicateRecordV2
 
 

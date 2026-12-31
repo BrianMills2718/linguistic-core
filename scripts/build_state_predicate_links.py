@@ -14,13 +14,15 @@ import re
 import sys
 import threading
 import time
+from collections.abc import Callable, Iterable
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
 _REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(_REPO_ROOT / "src"))
+sys.path.insert(0, str(_REPO_ROOT / "scripts"))
 
-from linguistic_core.jev_sumo_router import OpenRouterJevClient
+from _build_lib.jev_sumo_router import OpenRouterJevClient
 from linguistic_core.state_relations_v1 import StateRelationV1
 from linguistic_core.v2_query import LinguisticCoreV2, PredicateRecordV2
 
@@ -101,48 +103,87 @@ def _tokens(text: str) -> list[str]:
     return [t.lower() for t in re.findall(r"[A-Za-z]+", spaced) if len(t) >= 3]
 
 
-def _gather_candidates(sr: StateRelationV1, lc: LinguisticCoreV2, max_candidates: int = 24) -> list[PredicateRecordV2]:
-    """Gather candidate PropBank predicates for a state relation via lexical, alias, and description cues."""
-    primary_terms: set[str] = set()
-    for src in (sr.label, sr.sumo_relation or "", *sr.aliases):
+def _wordnet_derivational_lemmas(term: str) -> set[str]:
+    """Return derivationally related lemmas from NLTK WordNet when installed (empty set otherwise)."""
+    try:
+        from nltk.corpus import wordnet as wn  # type: ignore[import-not-found]
+    except ImportError:
+        return set()
+    related: set[str] = set()
+    try:
+        for syn in wn.synsets(term):
+            for lemma in syn.lemmas():
+                for drv in lemma.derivationally_related_forms():
+                    name = drv.name().lower().replace("_", " ")
+                    if name and " " not in name and name not in _STOPWORDS:
+                        related.add(name)
+    except LookupError:
+        return set()
+    return related
+
+
+def _extract_stem_terms(texts: Iterable[str]) -> set[str]:
+    terms: set[str] = set()
+    for src in texts:
         for tok in _tokens(src):
             if tok not in _STOPWORDS:
-                primary_terms |= _stem_variants(tok)
+                terms |= _stem_variants(tok)
+    return terms
 
-    secondary_terms: set[str] = set()
-    for tok in _tokens(sr.description):
-        if tok not in _STOPWORDS:
-            secondary_terms |= _stem_variants(tok)
 
+def _record_candidate(scored: dict[str, tuple[int, PredicateRecordV2]], pred: PredicateRecordV2, score: int) -> None:
+    prev = scored.get(pred.predicate_id)
+    if prev is None or score > prev[0]:
+        scored[pred.predicate_id] = (score, pred)
+
+
+def _add_sumo_and_derivational_candidates(
+    sr: StateRelationV1,
+    lc: LinguisticCoreV2,
+    primary_terms: set[str],
+    scored: dict[str, tuple[int, PredicateRecordV2]],
+    derivational_lookup: Callable[[str], Iterable[str]] | None,
+) -> None:
+    if sr.sumo_relation:
+        for sumo_key in (sr.sumo_relation, sr.sumo_relation[:1].upper() + sr.sumo_relation[1:]):
+            for pred in lc.find_by_sumo(sumo_key):
+                _record_candidate(scored, pred, 9)
+    if derivational_lookup is None:
+        return
+    for term in sorted(primary_terms):
+        for derived in derivational_lookup(term):
+            if derived not in _STOPWORDS:
+                for pred in lc.find_by_lemma(derived):
+                    _record_candidate(scored, pred, 7)
+
+
+def _gather_candidates(
+    sr: StateRelationV1,
+    lc: LinguisticCoreV2,
+    max_candidates: int = 24,
+    *,
+    derivational_lookup: Callable[[str], Iterable[str]] | None = _wordnet_derivational_lemmas,
+) -> list[PredicateRecordV2]:
+    """Gather candidate PropBank predicates via lexical cues, SUMO co-membership, and WordNet derivations."""
+    primary_terms = _extract_stem_terms((sr.label, sr.sumo_relation or "", *sr.aliases))
+    secondary_terms = _extract_stem_terms((sr.description,))
     scored: dict[str, tuple[int, PredicateRecordV2]] = {}
-
-    def _add(pred: PredicateRecordV2, score: int) -> None:
-        prev = scored.get(pred.predicate_id)
-        if prev is None or score > prev[0]:
-            scored[pred.predicate_id] = (score, pred)
 
     for term in primary_terms:
         for pred in lc.find_by_lemma(term):
-            _add(pred, 10)
+            _record_candidate(scored, pred, 10)
         for pred in lc.find_by_alias(term):
-            _add(pred, 8)
-
-    # Secondary: exact lemma matches from description words (helps catch e.g. 'weight' -> 'weigh.01', 'heavy.01'; 'spouse' -> 'marry.01')
+            _record_candidate(scored, pred, 8)
+    _add_sumo_and_derivational_candidates(sr, lc, primary_terms, scored, derivational_lookup)
     for term in secondary_terms:
         for pred in lc.find_by_lemma(term):
-            _add(pred, 4)
-
-    # Also check predicates whose lemma starts with a primary stem (e.g. 'weight' -> 'weigh')
-    for term in list(primary_terms):
-        if term.endswith("t") and len(term) >= 5:
-            for pred in lc.find_by_lemma(term[:-1]):
-                _add(pred, 7)
+            _record_candidate(scored, pred, 4)
 
     ordered = sorted(scored.values(), key=lambda x: (-x[0], x[1].propbank_id))
     return [p for _, p in ordered[:max_candidates]]
 
 
-def main(argv: list[str] | None = None) -> int:
+def _parse_args(argv: list[str] | None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--pack-dir",
@@ -157,18 +198,25 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--min-prob", type=float, default=0.65)
     parser.add_argument("--max-workers", type=int, default=32)
     parser.add_argument("--max-total-cost", type=float, default=0.25)
-    args = parser.parse_args(argv)
+    return parser.parse_args(argv)
 
-    args.checkpoint_path.parent.mkdir(parents=True, exist_ok=True)
-    lc = LinguisticCoreV2.load(args.pack_dir, verify_hashes=True)
-    client = OpenRouterJevClient()
 
+def _load_existing_checkpoints(checkpoint_path: Path) -> dict[str, dict[str, object]]:
     existing: dict[str, dict[str, object]] = {}
-    if args.checkpoint_path.is_file():
-        for line in args.checkpoint_path.read_text(encoding="utf-8").splitlines():
+    if checkpoint_path.is_file():
+        for line in checkpoint_path.read_text(encoding="utf-8").splitlines():
             if line.strip():
                 row = json.loads(line)
                 existing[str(row["relation_id"])] = row
+    return existing
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = _parse_args(argv)
+    args.checkpoint_path.parent.mkdir(parents=True, exist_ok=True)
+    lc = LinguisticCoreV2.load(args.pack_dir, verify_hashes=True)
+    client = OpenRouterJevClient()
+    existing = _load_existing_checkpoints(args.checkpoint_path)
 
     jobs = [sr for sr in lc.state_relations if sr.relation_id not in existing]
     lock = threading.Lock()
@@ -176,6 +224,7 @@ def main(argv: list[str] | None = None) -> int:
         "done": len(existing),
         "spend": sum(float(r.get("cost_usd", 0.0)) for r in existing.values()),
         "errors": 0,
+        "budget_hit": False,
     }
     t0 = time.perf_counter()
     print(
@@ -199,6 +248,10 @@ def main(argv: list[str] | None = None) -> int:
     }
 
     def _link_one(sr: StateRelationV1) -> dict[str, object] | None:
+        with lock:
+            if state["spend"] >= args.max_total_cost:
+                state["budget_hit"] = True
+                return None
         cands = _gather_candidates(sr, lc)
         if not cands:
             rec = {
@@ -225,7 +278,7 @@ def main(argv: list[str] | None = None) -> int:
         )
         questions = {}
         for i, p in enumerate(cands):
-            role_txt = "; ".join(f"{r.arg_position}={r.description}" for r in p.roles[:4])
+            role_txt = "; ".join(f"{r.arg_position}={r.description}" for r in p.roles)
             questions[f"p_{i}"] = (
                 f"Does PropBank predicate {p.propbank_id} ('{p.name}'; roles: {role_txt}) "
                 f"directly express the same persistent state/relationship as '{sr.label}' ({sr.relation_id})?",
@@ -277,6 +330,7 @@ def main(argv: list[str] | None = None) -> int:
         "states_with_predicate_links": linked_states,
         "total_cross_links": total_links,
         "errors": state["errors"],
+        "budget_hit": state["budget_hit"],
         "total_cost_usd": round(state["spend"], 6),
         "elapsed_s": round(time.perf_counter() - t0, 2),
     }
@@ -284,7 +338,7 @@ def main(argv: list[str] | None = None) -> int:
         json.dumps(summary, indent=2) + "\n", encoding="utf-8"
     )
     print(json.dumps(summary, indent=2), flush=True)
-    return 0 if state["errors"] == 0 else 1
+    return 0 if state["errors"] == 0 and not state["budget_hit"] else 1
 
 
 if __name__ == "__main__":

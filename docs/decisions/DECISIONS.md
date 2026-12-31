@@ -9,6 +9,17 @@ Single living decisions register for `linguistic-core`. Full numbered Architectu
 
 ## Accepted Decisions
 
+### 2026-12-30 — Eliminate brittle build/compiler patches and restore reproducible `0.5.0` builds
+
+- Status: accepted
+- Governs: scripts/, src/linguistic_core/glazing_compiler_v1.py, src/linguistic_core/multi_model_verifier_v1.py, src/linguistic_core/state_relations_v1.py, config/sumo_link_curations_v1.yaml
+- Source: Brian, 2026-12-30: "we need to do an extneive review of all the lingusitic core related stuff for anywhere esle we are using brittle fixes instead of generalizes olutions to root problems/fialrue modes ... docuemtn all these diecsions and open quesiton then proced with everythgin high condience in the backgorund"
+
+1. **Reproducible offline build tooling (`scripts/_build_lib/`):** Relocate build-only Jev/SUMO router types (`PredicateSumoMappingV1`, `OpenRouterJevClient`, `SumoMergeHierarchy`) out of the retired runtime path (`linguistic_core.jev_sumo_router`, removed under ADR-0049) into `scripts/_build_lib/` so all 5 `0.5.0` build scripts import and execute cleanly while preserving the pure-vocabulary runtime package boundary.
+2. **Honest provenance & add/remove curations:** Add `curated_override` to `LinkProvenance` (never stamp manual edits as `jev_sumo_classified`) and support removing bogus upstream SUMO links as well as adding missing ones.
+3. **Complete WordNet→SUMO & FrameNet compilation:** Load all POS WordNet→SUMO mapping files (`verb`, `noun`, `adj`, `adv`) and all SUMO mapping operators (`=`, `+`, `[`, `@`), parameterize VerbNet version matching (no hardcoded `.endswith("3.4")`), deduplicate `compile_vertical_slice` and `compile_full_pack`, and preserve multi-valued FrameNet FE mappings.
+4. **General morphological & schema mechanisms:** Replace hand-rolled suffix stripping (`endswith("t")` for `weight -> weigh`) in `build_state_predicate_links.py` with WordNet derivational links + SUMO co-membership and enforce `--max-total-cost`; add explicit argument-orientation (`sumo_relation_inverse`) to `StateRelationV1` so `part_of` and `has_part` do not emit inverted SUMO triples; fix order-dependent tie-breaker bias in `multi_model_verifier_v1.py`; walk `type_hierarchy` to the nearest approved SUMO ancestor instead of silently collapsing to `"Entity"` in `build_pack_050.py`.
+
 ### 2026-12-23 — Adopt AES Lockstep (`profile: lean`) for automated navigation, docs checks, and module boundary enforcement
 
 - Status: accepted
@@ -44,3 +55,5 @@ Single living decisions register for `linguistic-core`. Full numbered Architectu
 | Hosting live LLM/Jev extraction, graph comparison, entity resolution, or temporal parsing inside `linguistic-core` (superseded ADRs `0041`–`0048`) | Zero external consumers imported those modules, and direct 1-call models (`98.5%` Haiku 5.5, `95.0%` Direct Jev) beat the custom E2E symbolic pipeline (`80.0%`, `122x` cost) on the 200-pair adversarial benchmark | 2026-12-23 | [ADR-0049](../adr/0049-pure-vocabulary-pack-boundary.md); git `43e4e32` |
 | Treating unverified or rejected FrameNet/SUMO mappings identically to audited native mappings | Noisy native links (`1,349` rejected) and `broaderThan` edges corrupt coarse roll-up; provenance tags and explicit rejection filters stay mandatory | 2026-12-23 | [ARCHITECTURE_V2.md](../ARCHITECTURE_V2.md) |
 | Distributing unapproved SUMO modules or stripping GPL/CC BY-SA provenance | Violates upstream SUMO and PropBank license terms; blocking ADR-0040 allowlist check enforces compliance | 2026-09-04 | [ADR-0040](../adr/0040-sumo-module-licensing-publish-under-open-terms.md) |
+| Masking upstream SUMO router misclassifications with additive-only hand-curated verb lists stamped as `jev_sumo_classified` | Leaves bogus classes intact (`Surgery` had `313` predicates including `handle.01`/`address.02`; `GeologicalProcess` had `581` including `remain.01`) and falsifies provenance | 2026-12-30 | Brittle-fix audit (2026-12-30) |
+| Hand-rolled English suffix chopping (`endswith("t")` for `weight -> weigh`) and hardcoded VerbNet `"3.4"` version filters | Misses irregular derivations (`birth -> bear`, `death -> die`), generates noisy stems, and silently drops alignments on resource upgrades | 2026-12-30 | Brittle-fix audit (2026-12-30) |

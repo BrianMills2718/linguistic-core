@@ -1,11 +1,4 @@
-"""Two-model + optional 3rd tie-breaker audit and gap-fill verifier with JSONL checkpointing.
-
-- Audits built-in linguist links (catching mixed senses like `acquire.01 -> Come_down_with`)
-  by giving two different model families the full PropBank roleset + FrameNet definition.
-- On disagreement, optionally invokes a 3rd independent model family as a majority tie-breaker.
-- Persists every completed row immediately to JSONL checkpoints so long runs resume cleanly
-  with zero wasted spend, and enforces a hard cumulative spend cap.
-"""
+"""Two-model + optional 3rd tie-breaker audit and gap-fill verifier with JSONL checkpointing."""
 
 from __future__ import annotations
 
@@ -122,20 +115,20 @@ def reconcile_audit_judgments(
 
 
 def reconcile_three_audit_judgments(
-    a: LinkAuditJudgmentV1,
-    b: LinkAuditJudgmentV1,
-    c: LinkAuditJudgmentV1,
+    a: LinkAuditJudgmentV1, b: LinkAuditJudgmentV1, c: LinkAuditJudgmentV1
 ) -> tuple[RelationKind, LinkProvenance]:
-    """Reconcile a 3rd tie-breaker judgment via strict 2-of-3 majority."""
-
-    rels = (a.relation, b.relation, c.relation)
-    if rels.count("incompatibleWith") >= 2:
+    """Reconcile a 3rd tie-breaker judgment via symmetric 2-of-3 majority."""
+    if (a.relation, b.relation, c.relation).count("incompatibleWith") >= 2:
         return "incompatibleWith", "rejected_by_majority"
-    # Check if any pair among (a,c) or (b,c) reconciles cleanly
-    for x, y in ((a, c), (b, c)):
-        rel, prov = reconcile_audit_judgments(x, y)
-        if prov == "two_model_verified":
-            return rel, "three_model_majority"
+    ac_rel, ac_prov = reconcile_audit_judgments(a, c)
+    bc_rel, bc_prov = reconcile_audit_judgments(b, c)
+    ac_ok, bc_ok = ac_prov == "two_model_verified", bc_prov == "two_model_verified"
+    if ac_ok and bc_ok:
+        return (ac_rel, "three_model_majority") if ac_rel == bc_rel else ("unverified_native", "three_model_disagreed")
+    if ac_ok:
+        return ac_rel, "three_model_majority"
+    if bc_ok:
+        return bc_rel, "three_model_majority"
     return "unverified_native", "three_model_disagreed"
 
 
@@ -162,20 +155,23 @@ def reconcile_gap_judgments(
 
 
 def reconcile_three_gap_judgments(
-    a: GapFillJudgmentV1,
-    b: GapFillJudgmentV1,
-    c: GapFillJudgmentV1,
-    valid_candidates: set[str],
+    a: GapFillJudgmentV1, b: GapFillJudgmentV1, c: GapFillJudgmentV1, valid_candidates: set[str]
 ) -> tuple[str | None, RelationKind, LinkProvenance]:
-    """Reconcile a 3rd tie-breaker gap-fill judgment via strict 2-of-3 frame majority."""
-
-    frames = (a.selected_frame.strip(), b.selected_frame.strip(), c.selected_frame.strip())
-    if frames.count("NONE") >= 2:
+    """Reconcile a 3rd tie-breaker gap-fill judgment via symmetric 2-of-3 frame majority."""
+    if (a.selected_frame.strip(), b.selected_frame.strip(), c.selected_frame.strip()).count("NONE") >= 2:
         return None, "incompatibleWith", "unresolved"
-    for x, y in ((a, c), (b, c)):
-        chosen, rel, prov = reconcile_gap_judgments(x, y, valid_candidates)
-        if chosen is not None and prov == "two_model_verified":
-            return chosen, rel, "three_model_majority"
+    ac_frame, ac_rel, ac_prov = reconcile_gap_judgments(a, c, valid_candidates)
+    bc_frame, bc_rel, bc_prov = reconcile_gap_judgments(b, c, valid_candidates)
+    ac_ok = ac_frame is not None and ac_prov == "two_model_verified"
+    bc_ok = bc_frame is not None and bc_prov == "two_model_verified"
+    if ac_ok and bc_ok:
+        if ac_frame == bc_frame and ac_rel == bc_rel:
+            return ac_frame, ac_rel, "three_model_majority"
+        return None, "unverified_native", "three_model_disagreed"
+    if ac_ok:
+        return ac_frame, ac_rel, "three_model_majority"
+    if bc_ok:
+        return bc_frame, bc_rel, "three_model_majority"
     return None, "unverified_native", "three_model_disagreed"
 
 

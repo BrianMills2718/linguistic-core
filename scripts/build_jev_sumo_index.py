@@ -13,8 +13,9 @@ from pathlib import Path
 
 _REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(_REPO_ROOT / "src"))
+sys.path.insert(0, str(_REPO_ROOT / "scripts"))
 
-from linguistic_core.jev_sumo_router import (
+from _build_lib.jev_sumo_router import (
     OpenRouterJevClient,
     PredicateSumoMappingV1,
     SumoMergeHierarchy,
