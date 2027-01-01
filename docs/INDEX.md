@@ -27,7 +27,6 @@ Deliver a broad, offline predicate and persistent-state vocabulary pack compiled
 
 - **Remaining 4,119 unlinked FrameNet predicates and 92 missing role maps in 0.5.0** (`Q1`, owner: brian)
 - **Additional ADR-0040-approved SUMO state relations beyond Merge.kif** (`Q2`, owner: brian)
-- **Re-classify vs. prune the 894 polluted Surgery (313) and GeologicalProcess (581) SUMO links in 0.5.0** (`Q3`, owner: brian)
 - **Retire vs. generalize legacy 0.3.x single-case probe modules (Leaving / buy_purchase)** (`Q4`, owner: brian)
 
 ## Code Map (Packages & Modules)

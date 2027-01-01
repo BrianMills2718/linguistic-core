@@ -33,6 +33,7 @@ _TOP_KIND_CRITERIA: dict[str, str] = {
 
 # SUMO Merge.kif nodes with 0 subclasses and purely structural meaning
 _SKIP_EMPTY_PROCESS_BRANCHES = frozenset({"SingleAgentProcess"})
+STAY_AT_PARENT_OPTION = "__STAY__"
 
 
 class _Strict(BaseModel):
@@ -58,29 +59,39 @@ class PredicateSumoMappingV1(_Strict):
     cost_usd: float = 0.0
 
 
-def load_openrouter_api_key() -> str:
-    """Resolve OPENROUTER_API_KEY from environment or ~/.secrets/api_keys.env."""
+_OPENROUTER_ENV_KEYS = ("OPENROUTER_API_KEY", "OPENROUTER_API_KEY_PERSONAL")
 
-    env_val = os.environ.get("OPENROUTER_API_KEY", "").strip()
-    if env_val:
-        return env_val
-    secrets_path = Path.home() / ".secrets" / "api_keys.env"
-    if secrets_path.is_file():
-        for line in secrets_path.read_text(encoding="utf-8").splitlines():
-            line = line.strip()
-            if line.startswith("OPENROUTER_API_KEY="):
-                val = line.split("=", 1)[1].strip().strip('"').strip("'")
-                if val:
-                    return val
-    raise RuntimeError("OPENROUTER_API_KEY not found in environment or ~/.secrets/api_keys.env")
+
+def _read_key_from_env_file(path: Path) -> str | None:
+    if not path.is_file():
+        return None
+    found: dict[str, str] = {}
+    for raw in path.read_text(encoding="utf-8").splitlines():
+        line = raw.strip().removeprefix("export ").strip()
+        if "=" not in line or line.startswith("#"):
+            continue
+        k, v = (part.strip() for part in line.split("=", 1))
+        val = v.strip('"').strip("'")
+        if k in _OPENROUTER_ENV_KEYS and val:
+            found[k] = val
+    return next((found[k] for k in _OPENROUTER_ENV_KEYS if k in found), None)
+
+
+def load_openrouter_api_key() -> str:
+    """Resolve OPENROUTER_API_KEY (or OPENROUTER_API_KEY_PERSONAL) from env or ~/.secrets/api_keys.env."""
+
+    for env_name in _OPENROUTER_ENV_KEYS:
+        if val := os.environ.get(env_name, "").strip():
+            return val
+    if val := _read_key_from_env_file(Path.home() / ".secrets" / "api_keys.env"):
+        return val
+    raise RuntimeError(
+        "OPENROUTER_API_KEY / OPENROUTER_API_KEY_PERSONAL not found in environment or ~/.secrets/api_keys.env"
+    )
 
 
 class OpenRouterJevClient:
-    """Minimal client for OpenRouter's Jev `/api/v1/decisions` endpoint.
-
-    Uses a pooled keep-alive `httpx.Client` when `httpx` is available and falls back
-    to stdlib `urllib.request`.
-    """
+    """Minimal client for OpenRouter's Jev `/api/v1/decisions` endpoint (httpx pooled or urllib fallback)."""
 
     def __init__(
         self,
@@ -91,10 +102,7 @@ class OpenRouterJevClient:
         max_retries: int = 3,
         decide_fn: Callable[[str, str, dict[str, str]], JevChoiceResultV1] | None = None,
     ) -> None:
-        self.model = model
-        self.timeout_s = timeout_s
-        self.max_retries = max_retries
-        self._decide_fn = decide_fn
+        self.model, self.timeout_s, self.max_retries, self._decide_fn = model, timeout_s, max_retries, decide_fn
         self._api_key = api_key if decide_fn is not None else (api_key or load_openrouter_api_key())
         self._http_client: Any = None
         if decide_fn is None:
@@ -104,16 +112,12 @@ class OpenRouterJevClient:
                 self._http_client = httpx.Client(
                     timeout=timeout_s,
                     limits=httpx.Limits(max_connections=160, max_keepalive_connections=80),
-                    headers={
-                        "Authorization": f"Bearer {self._api_key}",
-                        "Content-Type": "application/json",
-                    },
+                    headers={"Authorization": f"Bearer {self._api_key}", "Content-Type": "application/json"},
                 )
             except ImportError:
                 self._http_client = None
 
     def close(self) -> None:
-        """Close the underlying pooled HTTP client, if initialized."""
         if self._http_client is not None:
             self._http_client.close()
             self._http_client = None
@@ -299,9 +303,54 @@ class SumoMergeHierarchy:
         return self.descriptions.get(node) or node
 
 
+def _build_node_prompt(
+    node: str, opts: tuple[str, ...], hierarchy: SumoMergeHierarchy, allow_stay: bool
+) -> tuple[str, dict[str, str]]:
+    criteria = {o: hierarchy.describe(o) for o in opts}
+    if not allow_stay:
+        return (
+            f"Which SUMO Merge.kif subclass of {node} best categorizes this PropBank predicate? "
+            "Consider business, organizational, legal, and everyday meanings."
+        ), criteria
+    criteria[STAY_AT_PARENT_OPTION] = (
+        f"Stay at general {node} ({hierarchy.describe(node)}): this predicate belongs broadly to {node} "
+        "and does NOT specifically fit any of the narrower child subclasses listed."
+    )
+    return (
+        f"Which SUMO Merge.kif subclass of {node} best categorizes this PropBank predicate, "
+        f"or should it stay at general {node} ({STAY_AT_PARENT_OPTION})? "
+        "Choose a narrower subclass ONLY when the predicate clearly and specifically fits that subclass; "
+        f"otherwise choose {STAY_AT_PARENT_OPTION}. Consider business, organizational, legal, and everyday meanings."
+    ), criteria
+
+
+def _select_branch_children(
+    res: JevChoiceResultV1,
+    *,
+    allow_stay: bool,
+    beam_width: int,
+    min_branch_prob: float,
+    relative_threshold: float,
+) -> tuple[float | None, list[tuple[str, float]]]:
+    """Return `(stay_prob, [])` to stop at parent, or `(None, chosen_children)` to descend."""
+    ranked = sorted(res.probabilities.items(), key=lambda kv: -kv[1])
+    if not ranked:
+        return 0.0, []
+    if allow_stay:
+        stay_p = res.probabilities.get(STAY_AT_PARENT_OPTION, 0.0)
+        child_ranked = [(k, p) for k, p in ranked if k != STAY_AT_PARENT_OPTION]
+        if res.choice == STAY_AT_PARENT_OPTION or not child_ranked or stay_p >= child_ranked[0][1]:
+            return stay_p, []
+        min_p = max(min_branch_prob, child_ranked[0][1] * relative_threshold, stay_p)
+        return None, [(k, p) for k, p in child_ranked[:beam_width] if p >= min_p] or [child_ranked[0]]
+    min_p = max(min_branch_prob, ranked[0][1] * relative_threshold)
+    return None, [(k, p) for k, p in ranked[:beam_width] if p >= min_p] or [ranked[0]]
+
+
 def _expand_sumo_frontier(
     frontier: list[tuple[str, float, tuple[str, ...]]],
     *,
+    root_node: str = "",
     state: str,
     hierarchy: SumoMergeHierarchy,
     client: OpenRouterJevClient,
@@ -313,26 +362,15 @@ def _expand_sumo_frontier(
     expandable: list[tuple[str, float, tuple[str, ...], tuple[str, ...]]] = []
     for node, score, path in frontier:
         opts = hierarchy.child_options(node)
-        if not opts:
-            leaves.append((node, score, path))
-        else:
-            expandable.append((node, score, path, opts))
+        (expandable.append((node, score, path, opts)) if opts else leaves.append((node, score, path)))
     if not expandable:
         return [], leaves, 0.0
 
-    def _step(
-        item: tuple[str, float, tuple[str, ...], tuple[str, ...]],
-    ) -> tuple[tuple[str, float, tuple[str, ...]], JevChoiceResultV1]:
+    def _step(item: tuple[str, float, tuple[str, ...], tuple[str, ...]]):
         node, score, path, opts = item
-        res = client.choose(
-            state=state,
-            instructions=(
-                f"Which SUMO Merge.kif subclass of {node} best categorizes this PropBank predicate? "
-                "Consider business, organizational, legal, and everyday meanings."
-            ),
-            criteria={o: hierarchy.describe(o) for o in opts},
-        )
-        return (node, score, path), res
+        allow_stay = node != root_node
+        instructions, criteria = _build_node_prompt(node, opts, hierarchy, allow_stay)
+        return (node, score, path, allow_stay), client.choose(state=state, instructions=instructions, criteria=criteria)
 
     if len(expandable) == 1:
         step_results = [_step(expandable[0])]
@@ -342,16 +380,16 @@ def _expand_sumo_frontier(
 
     next_frontier: list[tuple[str, float, tuple[str, ...]]] = []
     step_cost = 0.0
-    for (node, score, path), res in step_results:
+    for (node, score, path, allow_stay), res in step_results:
         step_cost += res.cost_usd
-        ranked = sorted(res.probabilities.items(), key=lambda kv: -kv[1])
-        if not ranked:
-            leaves.append((node, score, path))
+        stay_p, chosen = _select_branch_children(
+            res, allow_stay=allow_stay, beam_width=beam_width,
+            min_branch_prob=min_branch_prob, relative_threshold=relative_threshold,
+        )
+        if stay_p is not None:
+            label = f"STAY({stay_p:.2f})" if allow_stay else None
+            leaves.append((node, round(score * max(stay_p, 0.5), 4), (*path, label) if label else path))
             continue
-        top_p = ranked[0][1]
-        chosen = [
-            (k, p) for k, p in ranked[:beam_width] if p >= max(min_branch_prob, top_p * relative_threshold)
-        ] or [ranked[0]]
         for child, p in chosen:
             next_frontier.append((child, round(score * p, 4), (*path, f"{child}({p:.2f})")))
     return next_frontier, leaves, step_cost
@@ -392,15 +430,11 @@ def map_predicate_to_sumo(
 ) -> PredicateSumoMappingV1:
     """Classify one PropBank roleset into 1-3 multi-label SUMO Merge.kif classes via Jev."""
 
-    native_merge = tuple(
-        sorted(
-            {
-                l.target_id
-                for l in pred.sumo_links()
-                if l.target_id in hierarchy.process_nodes or l.target_id in hierarchy.attribute_nodes
-            }
-        )
-    )
+    native_merge = tuple(sorted({
+        l.target_id for l in pred.sumo_links()
+        if l.provenance == "linguist_native"
+        and (l.target_id in hierarchy.process_nodes or l.target_id in hierarchy.attribute_nodes)
+    }))
     state = (
         f"PropBank action/predicate: {pred.propbank_id}\n"
         f"Lemma: {pred.lemma}\n"
@@ -432,6 +466,7 @@ def map_predicate_to_sumo(
     for _depth in range(max_depth):
         frontier, new_leaves, step_cost = _expand_sumo_frontier(
             frontier,
+            root_node=top_kind,
             state=state,
             hierarchy=hierarchy,
             client=client,

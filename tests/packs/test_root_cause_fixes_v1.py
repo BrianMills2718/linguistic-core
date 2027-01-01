@@ -530,3 +530,92 @@ def test_build_pack_050_resolves_nearest_approved_ancestor_and_has_no_hardcoded_
     src_text = (_REPO_ROOT / "scripts" / "build_pack_050.py").read_text(encoding="utf-8")
     assert "/6024" not in src_text
     assert "and 138 persistent state relations" not in src_text
+
+
+# --- Fix 8: Jev SUMO router STAY_AT_PARENT prevents forced descent into narrow leaves ---
+
+
+def test_jev_sumo_router_stays_at_parent_instead_of_forcing_narrow_leaf() -> None:
+    import sys
+
+    scripts_dir = str(_REPO_ROOT / "scripts")
+    if scripts_dir not in sys.path:
+        sys.path.insert(0, scripts_dir)
+    from _build_lib.jev_sumo_router import (
+        STAY_AT_PARENT_OPTION,
+        JevChoiceResultV1,
+        OpenRouterJevClient,
+        SumoMergeHierarchy,
+        map_predicate_to_sumo,
+    )
+
+    hierarchy = SumoMergeHierarchy(
+        children={
+            "Process": ("InternalChange", "IntentionalProcess"),
+            "InternalChange": ("StateChange",),
+            "StateChange": ("Melting", "Freezing"),
+            "IntentionalProcess": ("TherapeuticProcess",),
+            "TherapeuticProcess": ("Surgery",),
+        },
+        parents={
+            "InternalChange": ("Process",),
+            "IntentionalProcess": ("Process",),
+            "StateChange": ("InternalChange",),
+            "Melting": ("StateChange",),
+            "Freezing": ("StateChange",),
+            "TherapeuticProcess": ("IntentionalProcess",),
+            "Surgery": ("TherapeuticProcess",),
+        },
+        descriptions={
+            "Process": "An event or process.",
+            "InternalChange": "Altering an internal property.",
+            "StateChange": "Changing state.",
+            "Melting": "Solid to liquid phase change.",
+            "Freezing": "Liquid to solid phase change.",
+            "IntentionalProcess": "Purposeful action.",
+            "TherapeuticProcess": "Treating an ailment.",
+            "Surgery": "Invasive medical procedure.",
+        },
+    )
+
+    seen_criteria: list[dict[str, str]] = []
+
+    def _fake_decide(_state: str, _instructions: str, criteria: dict[str, str]) -> JevChoiceResultV1:
+        seen_criteria.append(dict(criteria))
+        if "InternalChange" in criteria:
+            assert STAY_AT_PARENT_OPTION not in criteria  # root node must descend
+            return JevChoiceResultV1(choice="InternalChange", probabilities={"InternalChange": 0.9, "IntentionalProcess": 0.1})
+        if "StateChange" in criteria:
+            assert STAY_AT_PARENT_OPTION in criteria
+            return JevChoiceResultV1(choice="StateChange", probabilities={"StateChange": 0.85, STAY_AT_PARENT_OPTION: 0.15})
+        if "Melting" in criteria:
+            assert STAY_AT_PARENT_OPTION in criteria
+            return JevChoiceResultV1(
+                choice=STAY_AT_PARENT_OPTION,
+                probabilities={STAY_AT_PARENT_OPTION: 0.80, "Melting": 0.12, "Freezing": 0.08},
+            )
+        raise AssertionError(f"Unexpected criteria: {criteria}")
+
+    pred = PredicateRecordV2(
+        predicate_id="lc:adapt.01",
+        propbank_id="adapt.01",
+        lemma="adapt",
+        name="adjust to new conditions",
+        aliases=("adapt:v",),
+        external_links=(
+            ExternalLinkV2(
+                resource="sumo",
+                target_id="Surgery",
+                relation="narrowerThan",
+                provenance="jev_sumo_classified",
+            ),
+        ),
+    )
+    client = OpenRouterJevClient(decide_fn=_fake_decide)
+    mapping = map_predicate_to_sumo(pred, hierarchy, client)
+    assert mapping.sumo_classes == ("StateChange",)
+    assert mapping.native_sumo_classes == ()
+    assert "Melting" not in mapping.sumo_classes
+    assert "Freezing" not in mapping.sumo_classes
+    assert "Surgery" not in mapping.sumo_classes
+    assert any("STAY(" in p for p in mapping.paths)
