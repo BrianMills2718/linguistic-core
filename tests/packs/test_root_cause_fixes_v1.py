@@ -16,8 +16,10 @@ from linguistic_core.glazing_compiler_v1 import (
     CanonicalRoleV2,
     ExternalLinkV2,
     VerticalSlicePackV2,
+    _collect_sumo_links,
     _compile_roleset,
     _extract_aliases,
+    _iter_sumo_wordnet_tags,
     _matches_verbnet_version,
     compile_vertical_slice,
     export_v2_pack,
@@ -184,10 +186,10 @@ def test_curated_override_provenance_and_add_remove_curations(tmp_path: Path) ->
         )
 
 
-# --- Fix 3: Multi-POS WordNet->SUMO, `[` & `@` operators, VerbNet version, env restore, aliases ---
+# --- Fix 3: Multi-POS WordNet->SUMO, mapping operators, VerbNet version, env restore, aliases ---
 
 
-def test_load_sumo_wordnet_map_all_pos_and_broader_operator(tmp_path: Path) -> None:
+def test_load_sumo_wordnet_map_all_pos_and_positive_operators(tmp_path: Path) -> None:
     wn_dir = tmp_path / "WordNetMappings"
     wn_dir.mkdir()
     (wn_dir / "index.sense").write_text(
@@ -223,13 +225,13 @@ def test_load_sumo_wordnet_map_all_pos_and_broader_operator(tmp_path: Path) -> N
     assert sense_to_key["quickly%4:02:00::"] == "r:00009999"
 
     assert key_to_sumo["n:00001234"] == (("FinancialOrganization", "exactMatch"),)
-    assert key_to_sumo["v:00001234"] == (("Depositing", "broaderThan"), ("FinancialTransaction", "closeMatch"))
+    assert key_to_sumo["v:00001234"] == (("FinancialTransaction", "instanceOf"),)
     assert key_to_sumo["a:00005678"] == (("Red", "exactMatch"),)
     assert key_to_sumo["r:00009999"] == (("Fast", "narrowerThan"),)
 
-    # Verb-only wrapper also supports `[` and `@`
+    # The bare-offset wrapper has the same positive-only semantics.
     _, verb_map = load_sumo_wordnet_verb_map(tmp_path)
-    assert verb_map["00001234"] == (("Depositing", "broaderThan"), ("FinancialTransaction", "closeMatch"))
+    assert verb_map["00001234"] == key_to_sumo["v:00001234"]
 
     # Missing POS files degrade cleanly
     (wn_dir / "WordNetMappings30-noun.txt").unlink()
@@ -238,6 +240,58 @@ def test_load_sumo_wordnet_map_all_pos_and_broader_operator(tmp_path: Path) -> N
     _, verb_only_pos = load_sumo_wordnet_map(tmp_path)
     assert "v:00001234" in verb_only_pos
     assert "n:00001234" not in verb_only_pos
+
+
+def test_wordnet_complements_preserve_source_tags_without_positive_links(tmp_path: Path) -> None:
+    wn_dir = tmp_path / "WordNetMappings"
+    wn_dir.mkdir()
+    (wn_dir / "index.sense").write_text("miss%2:39:00:: 02127853 1 16\n", encoding="utf-8")
+    mapping = wn_dir / "WordNetMappings30-verb.txt"
+    mapping.write_text(
+        "; header example &%Motion[\n"
+        "02127853 39 v 01 miss 0 000 | fail to notice &%Perception[\n"
+        "00000002 39 v 01 other 0 000 | synthetic complements &%A: &%B]\n",
+        encoding="utf-8",
+    )
+    assert list(_iter_sumo_wordnet_tags(mapping)) == [
+        ("02127853", "Perception", "["),
+        ("00000002", "A", ":"),
+        ("00000002", "B", "]"),
+    ]
+    assert list(_iter_sumo_wordnet_tags(mapping, approved_sumo_terms={"Perception"})) == [
+        ("02127853", "Perception", "["),
+    ]
+    senses, targets = load_sumo_wordnet_map(tmp_path)
+    assert senses == {"miss%2:39:00::": "v:02127853"}
+    assert targets == {}
+    assert load_sumo_wordnet_verb_map(tmp_path)[1] == {}
+    assert _collect_sumo_links(set(senses), senses, targets) == ()
+
+
+def test_wordnet_instance_and_class_links_survive_for_the_same_target(tmp_path: Path) -> None:
+    wn_dir = tmp_path / "WordNetMappings"
+    wn_dir.mkdir()
+    (wn_dir / "index.sense").write_text(
+        "paris%1:15:00:: 00000001 1 1\ncity%1:15:00:: 00000002 1 1\n"
+        "capital%1:15:00:: 00000003 1 1\n",
+        encoding="utf-8",
+    )
+    (wn_dir / "WordNetMappings30-noun.txt").write_text(
+        "00000001 15 n 01 paris 0 000 | &%City@ &%City@ &%Other@\n"
+        "00000002 15 n 01 city 0 000 | &%City=\n"
+        "00000003 15 n 01 capital 0 000 | &%City+\n",
+        encoding="utf-8",
+    )
+    senses, targets = load_sumo_wordnet_map(tmp_path, approved_sumo_terms={"City"})
+    assert targets["n:00000001"] == (("City", "instanceOf"),)
+    links = _collect_sumo_links(set(senses), senses, targets)
+    assert len(links) == 3
+    assert {(link.target_id, link.relation) for link in links} == {
+        ("City", "exactMatch"), ("City", "narrowerThan"), ("City", "instanceOf"),
+    }
+    instance = next(link for link in links if link.relation == "instanceOf")
+    assert instance.source_detail == "sumo_wn30:paris%1:15:00::->n:00000001"
+    assert ExternalLinkV2.model_validate_json(instance.model_dump_json()) == instance
 
 
 def test_verbnet_version_parameterized_and_roleset_preserves_aliases() -> None:

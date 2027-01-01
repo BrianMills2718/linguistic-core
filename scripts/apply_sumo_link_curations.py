@@ -1,7 +1,8 @@
-"""Apply curated Merge.kif SUMO links to `ontology_packs/linguistic_core/0.5.0` with SHA-256 verification."""
+"""Apply curated Merge.kif SUMO links to a staged vocabulary pack."""
 
 from __future__ import annotations
 
+import argparse
 import hashlib
 import json
 import sys
@@ -11,7 +12,9 @@ import yaml
 
 _REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(_REPO_ROOT / "src"))
+sys.path.insert(0, str(_REPO_ROOT / "scripts"))
 
+from _build_lib import require_staging_directory
 from linguistic_core.glazing_compiler_v1 import ExternalLinkV2, load_approved_sumo_terms
 from linguistic_core.v2_query import LinguisticCoreV2
 
@@ -26,6 +29,7 @@ def apply_sumo_link_curations(
 ) -> tuple[int, int, int]:
     """Validate and apply add/remove Merge.kif SUMO curations to `pack_dir` with `curated_override` provenance."""
 
+    require_staging_directory(pack_dir)
     cfg = yaml.safe_load(cfg_path.read_text(encoding="utf-8"))
     source_detail = str(cfg.get("source_detail") or "curated_sumo_merge_kif_v1")
     merge_data = json.loads(merge_path.read_text(encoding="utf-8"))
@@ -102,9 +106,11 @@ def apply_sumo_link_curations(
 
 
 def main() -> int:
-    """Validate curated SUMO links against ADR-0040 + Merge.kif and update pack `0.5.0` deterministically."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--pack-dir", type=Path, default=_REPO_ROOT / "out" / "0.5.0")
+    args = parser.parse_args()
     added, removed, n_preds = apply_sumo_link_curations(
-        pack_dir=_REPO_ROOT / "ontology_packs" / "linguistic_core" / "0.5.0",
+        pack_dir=args.pack_dir,
         cfg_path=_REPO_ROOT / "config" / "sumo_link_curations_v1.yaml",
         merge_path=_REPO_ROOT / "data" / "sumo_merge_kif.json",
         sumo_db=_REPO_ROOT / "data" / "sumo_plus.db",

@@ -1,5 +1,25 @@
 # Design log
 
+## 2027-01-01 — Offline semantic corrections for pack `0.5.1` (candidate)
+
+Package candidate `0.6.1` defaults to pack `0.5.1`. The [builder](../../scripts/build_pack_051.py)
+starts from the `0.5.0` snapshot at [PR #86](https://github.com/BrianMills2718/linguistic-core/pull/86).
+That snapshot already includes the SUMO rebuild with a stop-at-parent option.
+The correction reuses those results offline. No earlier pack changes.
+
+- Restored argument reversal for seven Wikidata properties. Replaying native
+  FrameNet votes changed 26 majority approvals to unresolved disagreements.
+  [Recorded additions](../../config/pack_051.yaml) supply borrower and lender
+  bindings and a curated `appendectomy.01 → Surgery` link.
+- The reader preserves alternative role targets and routes. Strict projection
+  excludes approximate matches and paths that lose or merge participants.
+  The WordNet compiler distinguishes instance membership from specialization
+  and excludes complement tags from positive links.
+- The [benchmark](../../evaluation/semantic_preservation/README.md) passed
+  14 of 19 controls on the pinned input and 19 of 19 on the candidate under
+  the same reader. The five changed outcomes cover the surgery link, both
+  loan directions, `P108` and `P527`. Human review remains pending.
+
 ## 2026-12-23 — Pure vocabulary pack boundary (`v0.6.0`, ADR-0049)
 
 - **Consumer import audit & 5-arm build-vs-adopt benchmark:** Verified that zero external repositories import `entity_resolver`, `graph_compare`, `jev_sumo_router`, `multi_event_extractor`, or `temporal` (`onto-canon6` imports only vocabulary-pack, bundle, and provenance modules). Across a 200-pair adversarial claim-comparison benchmark (10 slices x 20 pairs) plus a 30-pair live end-to-end subset, 1-call `anthropic/claude-haiku-5.5` (`98.5%`, F1 `0.975`, `$0.134`/1k pairs) and 1-call Direct Jev (`95.0%`, F1 `0.924`, `$0.0125`/1k pairs) decisively outperformed both gold-structured `graph_compare.py` (`76.5%`, F1 `0.647`) and live E2E `MultiEventExtractor + graph_compare.py` (`80.0%` on 30 pairs at `$1.525`/1k pairs — `122x` the cost of 1-call Jev).

@@ -11,26 +11,27 @@ Verifies `manifest.yaml` SHA-256 hashes on load and supports:
 
 from __future__ import annotations
 
-import hashlib
-import json
 from collections import deque
 from pathlib import Path
 
-import yaml
 from pydantic import BaseModel, ConfigDict, Field
 
 from linguistic_core.glazing_compiler_v1 import (
     CanonicalRoleV2,
     ExternalLinkV2,
     HierarchyEdgeV2,
+    LinkProvenance,
+    RelationKind,
 )
+from linguistic_core.packaged_assets import DEFAULT_PACK_VERSION, V2PackTables, installed_pack_dir
 from linguistic_core.state_relations_v1 import StateRelationV1
 
 _VERIFIED_PROVENANCES = frozenset({"two_model_verified", "three_model_majority", "curated_override"})
 _REJECTED_PROVENANCES = frozenset({"rejected_by_two_models", "rejected_by_majority"})
 _INHERITANCE_RELATIONS = frozenset({"Inherits from"})
 _PERSPECTIVE_RELATIONS = frozenset({"Inherits from", "Perspective on"})
-_ROLLUP_COMPATIBLE_LINK_RELATIONS = frozenset({"exactMatch", "closeMatch", "narrowerThan"})
+_PROJECTION_RELATIONS = frozenset({"exactMatch", "narrowerThan"})
+_RoleTargets = dict[str, tuple[str, ...]]
 
 
 class _Strict(BaseModel):
@@ -57,6 +58,7 @@ class PredicateRecordV2(_Strict):
             for link in self.external_links
             if link.resource == "framenet"
             and link.provenance in _VERIFIED_PROVENANCES
+            and link.relation != "incompatibleWith"
             and (allowed_relations is None or link.relation in allowed_relations)
         )
 
@@ -82,6 +84,8 @@ class PredicateRecordV2(_Strict):
 
 
 class RollUpStepV2(_Strict):
+    """One route to an ancestor. Only unambiguous local roles have a scalar mapping."""
+
     source_predicate_id: str
     from_frame: str
     to_frame: str
@@ -90,6 +94,33 @@ class RollUpStepV2(_Strict):
     mapped_roles: dict[str, str] = Field(default_factory=dict)
     dropped_roles: tuple[str, ...] = ()
     lossy: bool
+    role_targets: _RoleTargets = Field(default_factory=dict)
+    ambiguous_roles: tuple[str, ...] = ()
+    frame_path: tuple[str, ...] = ()
+    link_relation: RelationKind | None = None
+    link_provenance: LinkProvenance | None = None
+    retrieval_only: bool = True
+
+
+def _compose_role_targets(current: _RoleTargets, edge: HierarchyEdgeV2) -> tuple[_RoleTargets, bool]:
+    """Keep all surviving frame elements, even when spellings differ only by case."""
+    transforms: dict[str, set[str]] = {}
+    for source, target in edge.role_transforms.items():
+        transforms.setdefault(source.casefold(), set()).add(target)
+
+    result: _RoleTargets = {}
+    incomplete = False
+    for local, names in current.items():
+        targets: set[str] = set()
+        for name in names:
+            matches = transforms.get(name.casefold())
+            if matches:
+                targets.update(matches)
+            else:
+                incomplete = True
+        if targets:
+            result[local] = tuple(sorted(targets))
+    return result, incomplete
 
 
 class LinguisticCoreV2:
@@ -135,16 +166,16 @@ class LinguisticCoreV2:
                 text = alias.split(":", 1)[0].lower()
                 self._by_alias.setdefault(text, []).append(pred)
                 self._by_alias.setdefault(alias.lower(), []).append(pred)
+            seen_sumo: set[str] = set()
             for link in pred.external_links:
+                if link.provenance in _REJECTED_PROVENANCES or link.relation == "incompatibleWith":
+                    continue
                 if link.resource == "framenet":
-                    if (
-                        link.provenance not in _REJECTED_PROVENANCES
-                        and link.relation != "incompatibleWith"
-                    ):
-                        self._by_frame_non_rejected.setdefault(link.target_id, []).append(pred)
+                    self._by_frame_non_rejected.setdefault(link.target_id, []).append(pred)
                     if link.provenance in _VERIFIED_PROVENANCES:
                         self._by_frame_verified.setdefault(link.target_id, []).append(pred)
-                elif link.resource == "sumo":
+                elif link.resource == "sumo" and link.target_id not in seen_sumo:
+                    seen_sumo.add(link.target_id)
                     self._by_sumo.setdefault(link.target_id, []).append(pred)
 
         self._super_edges: dict[str, list[HierarchyEdgeV2]] = {}
@@ -157,76 +188,59 @@ class LinguisticCoreV2:
     @classmethod
     def load_default(
         cls,
-        version: str = "0.5.0",
+        version: str = DEFAULT_PACK_VERSION,
         *,
         verify_hashes: bool = True,
     ) -> "LinguisticCoreV2":
         """Load the bundled `linguistic_core` v2 pack (works in both wheel installs and checkouts)."""
 
-        from linguistic_core.packaged_assets import installed_pack_dir
-
-        return cls.load(installed_pack_dir(version), verify_hashes=verify_hashes)
+        pack = cls.load(installed_pack_dir(version), verify_hashes=verify_hashes)
+        if pack.version != version:
+            raise ValueError(f"PACK_VERSION_MISMATCH expected={version} observed={pack.version}")
+        return pack
 
     @classmethod
     def load(cls, pack_dir: Path, *, verify_hashes: bool = True) -> "LinguisticCoreV2":
         """Load a compiled v2 pack directory and verify its manifest SHA-256 hashes."""
 
-        manifest_path = pack_dir / "manifest.yaml"
-        manifest = yaml.safe_load(manifest_path.read_text(encoding="utf-8"))
-        version = str(manifest["pack"]["version"])
-        declared_hashes = (manifest.get("build") or {}).get("artifact_sha256") or {}
-
-        def _read_jsonl(filename: str) -> list[dict[str, object]]:
-            fpath = pack_dir / filename
-            raw = fpath.read_bytes()
-            if verify_hashes and filename in declared_hashes:
-                observed = hashlib.sha256(raw).hexdigest()
-                if observed != declared_hashes[filename]:
-                    raise ValueError(
-                        f"PACK_HASH_MISMATCH file={filename} expected={declared_hashes[filename]} observed={observed}"
-                    )
-            return [json.loads(line) for line in raw.decode("utf-8").splitlines() if line.strip()]
-
+        tables = V2PackTables(pack_dir, verify_hashes=verify_hashes)
         roles_by_pred: dict[str, list[CanonicalRoleV2]] = {}
-        for row in _read_jsonl("roles.jsonl"):
+        for row in tables.read("roles"):
             pid = str(row.pop("predicate_id"))
             roles_by_pred.setdefault(pid, []).append(CanonicalRoleV2.model_validate(row))
 
         links_by_pred: dict[str, list[ExternalLinkV2]] = {}
-        for row in _read_jsonl("external_links.jsonl"):
+        for row in tables.read("external_links"):
             pid = str(row.pop("predicate_id"))
             links_by_pred.setdefault(pid, []).append(ExternalLinkV2.model_validate(row))
 
         predicates: list[PredicateRecordV2] = []
-        for row in _read_jsonl("predicates.jsonl"):
+        predicate_ids: set[str] = set()
+        propbank_ids: set[str] = set()
+        for row in tables.read("predicates"):
             pid = str(row["predicate_id"])
-            predicates.append(
-                PredicateRecordV2(
-                    predicate_id=pid,
-                    propbank_id=str(row["propbank_id"]),
-                    lemma=str(row["lemma"]),
-                    name=str(row["name"]),
-                    aliases=tuple(row.get("aliases") or ()),
-                    wordnet_keys=tuple(row.get("wordnet_keys") or ()),
-                    roles=tuple(roles_by_pred.get(pid, ())),
-                    external_links=tuple(links_by_pred.get(pid, ())),
-                )
-            )
+            propbank_id = str(row["propbank_id"])
+            if pid in predicate_ids or propbank_id in propbank_ids:
+                raise ValueError(f"PACK_DUPLICATE_PREDICATE id={pid}")
+            predicate_ids.add(pid)
+            propbank_ids.add(propbank_id)
+            roles = tuple(roles_by_pred.pop(pid, ()))
+            links = tuple(links_by_pred.pop(pid, ()))
+            local_names = {role.local_name for role in roles}
+            if len(local_names) != len(roles):
+                raise ValueError(f"PACK_DUPLICATE_ROLE id={pid}")
+            for link in links:
+                if not local_names.issuperset(link.role_map.values()):
+                    raise ValueError(f"PACK_UNKNOWN_ROLE id={pid} target={link.target_id}")
+            predicates.append(PredicateRecordV2(**row, roles=roles, external_links=links))
 
-        edges = tuple(
-            HierarchyEdgeV2.model_validate(row) for row in _read_jsonl("hierarchy_edges.jsonl")
-        )
-        state_rels: tuple[StateRelationV1, ...] = ()
-        if (pack_dir / "state_relations.jsonl").is_file():
-            state_rels = tuple(
-                StateRelationV1.model_validate(row)
-                for row in _read_jsonl("state_relations.jsonl")
-            )
+        if roles_by_pred or links_by_pred:
+            raise ValueError(f"PACK_UNKNOWN_PREDICATE id={min(roles_by_pred.keys() | links_by_pred.keys())}")
         return cls(
-            version=version,
+            version=tables.version,
             predicates=tuple(predicates),
-            hierarchy_edges=edges,
-            state_relations=state_rels,
+            hierarchy_edges=tuple(HierarchyEdgeV2.model_validate(row) for row in tables.read("hierarchy_edges")),
+            state_relations=tuple(StateRelationV1.model_validate(row) for row in tables.states(predicate_ids)),
         )
 
     def get_state_relation(self, key: str) -> StateRelationV1 | None:
@@ -359,93 +373,99 @@ class LinguisticCoreV2:
         include_perspectives: bool = False,
         include_broader_links: bool = False,
         max_target_fanout: int | None = None,
+        strict_projection: bool = False,
     ) -> tuple[RollUpStepV2, ...]:
-        """Walk up FrameNet inheritance edges with composed role-to-role transforms.
+        """Return a distinct role mapping for each acyclic route to a parent frame.
 
-        By default:
-        - Only walks verified FrameNet links whose relation supports upward projection
-          (`exactMatch`, `closeMatch`, `narrowerThan`; excludes `broaderThan` unless
-          `include_broader_links=True`).
-        - Walks `Inherits from` edges only (`include_perspectives=True` adds `Perspective on`).
-        - Preserves multi-FE-to-local-role mappings without silently overwriting earlier FEs.
-        - When `max_target_fanout` is set, omits overly generic super-frames whose verified
-          predicate fan-out exceeds the threshold.
+        The default includes verified approximate matches for retrieval. Broader
+        links, unverified links and perspective edges are separately opt-in.
+        Strict projection requires verified exact or narrower links, inheritance
+        edges and unambiguous role preservation throughout. Callers still need to
+        check context and scope before drawing an inference.
+
+        `role_targets` retains all alternatives. `mapped_roles` contains singleton
+        bindings only. A missing binding, ambiguous choice or merged participant
+        marks the path lossy. A fan-out cap hides a step without pruning its parents.
         """
-
         pred = self.get_predicate(predicate_id)
         if pred is None:
             return ()
-        allowed_link_rels = None if include_broader_links else _ROLLUP_COMPATIBLE_LINK_RELATIONS
+        relations = _PROJECTION_RELATIONS | {"closeMatch"}
+        if include_broader_links:
+            relations |= {"broaderThan"}
+        if include_unverified:
+            relations |= {"unverified_native"}
         links = (
-            pred.non_rejected_framenet_links(allowed_relations=allowed_link_rels)
+            pred.non_rejected_framenet_links(allowed_relations=relations)
             if include_unverified
-            else pred.verified_framenet_links(allowed_relations=allowed_link_rels)
+            else pred.verified_framenet_links(allowed_relations=relations)
         )
         allowed_edges = _PERSPECTIVE_RELATIONS if include_perspectives else _INHERITANCE_RELATIONS
-        all_local_roles = tuple(r.local_name for r in pred.roles)
+        local_roles = tuple(sorted(r.local_name for r in pred.roles))
         results: list[RollUpStepV2] = []
 
-        for link in links:
-            # Invert link.role_map (fn_role -> local_name) into local_name -> tuple[fn_role, ...]
-            # preserving all FrameNet FEs that bind to the same predicate-local role.
-            initial_map: dict[str, tuple[str, ...]] = {}
-            for fn_role, local_name in link.role_map.items():
-                prev = initial_map.get(local_name, ())
-                if fn_role not in prev:
-                    initial_map[local_name] = (*prev, fn_role)
-
-            visited: set[str] = {link.target_id}
-            # Queue entries: (current_frame, rel_path, depth, local_to_current_fes)
-            queue: deque[tuple[str, tuple[str, ...], int, dict[str, tuple[str, ...]]]] = deque(
-                [(link.target_id, (), 0, initial_map)]
+        for link in sorted(
+            links, key=lambda item: (item.target_id, item.relation, item.provenance, sorted(item.role_map.items()))
+        ):
+            initial: _RoleTargets = {}
+            for name, local in sorted(link.role_map.items()):
+                initial[local] = (*initial.get(local, ()), name)
+            verified_projection = (
+                link.provenance in _VERIFIED_PROVENANCES
+                and link.relation in _PROJECTION_RELATIONS
+                and bool(local_roles)
+                and set(initial) == set(local_roles)
+            )
+            # A global visited set would discard alternate routes with different bindings.
+            # Different source bindings can converge to the same parent role.
+            initial_ambiguity = any(len(names) > 1 for names in initial.values())
+            queue: deque[tuple[tuple[str, ...], tuple[str, ...], _RoleTargets, bool]] = deque(
+                [((link.target_id,), (), initial, initial_ambiguity)]
             )
             while queue:
-                curr_frame, rel_path, depth, cur_map = queue.popleft()
-                if depth >= max_depth:
+                frames, path, current, prior_loss = queue.popleft()
+                if len(path) >= max_depth:
                     continue
-                for edge in self._super_edges.get(curr_frame, ()):
-                    if edge.relation_type not in allowed_edges:
+                edges = self._super_edges.get(frames[-1], ())
+                for edge in sorted(
+                    edges, key=lambda e: (e.super_frame, e.relation_type, sorted(e.role_transforms.items()))
+                ):
+                    if edge.relation_type not in allowed_edges or edge.super_frame in frames:
                         continue
-                    if edge.super_frame in visited:
+                    targets, incomplete = _compose_role_targets(current, edge)
+                    scalar = {k: names[0] for k, names in targets.items() if len(names) == 1}
+                    ambiguous = tuple(k for k in targets if k not in scalar)
+                    dropped = tuple(k for k in local_roles if k not in targets)
+                    merged = len(set(scalar.values())) != len(scalar)
+                    lossy = prior_loss or incomplete or bool(ambiguous or dropped) or merged
+                    next_path = (*path, edge.relation_type)
+                    next_frames = (*frames, edge.super_frame)
+                    retrieval_only = not verified_projection or lossy or "Perspective on" in next_path
+                    if strict_projection and retrieval_only:
                         continue
-                    visited.add(edge.super_frame)
-                    # Compose role transforms across all FEs mapped to each local role
-                    xform_ci = {k.lower(): v for k, v in edge.role_transforms.items()}
-                    next_map_multi: dict[str, tuple[str, ...]] = {}
-                    next_map_flat: dict[str, str] = {}
-                    for local_name, fe_names in cur_map.items():
-                        mapped_targets: list[str] = []
-                        for fe_name in fe_names:
-                            mapped_super = xform_ci.get(fe_name.lower())
-                            if mapped_super and mapped_super not in mapped_targets:
-                                mapped_targets.append(mapped_super)
-                        if mapped_targets:
-                            next_map_multi[local_name] = tuple(mapped_targets)
-                            next_map_flat[local_name] = mapped_targets[0]
-                    dropped = tuple(r for r in all_local_roles if r not in next_map_flat)
-                    next_path = (*rel_path, edge.relation_type)
-                    if (
-                        max_target_fanout is None
-                        or self.frame_predicate_count(
-                            edge.super_frame,
-                            include_subframes=True,
-                            include_perspectives=include_perspectives,
+                    queue.append((next_frames, next_path, targets, lossy))
+                    if max_target_fanout is not None and self.frame_predicate_count(
+                        edge.super_frame, include_perspectives=include_perspectives
+                    ) > max_target_fanout:
+                        continue
+                    results.append(
+                        RollUpStepV2(
+                            source_predicate_id=pred.predicate_id,
+                            from_frame=link.target_id,
+                            to_frame=edge.super_frame,
+                            relation_path=next_path,
+                            frame_path=next_frames,
+                            depth=len(next_path),
+                            link_relation=link.relation,
+                            link_provenance=link.provenance,
+                            role_targets=targets,
+                            mapped_roles=scalar,
+                            ambiguous_roles=ambiguous,
+                            dropped_roles=dropped,
+                            lossy=lossy,
+                            retrieval_only=retrieval_only,
                         )
-                        <= max_target_fanout
-                    ):
-                        results.append(
-                            RollUpStepV2(
-                                source_predicate_id=pred.predicate_id,
-                                from_frame=link.target_id,
-                                to_frame=edge.super_frame,
-                                relation_path=next_path,
-                                depth=depth + 1,
-                                mapped_roles=next_map_flat,
-                                dropped_roles=dropped,
-                                lossy=bool(dropped),
-                            )
-                        )
-                    queue.append((edge.super_frame, next_path, depth + 1, next_map_multi))
+                    )
         return tuple(results)
 
     def search(self, query: str, *, limit: int = 20) -> tuple[PredicateRecordV2, ...]:

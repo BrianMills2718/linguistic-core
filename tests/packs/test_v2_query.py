@@ -232,6 +232,97 @@ def test_rollup_preserves_multi_fe_roles_respects_direction_and_fanout(tmp_path:
     assert lc.roll_up("lc:kill.01", max_depth=1, max_target_fanout=1) == ()
 
 
+def test_reverse_lookup_excludes_negatives_and_counts_each_predicate_once(tmp_path: Path) -> None:
+    core = LinguisticCoreV2.load(_build_sample_pack(tmp_path))
+    pred = core.get_predicate("buy.01")
+    buying = pred.sumo_links()[0]
+    frame = pred.verified_framenet_links()[0]
+    links = (
+        buying, buying.model_copy(update={"relation": "narrowerThan"}),
+        buying.model_copy(update={"target_id": "Selling", "relation": "incompatibleWith"}),
+        buying.model_copy(update={"target_id": "Giving", "provenance": "rejected_by_majority"}),
+        frame.model_copy(update={"relation": "incompatibleWith"}),
+    )
+    record = pred.model_copy(update={"external_links": links})
+    reader = LinguisticCoreV2(version=core.version, predicates=(record,), hierarchy_edges=())
+    assert reader.find_by_sumo("Buying") == (record,)
+    assert reader.find_by_sumo("Selling") == reader.find_by_sumo("Giving") == ()
+    assert reader.find_by_frame(frame.target_id) == record.verified_framenet_links() == ()
+    assert reader.find_by_frame(frame.target_id, include_unverified=True) == ()
+    assert record.external_links == links  # Negative evidence is still available.
+
+
+def test_converging_roles_retain_initial_ambiguity(tmp_path: Path) -> None:
+    core = LinguisticCoreV2.load(_build_sample_pack(tmp_path))
+    pred = core.get_predicate("buy.01")
+    link = pred.verified_framenet_links()[0].model_copy(update={"role_map": {"Buyer": "buyer", "Client": "buyer"}})
+    record = pred.model_copy(update={"external_links": (link,), "roles": pred.roles[:1]})
+    edge = core.hierarchy_edges[0].model_copy(update={"role_transforms": {"Buyer": "Recipient", "Client": "Recipient"}})
+    reader = LinguisticCoreV2(version=core.version, predicates=(record,), hierarchy_edges=(edge,))
+    step, = reader.roll_up("buy.01")
+    assert step.mapped_roles == {"buyer": "Recipient"}
+    assert step.lossy and step.retrieval_only
+    assert reader.roll_up("buy.01", strict_projection=True) == ()
+
+
+def test_rollup_keeps_all_targets_and_alternative_paths() -> None:
+    core = LinguisticCoreV2.load_default("0.5.0")
+    # Two interpretations of location must survive the next hop to Motion.
+    steps = core.roll_up("ascend.01")
+    for frame in ("Self_motion", "Motion"):
+        step = next(s for s in steps if s.to_frame == frame)
+        assert step.role_targets["location"] == ("Goal", "Source")
+        assert step.ambiguous_roles == ("location",)
+        assert "location" not in step.mapped_roles
+        assert step.dropped_roles == ()
+        assert step.lossy and step.retrieval_only
+
+    # The competing routes to Event carry different bindings. Never union them.
+    paths = {
+        s.frame_path[1]: s.mapped_roles
+        for s in core.roll_up("award.01")
+        if s.from_frame == "Rewards_and_punishments" and s.to_frame == "Event"
+    }
+    assert paths == {"Intentionally_affect": {}, "Response": {"reason": "Event"}}
+
+
+def test_rollup_strict_projection_filters_paths_and_terminates_cycles(tmp_path: Path) -> None:
+    core = LinguisticCoreV2.load(_build_sample_pack(tmp_path))
+    pred = core.get_predicate("buy.01")
+    assert pred is not None
+    assert core.roll_up("buy.01", strict_projection=True) == ()  # price_paid has no binding
+    link = pred.verified_framenet_links()[0]
+    links = (
+        link,
+        link.model_copy(update={"relation": "closeMatch"}),
+        link.model_copy(update={"relation": "broaderThan"}),
+        link.model_copy(update={"relation": "narrowerThan", "provenance": "three_model_disagreed"}),
+    )
+    complete = pred.model_copy(update={"roles": pred.roles[:2], "external_links": links})
+    cycle = HierarchyEdgeV2(
+        sub_frame="Getting", super_frame="Commerce_buy", relation_type="Inherits from",
+        role_transforms={"Recipient": "Buyer", "Theme": "Goods"},
+    )
+    perspective = core.hierarchy_edges[1].model_copy(update={"relation_type": "Perspective on"})
+    merged = core.hierarchy_edges[1].model_copy(update={
+        "super_frame": "Collapsed", "role_transforms": {"Recipient": "Entity", "Theme": "Entity"}
+    })
+    reader = LinguisticCoreV2(
+        version=core.version, predicates=(complete,),
+        hierarchy_edges=(*core.hierarchy_edges, cycle, perspective, merged),
+    )
+    options = dict(include_perspectives=True, include_unverified=True, include_broader_links=True)
+    steps = reader.roll_up("buy.01", max_depth=10, **options)
+    assert len(steps) == 16  # four links, each with four acyclic paths
+    assert all(len(s.frame_path) == len(set(s.frame_path)) for s in steps)
+    assert all(s.lossy for s in steps if s.to_frame == "Collapsed")
+    strict = reader.roll_up("buy.01", strict_projection=True, **options)
+    assert strict == tuple(s for s in steps if not s.retrieval_only)
+    assert [s.to_frame for s in strict] == ["Getting", "Transfer"]
+    assert all(s.link_relation == "exactMatch" and s.link_provenance == "two_model_verified" for s in strict)
+    assert all(not s.lossy and "Perspective on" not in s.relation_path for s in strict)
+
+
 def test_installed_040_pack_loads_verifies_hashes_and_rolls_up() -> None:
     repo_root = Path(__file__).resolve().parents[2]
     pack_dir = repo_root / "ontology_packs" / "linguistic_core" / "0.4.0"

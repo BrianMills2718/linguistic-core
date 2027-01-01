@@ -21,7 +21,7 @@ Tracked files grouped by area, with one-line summaries (and top-level Python exp
 | [src/linguistic_core/linguistic_sources_v1.py](../../src/linguistic_core/linguistic_sources_v1.py) | Exact, fail-closed source identities for the linguistic ontology pack. · Exports: `GitSourceIdentityV1`, `ArchiveSourceIdentityV1`, `DistributionMetadataEvidenceV1`, `SelectedPayloadV1`, `LicenseEvidenceV1`, `UnavailableSourceEvidenceV1` (+7) |
 | [src/linguistic_core/m4_acquisition_mapping_v1.py](../../src/linguistic_core/m4_acquisition_mapping_v1.py) | M4 acquisition-family mapping evidence over the existing construction seam. · Exports: `DonorEvidenceV1`, `PropBankEvidenceV1`, `RoleTransformEvidenceV1`, `DirectionalMappingV1`, `MappingCaseResultV1`, `AcquisitionMappingReportV1` (+4) |
 | [src/linguistic_core/multi_model_verifier_v1.py](../../src/linguistic_core/multi_model_verifier_v1.py) | Two-model + optional 3rd tie-breaker audit and gap-fill verifier with JSONL checkpointing. · Exports: `LinkAuditJudgmentV1`, `GapFillJudgmentV1`, `AuditedLinkResultV1`, `GapFillResultV1`, `VerificationSummaryV1`, `reconcile_audit_judgments` (+4) |
-| [src/linguistic_core/packaged_assets.py](../../src/linguistic_core/packaged_assets.py) | Locate installed ontology packs, trace adjuncts, and SUMO DB bundled with this package. · Exports: `installed_ontology_packs_root`, `installed_linguistic_trace_adjuncts_root`, `installed_pack_root`, `installed_pack_dir`, `installed_sumo_hierarchy_path`, `installed_sumo_db_path` |
+| [src/linguistic_core/packaged_assets.py](../../src/linguistic_core/packaged_assets.py) | Locate installed ontology packs, trace adjuncts, and SUMO DB bundled with this package. · Exports: `installed_ontology_packs_root`, `installed_linguistic_trace_adjuncts_root`, `installed_pack_root`, `installed_pack_dir`, `installed_sumo_hierarchy_path`, `installed_sumo_db_path` (+1) |
 | [src/linguistic_core/relation_assertion_v1.py](../../src/linguistic_core/relation_assertion_v1.py) | Candidate first-class relation assertion and objectification contract. · Exports: `FillerRefV1`, `RoleBindingV1`, `RelationAssertionV1`, `RelationAssertionBundleV1`, `RelationAssertionProbeReportV1`, `load_relation_assertion_bundle` (+1) |
 | [src/linguistic_core/role_definition_v1.py](../../src/linguistic_core/role_definition_v1.py) | Candidate predicate-local role-definition contract. · Exports: `RoleDefinitionV1`, `PredicateRoleSchemaV1`, `LocalRoleTransformV1`, `ConsumerRoleMappingV1`, `ConsumerRoleProfileV1`, `RoleDefinitionProbeInputV1` (+11) |
 | [src/linguistic_core/role_slots_lookup.py](../../src/linguistic_core/role_slots_lookup.py) | Read-only interface to the role_slots table in sumo_plus.db. · Exports: `RoleSlotsError`, `RoleSlot`, `RoleSlotsLookup` |
@@ -64,11 +64,14 @@ Tracked files grouped by area, with one-line summaries (and top-level Python exp
 | [tests/packs/test_linguistic_sources_v1.py](../../tests/packs/test_linguistic_sources_v1.py) | Fail-closed tests for exact linguistic source snapshots. |
 | [tests/packs/test_m4_acquisition_mapping_v1.py](../../tests/packs/test_m4_acquisition_mapping_v1.py) | Focused M4 acquisition mapping integration checks. |
 | [tests/packs/test_pack_050_sumo_links.py](../../tests/packs/test_pack_050_sumo_links.py) | Integrity checks for the shipped `linguistic_core@0.5.0` SUMO links and the curation script's relabelling. |
+| [tests/packs/test_pack_051.py](../../tests/packs/test_pack_051.py) | Pin published snapshots, reproduce the correction offline and check its semantic changes. |
 | [tests/packs/test_relation_assertion_v1.py](../../tests/packs/test_relation_assertion_v1.py) | First-class grouped relation assertions and objectification checks. |
 | [tests/packs/test_repo_sweep_fixes_v1.py](../../tests/packs/test_repo_sweep_fixes_v1.py) | Regression tests for surgical contract fixes from the 2026-12-20 repo sweep. |
 | [tests/packs/test_role_definition_v1.py](../../tests/packs/test_role_definition_v1.py) | Construction checks for the candidate predicate-local role-definition contract. |
 | [tests/packs/test_root_cause_fixes_v1.py](../../tests/packs/test_root_cause_fixes_v1.py) | Regression tests for 2026-12-30 Phase 1 root-cause cleanup fixes. |
 | [tests/packs/test_semantic_construction_v1.py](../../tests/packs/test_semantic_construction_v1.py) | Focused tests for the M1 executable semantic-construction contract. |
+| [tests/packs/test_semantic_preservation.py](../../tests/packs/test_semantic_preservation.py) | Require semantic controls and deterministic projections on the shipped default pack. |
+| [tests/packs/test_sumo_abstention.py](../../tests/packs/test_sumo_abstention.py) | Offline regressions for abstaining at the root and retaining a supported parent. |
 | [tests/packs/test_sumo_projection_v1.py](../../tests/packs/test_sumo_projection_v1.py) | Deterministic, fail-closed SUMO projection tests for Plan 0147. |
 | [tests/packs/test_sumo_publication_v1.py](../../tests/packs/test_sumo_publication_v1.py) | Fail-closed tests for the module-scoped SUMO publication profile. |
 | [tests/packs/test_v2_query.py](../../tests/packs/test_v2_query.py) | Unit tests for the LinguisticCoreV2 query and coarse-to-fine roll-up API. |
@@ -79,13 +82,13 @@ Tracked files grouped by area, with one-line summaries (and top-level Python exp
 | --- | --- |
 | [AGENTS.md](../../AGENTS.md) | linguistic-core |
 | [README.md](../../README.md) | linguistic-core |
-| [docs/ARCHITECTURE_V2.md](../ARCHITECTURE_V2.md) | Linguistic Core v2 (`v0.6.0` / Pack `0.5.0`) — Architecture and Design Rationale |
+| [docs/ARCHITECTURE_V2.md](../ARCHITECTURE_V2.md) | Linguistic Core v2 (`v0.6.1` / Pack `0.5.1`) — Architecture and Design Rationale |
 | [docs/EVALUATION_SUMMARY.md](../EVALUATION_SUMMARY.md) | v2 Evaluation Summary & Empirical Ledger |
 | [docs/GOAL.md](../GOAL.md) | Forward-intent goal contract for linguistic-core (pure offline predicate vocabulary pack, compiler, and license-governed boundary) |
 | [docs/GUIDE.md](../GUIDE.md) | `linguistic-core` Documentation Guide |
-| [docs/PACK_SCHEMA_V2.md](../PACK_SCHEMA_V2.md) | Pack Schema & Build Pipeline (`linguistic_core@0.5.0`) |
-| [docs/REVIEW_BRIEF.md](../REVIEW_BRIEF.md) | Self-contained current-state review briefing for linguistic-core (v0.6.0 pure offline vocabulary pack, verified evidence, and known gaps) |
-| [docs/USAGE_AND_API.md](../USAGE_AND_API.md) | Usage & Python API Reference (`linguistic-core` `v0.6.0`) |
+| [docs/PACK_SCHEMA_V2.md](../PACK_SCHEMA_V2.md) | Pack Schema & Build Pipeline (`linguistic_core@0.5.1`) |
+| [docs/REVIEW_BRIEF.md](../REVIEW_BRIEF.md) | Self-contained current-state review briefing for linguistic-core (v0.6.1 pure offline vocabulary pack, verified evidence, and known gaps) |
+| [docs/USAGE_AND_API.md](../USAGE_AND_API.md) | Usage & Python API Reference (`linguistic-core` `v0.6.1`) |
 | [docs/adr/0040-sumo-module-licensing-publish-under-open-terms.md](../adr/0040-sumo-module-licensing-publish-under-open-terms.md) | ADR 0040: SUMO Module Licensing — Publish Under Open Terms, Exclude Unlicensed Content |
 | [docs/adr/0041-jev-sumo-merge-kif-routing.md](../adr/0041-jev-sumo-merge-kif-routing.md) | ADR-0041: Jev-Only Top-Down Routing Over Unmodified SUMO `Merge.kif` |
 | [docs/adr/0042-multi-event-decomposition-and-reification.md](../adr/0042-multi-event-decomposition-and-reification.md) | ADR-0042: Three-Stage Multi-Event Decomposition and Reification (`MultiEventExtractor`) |
@@ -96,7 +99,7 @@ Tracked files grouped by area, with one-line summaries (and top-level Python exp
 | [docs/adr/0047-three-stage-pipeline-standards-and-post-extraction-enrichment.md](../adr/0047-three-stage-pipeline-standards-and-post-extraction-enrichment.md) | ADR-0047: Three-Stage Pipeline Boundary, Linguistic Standards Alignment, and Open Failure Modes |
 | [docs/adr/0048-logical-eligibility-explicit-abstention-and-event-identity.md](../adr/0048-logical-eligibility-explicit-abstention-and-event-identity.md) | ADR-0048: Strict Logical Eligibility, Explicit Abstention, Mapping Loss Propagation, and Event Identity |
 | [docs/adr/0049-pure-vocabulary-pack-boundary.md](../adr/0049-pure-vocabulary-pack-boundary.md) | ADR-0049: Pure Vocabulary Pack Boundary (Retire In-Repo Runtime Machinery) |
-| [docs/architecture/arc42.md](../architecture/arc42.md) | Standard arc42 architecture overview for linguistic-core (v0.6.0 pure offline vocabulary pack) with auto-projected module boundary diagram |
+| [docs/architecture/arc42.md](../architecture/arc42.md) | Standard arc42 architecture overview for linguistic-core (v0.6.1 pure offline vocabulary pack) with auto-projected module boundary diagram |
 | [docs/architecture/model.c4](../architecture/model.c4) | LikeC4 architecture diagram |
 | [docs/decisions/DECISIONS.md](../decisions/DECISIONS.md) | Living register of accepted linguistic-core decisions and ruled-out options (summarizing docs/adr/0040-0049) |
 | [docs/design/DESIGN_LOG.md](../design/DESIGN_LOG.md) | Design log |
@@ -113,6 +116,7 @@ Tracked files grouped by area, with one-line summaries (and top-level Python exp
 | --- | --- |
 | [config/linguistic_source_repairs_v1.yaml](../../config/linguistic_source_repairs_v1.yaml) | YAML configuration |
 | [config/linguistic_sources_v1.yaml](../../config/linguistic_sources_v1.yaml) | YAML configuration |
+| [config/pack_051.yaml](../../config/pack_051.yaml) | Offline inputs for the 0.5.1 correction. |
 | [config/sumo_link_curations_v1.yaml](../../config/sumo_link_curations_v1.yaml) | Curated Merge.kif SUMO link additions for everyday English predicates in linguistic_core@0.5.0. |
 | [config/sumo_module_publication_v1.yaml](../../config/sumo_module_publication_v1.yaml) | YAML configuration |
 | [data/sumo_merge_kif.json](../../data/sumo_merge_kif.json) | JSON data |
@@ -178,6 +182,8 @@ Tracked files grouped by area, with one-line summaries (and top-level Python exp
 | [evaluation/semantic_construction/ACQUISITION_CONSTRUCTION_REPORT_V1.md](../../evaluation/semantic_construction/ACQUISITION_CONSTRUCTION_REPORT_V1.md) | Acquisition semantic construction report v1 |
 | [evaluation/semantic_construction/acquisition_cases_v1.json](../../evaluation/semantic_construction/acquisition_cases_v1.json) | JSON data |
 | [evaluation/semantic_construction/acquisition_construction_report_v1.json](../../evaluation/semantic_construction/acquisition_construction_report_v1.json) | JSON data |
+| [evaluation/semantic_preservation/README.md](../../evaluation/semantic_preservation/README.md) | Semantic preservation |
+| [evaluation/semantic_preservation/benchmark.py](../../evaluation/semantic_preservation/benchmark.py) | Offline semantic regression controls and whole-pack FrameNet diagnostics. |
 | [evaluation/uap_framing_study/REPORT.md](../../evaluation/uap_framing_study/REPORT.md) | Multi-Source Framing & Contradiction Study: UFO/UAP Reverse-Engineering Core Story |
 | [evaluation/uap_framing_study/summary.json](../../evaluation/uap_framing_study/summary.json) | JSON data |
 | [evaluation/uap_resolver_prototype/REPORT.md](../../evaluation/uap_resolver_prototype/REPORT.md) | ADR-0044/0045 Prototype Evaluation: Local Coref, Reversible Resolver & Graded Bi-Temporal Comparison |
@@ -296,6 +302,12 @@ Tracked files grouped by area, with one-line summaries (and top-level Python exp
 | [ontology_packs/linguistic_core/0.5.0/predicates.jsonl](../../ontology_packs/linguistic_core/0.5.0/predicates.jsonl) | JSONL data |
 | [ontology_packs/linguistic_core/0.5.0/roles.jsonl](../../ontology_packs/linguistic_core/0.5.0/roles.jsonl) | JSONL data |
 | [ontology_packs/linguistic_core/0.5.0/state_relations.jsonl](../../ontology_packs/linguistic_core/0.5.0/state_relations.jsonl) | JSONL data |
+| [ontology_packs/linguistic_core/0.5.1/external_links.jsonl](../../ontology_packs/linguistic_core/0.5.1/external_links.jsonl) | JSONL data |
+| [ontology_packs/linguistic_core/0.5.1/hierarchy_edges.jsonl](../../ontology_packs/linguistic_core/0.5.1/hierarchy_edges.jsonl) | JSONL data |
+| [ontology_packs/linguistic_core/0.5.1/manifest.yaml](../../ontology_packs/linguistic_core/0.5.1/manifest.yaml) | YAML configuration |
+| [ontology_packs/linguistic_core/0.5.1/predicates.jsonl](../../ontology_packs/linguistic_core/0.5.1/predicates.jsonl) | JSONL data |
+| [ontology_packs/linguistic_core/0.5.1/roles.jsonl](../../ontology_packs/linguistic_core/0.5.1/roles.jsonl) | JSONL data |
+| [ontology_packs/linguistic_core/0.5.1/state_relations.jsonl](../../ontology_packs/linguistic_core/0.5.1/state_relations.jsonl) | JSONL data |
 | [ontology_packs/linguistic_core/_candidates/README.md](../../ontology_packs/linguistic_core/_candidates/README.md) | Candidates — not a pack version |
 | [ontology_packs/linguistic_core/_candidates/modifier_role_types.jsonl](../../ontology_packs/linguistic_core/_candidates/modifier_role_types.jsonl) | JSONL data |
 | [ontology_packs/linguistic_core/_candidates/predicate_relations.jsonl](../../ontology_packs/linguistic_core/_candidates/predicate_relations.jsonl) | JSONL data |
@@ -306,13 +318,15 @@ Tracked files grouped by area, with one-line summaries (and top-level Python exp
 | [scripts/_archive/derive_symmetric_roles.py](../../scripts/_archive/derive_symmetric_roles.py) | Which predicates have interchangeable role pairs? |
 | [scripts/_build_lib/__init__.py](../../scripts/_build_lib/__init__.py) | Build-time helper library for offline linguistic-core pack compilation scripts (excluded from runtime wheel per ADR-0049). |
 | [scripts/_build_lib/jev_sumo_router.py](../../scripts/_build_lib/jev_sumo_router.py) | Build-time Jev + SUMO Merge.kif indexing helpers for offline pack build scripts. |
-| [scripts/apply_sumo_link_curations.py](../../scripts/apply_sumo_link_curations.py) | Apply curated Merge.kif SUMO links to `ontology_packs/linguistic_core/0.5.0` with SHA-256 verification. |
+| [scripts/_build_lib/sumo_hierarchy.py](../../scripts/_build_lib/sumo_hierarchy.py) | Read and traverse the unmodified SUMO Merge.kif hierarchy for offline pack construction. |
+| [scripts/apply_sumo_link_curations.py](../../scripts/apply_sumo_link_curations.py) | Apply curated Merge.kif SUMO links to a staged vocabulary pack. |
 | [scripts/audit_linguistic_source_labels.py](../../scripts/audit_linguistic_source_labels.py) | Compare donor source labels with exact current linguistic source checkouts. |
 | [scripts/build_jev_framenet_role_maps.py](../../scripts/build_jev_framenet_role_maps.py) | Align PropBank roles to FrameNet Frame Elements on verified 0.4.0 links via Jev. |
 | [scripts/build_jev_sumo_index.py](../../scripts/build_jev_sumo_index.py) | Checkpointed full-pack (9,435 predicates) Jev multi-label SUMO Merge.kif indexer. |
 | [scripts/build_linguistic_core_v2.py](../../scripts/build_linguistic_core_v2.py) | Build the full linguistic_core v2 pack (PropBank 3.4 + FrameNet 1.7 + VerbNet 3.4 + WordNet + SUMO). |
 | [scripts/build_merge_state_relations.py](../../scripts/build_merge_state_relations.py) | Filter SUMO Merge.kif binary relations via Jev to extract factual persistent state relations. |
 | [scripts/build_pack_050.py](../../scripts/build_pack_050.py) | Build deterministic `linguistic_core@0.5.0` pack from `0.4.0` + Jev SUMO links, role maps, and Merge.kif states. |
+| [scripts/build_pack_051.py](../../scripts/build_pack_051.py) | Rebuild the 0.5.1 correction offline from the pinned 0.5.0 snapshot and recorded decisions. |
 | [scripts/build_state_predicate_links.py](../../scripts/build_state_predicate_links.py) | Build Jev-verified cross-links from `0.5.0` persistent state relations (`lc.state:*`) to equivalent PropBank predicates. |
 | [scripts/compile_framenet_projection.py](../../scripts/compile_framenet_projection.py) | Compile the exact FrameNet archive into deterministic JSON or JSON.gz. |
 | [scripts/compile_linguistic_core_pack.py](../../scripts/compile_linguistic_core_pack.py) | Compile the linguistic_core ontology pack from sumo_plus.db. |

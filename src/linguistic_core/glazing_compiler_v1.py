@@ -2,8 +2,8 @@
 
 Reuses `glazing` for PropBank 3.4, FrameNet 1.7, VerbNet 3.4, and WordNet 3.1
 loading, then adds what `glazing` lacks:
-1. Deterministic WordNet-key -> SUMO class links (`exactMatch` / `narrowerThan`)
-   from SUMO's official `WordNetMappings/index.sense` + `WordNetMappings30-verb.txt`.
+1. Deterministic WordNet-key -> SUMO class links (`exactMatch`, `narrowerThan`, `instanceOf`)
+   from SUMO's official `WordNetMappings/index.sense` and part-of-speech mapping files.
 2. Predicate-local role definitions (`lc.roledef.<roleset>.<local>`) with explicit
    PropBank / VerbNet / FrameNet role maps.
 3. FrameNet specificity-hierarchy edges (`narrowerThan`, `perspectiveOn`,
@@ -18,6 +18,7 @@ import json
 import os
 import re
 import sqlite3
+from collections.abc import Iterator
 from pathlib import Path
 from typing import Literal
 
@@ -30,6 +31,7 @@ RelationKind = Literal[
     "closeMatch",
     "narrowerThan",
     "broaderThan",
+    "instanceOf",
     "incompatibleWith",
     "unverified_native",
 ]
@@ -107,8 +109,10 @@ class VerticalSlicePackV2(_Strict):
 
 
 _SUMO_TAG_RE = re.compile(r"&%([A-Za-z0-9_-]+)([=+@:\[\]])")
-_SUMO_OP_TO_RELATION: dict[str, RelationKind] = {
-    "=": "exactMatch", "+": "narrowerThan", "[": "broaderThan", "@": "closeMatch",
+# The WordNetMappings30 file headers define :, [ and ] as the respective
+# complements of =, + and @. Only positive assertions enter the lookup index.
+_SUMO_POSITIVE_RELATIONS: dict[str, RelationKind] = {
+    "=": "exactMatch", "+": "narrowerThan", "@": "instanceOf",
 }
 _WN_SS_TYPE_TO_POS: dict[str, str] = {"1": "n", "2": "v", "3": "a", "4": "r", "5": "a"}
 _WN_POS_FILES: tuple[tuple[str, str], ...] = (
@@ -117,7 +121,6 @@ _WN_POS_FILES: tuple[tuple[str, str], ...] = (
     ("a", "WordNetMappings30-adj.txt"),
     ("r", "WordNetMappings30-adv.txt"),
 )
-_RELATION_PRIORITY: dict[str, int] = {"exactMatch": 4, "closeMatch": 3, "narrowerThan": 2, "broaderThan": 1}
 _TOKEN_RE = re.compile(r"[a-z]{3,}")
 _STOPWORDS = frozenset({
     "the", "and", "for", "with", "that", "this", "from", "into",
@@ -175,36 +178,50 @@ def load_approved_sumo_terms(
     return approved_terms
 
 
+def _iter_sumo_wordnet_tags(
+    map_path: Path,
+    *,
+    approved_sumo_terms: set[str] | None = None,
+) -> Iterator[tuple[str, str, str]]:
+    """Yield (synset offset, term, original operator), including complement evidence."""
+
+    with map_path.open(encoding="utf-8", errors="replace") as records:
+        for line in records:
+            offset = line[:8]
+            if len(offset) != 8 or not offset.isdigit():
+                continue
+            for term, op in _SUMO_TAG_RE.findall(line):
+                if approved_sumo_terms is None or term in approved_sumo_terms:
+                    yield offset, term, op
+
+
 def _parse_sumo_wordnet_mapping_file(
     map_path: Path,
     *,
     approved_sumo_terms: set[str] | None = None,
 ) -> dict[str, tuple[tuple[str, RelationKind], ...]]:
-    """Parse a single SUMO `WordNetMappings30-<pos>.txt` file into `offset -> ((term, relation), ...)`."""
+    """Project source tags to positive class and instance links only."""
 
-    offset_to_sumo: dict[str, tuple[tuple[str, RelationKind], ...]] = {}
-    for line in map_path.read_text(encoding="utf-8", errors="ignore").splitlines():
-        if not line.strip() or line.startswith(";"):
-            continue
-        offset = line[:8]
-        if not offset.isdigit():
-            continue
-        matches: list[tuple[str, RelationKind]] = []
-        for term, op in _SUMO_TAG_RE.findall(line):
-            if approved_sumo_terms is not None and term not in approved_sumo_terms:
+    by_offset: dict[str, list[tuple[str, RelationKind]]] = {}
+    for offset, term, op in _iter_sumo_wordnet_tags(map_path, approved_sumo_terms=approved_sumo_terms):
+        relation = _SUMO_POSITIVE_RELATIONS.get(op)
+        if relation is not None:
+            by_offset.setdefault(offset, []).append((term, relation))
+    return {offset: tuple(dict.fromkeys(links)) for offset, links in by_offset.items()}
+
+
+def _wordnet_senses(wn_dir: Path) -> Iterator[tuple[str, str, str]]:
+    """Read sense keys, normalized parts of speech and bare offsets for both loaders."""
+    with (wn_dir / "index.sense").open(encoding="utf-8", errors="replace") as index:
+        for line in index:
+            fields = line.split()
+            if len(fields) < 2:
                 continue
-            rel = _SUMO_OP_TO_RELATION.get(op)
-            if rel is not None:
-                matches.append((term, rel))
-        if matches:
-            seen: set[tuple[str, str]] = set()
-            deduped: list[tuple[str, RelationKind]] = []
-            for item in matches:
-                if item not in seen:
-                    seen.add(item)
-                    deduped.append(item)
-            offset_to_sumo[offset] = tuple(deduped)
-    return offset_to_sumo
+            sense_key, offset = fields[:2]
+            sense_type = sense_key.partition("%")[2].partition(":")[0]
+            pos = _WN_SS_TYPE_TO_POS.get(sense_type)
+            if pos is not None:
+                yield sense_key, pos, offset
 
 
 def load_sumo_wordnet_map(
@@ -212,26 +229,13 @@ def load_sumo_wordnet_map(
     *,
     approved_sumo_terms: set[str] | None = None,
 ) -> tuple[dict[str, str], dict[str, tuple[tuple[str, RelationKind], ...]]]:
-    """Load deterministic WordNet 3.0 sense_key -> `pos:offset` -> SUMO `(class, relation)` maps.
+    """Map WordNet 3.0 sense keys via `pos:offset` to SUMO terms in available POS files.
 
-    Loads all present POS mapping files (`noun`, `verb`, `adj`, `adv`), falling back cleanly
-    when a minimal fixture provides only a subset (e.g., verb-only). Supports SUMO operators
-    `=` (`exactMatch`), `+` (`narrowerThan`), `[` (`broaderThan`), and `@` (`closeMatch`).
-    When `approved_sumo_terms` is provided (ADR-0040 compliance), unapproved SUMO terms are excluded.
+    Apply the supplied ADR-0040 allowlist to `=` (exactMatch), `+` (narrowerThan)
+    and `@` (instanceOf). Review complement evidence via `_iter_sumo_wordnet_tags`.
     """
-
     wn_dir = sumo_root / "WordNetMappings"
-    sense_to_pos_offset: dict[str, str] = {}
-    index_path = wn_dir / "index.sense"
-    for line in index_path.read_text(encoding="utf-8", errors="ignore").splitlines():
-        parts = line.split()
-        if len(parts) < 2 or "%" not in parts[0]:
-            continue
-        sense_key = parts[0]
-        ss_part = sense_key.split("%", 1)[1].split(":", 1)[0]
-        pos = _WN_SS_TYPE_TO_POS.get(ss_part)
-        if pos is not None:
-            sense_to_pos_offset[sense_key] = f"{pos}:{parts[1]}"
+    sense_to_pos_offset = {key: f"{pos}:{offset}" for key, pos, offset in _wordnet_senses(wn_dir)}
 
     pos_offset_to_sumo: dict[str, tuple[tuple[str, RelationKind], ...]] = {}
     for pos, filename in _WN_POS_FILES:
@@ -250,20 +254,9 @@ def load_sumo_wordnet_verb_map(
     *,
     approved_sumo_terms: set[str] | None = None,
 ) -> tuple[dict[str, str], dict[str, tuple[tuple[str, RelationKind], ...]]]:
-    """Load verb-only WordNet 3.0 sense_key -> offset -> SUMO `(class, relation)` maps.
-
-    Preserves the bare-offset return shape for existing callers while supporting all SUMO
-    mapping operators (`=`, `+`, `[`, `@`) and ADR-0040 allowlist filtering.
-    """
-
+    """Apply the same positive-only mapping to verbs, preserving legacy bare offsets."""
     wn_dir = sumo_root / "WordNetMappings"
-    sense_to_offset: dict[str, str] = {}
-    index_path = wn_dir / "index.sense"
-    for line in index_path.read_text(encoding="utf-8", errors="ignore").splitlines():
-        parts = line.split()
-        if len(parts) >= 2 and "%2:" in parts[0]:
-            sense_to_offset[parts[0]] = parts[1]
-
+    sense_to_offset = {key: offset for key, pos, offset in _wordnet_senses(wn_dir) if pos == "v"}
     verb_map_path = wn_dir / "WordNetMappings30-verb.txt"
     offset_to_sumo = (
         _parse_sumo_wordnet_mapping_file(verb_map_path, approved_sumo_terms=approved_sumo_terms)
@@ -411,22 +404,24 @@ def _collect_sumo_links(
     sense_to_pos_offset: dict[str, str],
     pos_offset_to_sumo: dict[str, tuple[tuple[str, RelationKind], ...]],
 ) -> tuple[ExternalLinkV2, ...]:
-    sumo_links_by_target: dict[str, ExternalLinkV2] = {}
+    # Different senses can link to the same term via distinct relationships.
+    # Instance membership and class specialization cannot be ranked against each other.
+    links: dict[tuple[str, RelationKind], ExternalLinkV2] = {}
     for sk in sorted(wn_keys):
         pos_offset = sense_to_pos_offset.get(sk)
         if not pos_offset:
             continue
         for sumo_term, rel in pos_offset_to_sumo.get(pos_offset, ()):
-            prev = sumo_links_by_target.get(sumo_term)
-            if prev is None or _RELATION_PRIORITY.get(rel, 0) > _RELATION_PRIORITY.get(prev.relation, 0):
-                sumo_links_by_target[sumo_term] = ExternalLinkV2(
+            key = (sumo_term, rel)
+            if key not in links:
+                links[key] = ExternalLinkV2(
                     resource="sumo",
                     target_id=sumo_term,
                     relation=rel,
                     provenance="linguist_native",
                     source_detail=f"sumo_wn30:{sk}->{pos_offset}",
                 )
-    return tuple(sumo_links_by_target.values())
+    return tuple(links.values())
 
 
 def _collect_external_links(

@@ -1,8 +1,8 @@
-# Usage & Python API Reference (`linguistic-core` `v0.6.0`)
+# Usage & Python API Reference (`linguistic-core` `v0.6.1`)
 
 Practical guide to installing `linguistic-core` and calling the pure offline vocabulary pack API (`LinguisticCoreV2`, `StateRelationV1`, and `packaged_assets`).
 
-> **Scope (`ADR-0049`):** `linguistic-core` (`v0.6.0`) is strictly a pure offline vocabulary pack and compiler/verification repository. It makes zero network calls, requires zero API keys, and has only `pydantic` and `PyYAML` as runtime dependencies. Earlier in-repo runtime experiments (`JevSumoRouter`, `MultiEventExtractor`, `compare_graphs`, `EntityResolver`, `temporal`) were retired in `v0.6.0` and remain preserved in git history at commit `43e4e32`.
+> **Scope (`ADR-0049`):** `linguistic-core` (`v0.6.1`) is strictly a pure offline vocabulary pack and compiler/verification repository. It makes zero network calls, requires zero API keys, and has only `pydantic` and `PyYAML` as runtime dependencies. Earlier in-repo runtime experiments (`JevSumoRouter`, `MultiEventExtractor`, `compare_graphs`, `EntityResolver`, `temporal`) were retired in `v0.6.0` and remain preserved in git history at commit `43e4e32`.
 
 ---
 
@@ -21,8 +21,8 @@ uv run python -m pytest -q
 uv build --wheel
 ```
 
-The wheel (`~8.0 MB`, Python `>=3.11`) bundles:
-- `ontology_packs/linguistic_core/` (`0.5.0` plus `0.1.0`–`0.4.0`)
+The wheel (Python `>=3.11`) bundles:
+- `ontology_packs/linguistic_core/` (`0.5.1` plus `0.1.0`–`0.5.0`)
 - `linguistic_trace_adjuncts/linguistic_core/`
 - `data/sumo_merge_kif.json` (clean IEEE-licensed SUMO `Merge.kif` hierarchy; `data/sumo_plus.db` is excluded)
 
@@ -37,9 +37,9 @@ Module: `src/linguistic_core/v2_query.py`
 ```python
 from linguistic_core import LinguisticCoreV2, installed_sumo_hierarchy_path
 
-lc = LinguisticCoreV2.load_default()           # loads bundled 0.5.0 pack + verifies SHA-256 hashes
+lc = LinguisticCoreV2.load_default()           # loads bundled 0.5.1 pack + verifies SHA-256 hashes
 # Or explicit path:
-# lc = LinguisticCoreV2.load(Path("ontology_packs/linguistic_core/0.5.0"), verify_hashes=True)
+# lc = LinguisticCoreV2.load(Path("ontology_packs/linguistic_core/0.5.1"), verify_hashes=True)
 
 lc.get_predicate("lc:acquire.01")              # PredicateRecordV2 (roles, aliases, links)
 lc.find_by_frame("Getting", include_subframes=True)
@@ -63,9 +63,37 @@ merge_kif_json = installed_sumo_hierarchy_path()  # Path to bundled IEEE SUMO Me
 | `get_state_relation(key)` | Lookup by canonical ID (`"lc.state:employer"`) or Wikidata ID (`"P108"`). |
 | `find_state_relations_for_predicate(predicate_id)` | Returns persistent state relations cross-linked to a PropBank predicate (e.g., `"lc:wear.01"` -> `(lc.state:wears,)`). |
 | `frame_predicate_count(frame, *, include_subframes=True, include_perspectives=False, max_depth=4)` | Counts distinct verified predicates reachable under `frame` (used by `max_target_fanout`). |
-| `roll_up(predicate_id, *, max_depth=3, include_unverified=False, include_perspectives=False, include_broader_links=False, max_target_fanout=None)` | Walks FrameNet `Inherits from` edges upward, composing `role_map` + `role_transforms` and returning `tuple[RollUpStepV2, ...]` with `mapped_roles`, `dropped_roles`, and `lossy`. Pass `max_target_fanout=100` to suppress overly broad parent frames (`Intentionally_affect`: `725`, `Intentionally_act`: `1,406`, `Transitive_action`: `1,718`). |
+| `roll_up(predicate_id, *, max_depth=3, include_unverified=False, include_perspectives=False, include_broader_links=False, max_target_fanout=None, strict_projection=False)` | Walks FrameNet inheritance edges and returns a tuple of `RollUpStepV2`. Use `max_target_fanout` to suppress generic parents. |
 
 ---
+
+### Choosing a generalization
+
+The default is a retrieval query. Use `strict_projection=True` when the caller
+needs verified inheritance paths that preserve every declared participant.
+Check the scope and context separately. Each result records `link_relation`,
+`link_provenance`, `frame_path`, `relation_path` and `retrieval_only`. Two paths
+can reach the same parent with different role bindings. Index results by their
+full path if both interpretations matter.
+
+```python
+step = next(s for s in lc.roll_up("ascend.01") if s.to_frame == "Self_motion")
+assert step.role_targets["location"] == ("Goal", "Source")
+assert "location" not in step.mapped_roles
+assert step.ambiguous_roles == ("location",)
+assert step.lossy and step.retrieval_only
+assert lc.get_state_relation("P108").sumo_relation_inverse  # employs(employer, employee)
+```
+
+`mapped_roles` exposes only single targets. `dropped_roles` lists local roles
+with no surviving target. A partially lost mapping, conflicting alternatives or
+merged participants also make the path lossy. A close match is always for
+retrieval, even if all its participants survive.
+
+For legacy data use `LinguisticCoreV2.load_default("0.5.0")`. Pinning an older
+pack preserves its stored rows. The current reader still uses the new traversal
+rules. The older state data omits argument direction and defaults to false.
+Use pack 0.5.1 for directional SUMO projections.
 
 ## 3. Packaged Asset & Provenance Helpers
 

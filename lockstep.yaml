@@ -53,7 +53,7 @@ document_homes:
   docs/GUIDE.md: "Documentation reading guide and legacy v2 doc index"
   docs/GOAL.md: "What this repository is for (1-page forward-intent contract)"
   docs/REVIEW_BRIEF.md: "Self-contained current-state briefing (deliverable, domain bar, methodology, verified evidence, known limits)"
-  docs/ARCHITECTURE_V2.md: "Plain-English technical guide for linguistic_core@0.5.0 pack layout and LinguisticCoreV2"
+  docs/ARCHITECTURE_V2.md: "Plain-English technical guide for linguistic_core@0.5.1 pack layout and LinguisticCoreV2"
   docs/EVALUATION_SUMMARY.md: "Consolidated historical evaluation scoreboard"
   docs/PACK_SCHEMA_V2.md: "Exact JSONL pack schemas, provenance tags, and pack build pipeline"
   docs/USAGE_AND_API.md: "Wheel installation and offline Python API reference"

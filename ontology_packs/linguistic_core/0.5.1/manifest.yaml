@@ -1,0 +1,27 @@
+pack:
+  id: linguistic_core
+  version: 0.5.1
+  schema_version: linguistic-core-v2
+  description: Offline semantic corrections to linguistic_core@0.5.0
+counts:
+  predicates: 9435
+  roles: 24353
+  hierarchy_edges: 1595
+  external_links: 30513
+  state_relations: 138
+build:
+  compiler_version: build_pack_051
+  artifact_sha256:
+    predicates.jsonl: 2023de37a0e7bd390ceb8df34b6bc1ea0ef47f73ddaf3bafcb42b515f5d90e19
+    roles.jsonl: 1d893868c5f083d8b9f6b56da8a88bf351f08112ccb08691d3bddfdf0e190655
+    hierarchy_edges.jsonl: e812e973fac2889325294e9c8cf3b0164b4212917db2ed73b2f5f6e5b5e083d6
+    external_links.jsonl: 81e3ebbc45ee37bfa17d1d94e9cd73557db383dc53acf8181ee91c0b879d2d4a
+    state_relations.jsonl: 5a4abdf31bb862db43b0297908580e20d31f2cd7baa443ebc1123d536b726aaa
+  base_manifest_sha256: 83b66e74f47078f520b93482b704b7628f0723ed609d73502cda736d35a09ba4
+  corrections_sha256: 6c86a0d4ae45389420336be07194fdde6cc22fd8d8e9bfafbd6d7a31a18c32c4
+content:
+  predicates: predicates.jsonl
+  roles: roles.jsonl
+  hierarchy_edges: hierarchy_edges.jsonl
+  external_links: external_links.jsonl
+  state_relations: state_relations.jsonl

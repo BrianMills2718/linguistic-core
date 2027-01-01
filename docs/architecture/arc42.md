@@ -1,12 +1,12 @@
 ---
-description: Standard arc42 architecture overview for linguistic-core (v0.6.0 pure offline vocabulary pack) with auto-projected module boundary diagram
+description: Standard arc42 architecture overview for linguistic-core (v0.6.1 pure offline vocabulary pack) with auto-projected module boundary diagram
 status: current
 ---
 
 # linguistic-core Architecture (arc42)
 
-This is the single arc42 architecture summary for `linguistic-core` (`v0.6.0` package / `linguistic_core@0.5.0` vocabulary pack). Detailed pack layout, exact JSONL schemas, and the formal semantic contract stay in their dedicated owning documents:
-- [docs/ARCHITECTURE_V2.md](../ARCHITECTURE_V2.md) — plain-English technical guide for `0.5.0` and `LinguisticCoreV2.roll_up()`.
+This is the single arc42 architecture summary for `linguistic-core` (`v0.6.1` package / `linguistic_core@0.5.1` vocabulary pack). Detailed pack layout, exact JSONL schemas, and the formal semantic contract stay in their dedicated owning documents:
+- [docs/ARCHITECTURE_V2.md](../ARCHITECTURE_V2.md) — plain-English technical guide for `0.5.1` and `LinguisticCoreV2.roll_up()`.
 - [docs/PACK_SCHEMA_V2.md](../PACK_SCHEMA_V2.md) — exact JSONL and `manifest.yaml` schemas.
 - [docs/design/SEMANTIC_PREDICATE_VOCABULARY.md](../design/SEMANTIC_PREDICATE_VOCABULARY.md) — formal semantic contract and v1 (`0.3.3`) lineage.
 
@@ -22,7 +22,7 @@ Own a broad, honestly-sourced, offline predicate and persistent-state vocabulary
 
 ## 3. Context and Scope
 
-- **In scope:** Compiled versioned packs (`ontology_packs/linguistic_core/0.1.0`–`0.5.0`), clean IEEE `data/sumo_merge_kif.json`, offline `LinguisticCoreV2` loader/roll-up API, bundle/provenance inspectors, and offline compilation/verification scripts (`scripts/`).
+- **In scope:** Compiled versioned packs (`ontology_packs/linguistic_core/0.1.0`–`0.5.1`), clean IEEE `data/sumo_merge_kif.json`, offline `LinguisticCoreV2` loader/roll-up API, bundle/provenance inspectors, and offline compilation/verification scripts (`scripts/`).
 - **Out of scope:** Live claim extraction, pairwise claim comparison, entity resolution, vector retrieval, and temporal parsing (retired to git history `43e4e32` per [ADR-0049](../adr/0049-pure-vocabulary-pack-boundary.md)); `experimental_grounding/` remains a decoupled deferred research track with zero imports from `src/linguistic_core/`.
 - **Primary consumer:** `onto-canon6` consumes this package as a pinned external dependency.
 
@@ -99,9 +99,9 @@ Foundation modules (`contracts`, `packaged_assets`, `glazing_compiler_v1`, `stat
 
 ## 6. Runtime View
 
-1. **Offline load (`LinguisticCoreV2.load_default()`):** `packaged_assets.py` locates the bundled `0.5.0` pack (wheel or checkout), verifies SHA-256 hashes from `manifest.yaml`, and builds in-memory lookup indexes.
+1. **Offline load (`LinguisticCoreV2.load_default()`):** `packaged_assets.py` locates the bundled `0.5.1` pack (wheel or checkout), verifies SHA-256 hashes from `manifest.yaml`, and builds in-memory lookup indexes.
 2. **Query & roll-up (`v2_query.py`):** Callers query by predicate ID, lemma/POS alias, FrameNet frame, SUMO class, or state relation ID, and traverse upward via `roll_up()` with explicit `max_target_fanout` and role-drop reporting.
-3. **Offline compilation (`scripts/`):** `scripts/export_clean_sumo_merge.py` exports the clean IEEE `sumo_merge_kif.json`; the `0.5.0` Jev enrichment/assembly scripts (`build_jev_*.py`, `build_merge_state_relations.py`, `build_state_predicate_links.py`, `build_pack_050.py`) are preserved as `43e4e32`-era offline build scripts (requiring the historical `jev_sumo_router` snapshot at commit `43e4e32` to re-run from scratch).
+3. **Offline compilation**. `scripts/build_pack_051.py` derives the default from the pinned `0.5.0` tables and versioned corrections. The [rebuild instructions](../PACK_SCHEMA_V2.md) explain the separation between historical model checkpoints and offline release inputs.
 
 ## 7. Deployment View
 
