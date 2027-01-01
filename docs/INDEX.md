@@ -25,7 +25,7 @@ Deliver a broad, offline predicate and persistent-state vocabulary pack compiled
 
 *Projected from active (`status: "open"`) items in [docs/planning/open-questions.json](planning/open-questions.json).*
 
-- **Remaining 4,119 unlinked FrameNet predicates and 92 missing role maps in 0.5.0** (`Q1`, owner: brian)
+- **Review 158 exact FrameNet links with unmapped roles and 4,129 unlinked predicates in 0.5.1** (`Q1`, owner: brian)
 - **Additional ADR-0040-approved SUMO state relations beyond Merge.kif** (`Q2`, owner: brian)
 - **Retire vs. generalize legacy 0.3.x single-case probe modules (Leaving / buy_purchase)** (`Q4`, owner: brian)
 
@@ -79,4 +79,4 @@ flowchart LR
 
 - **Complete file catalog (auto-generated):** [docs/generated/files.md](generated/files.md)
 - **Shared contracts:** [src/linguistic_core/contracts.py](../src/linguistic_core/contracts.py)
-- [docs/PACK_SCHEMA_V2.md](PACK_SCHEMA_V2.md) — Pack Schema & Build Pipeline (`linguistic_core@0.5.0`)
+- [docs/PACK_SCHEMA_V2.md](PACK_SCHEMA_V2.md) — Pack Schema & Build Pipeline (`linguistic_core@0.5.1`)

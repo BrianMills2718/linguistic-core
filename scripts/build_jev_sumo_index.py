@@ -117,11 +117,16 @@ def main(argv: list[str] | None = None) -> int:
                 fut.result()
 
     elapsed = time.perf_counter() - t0
-    kind_counts = collections.Counter(m.top_kind for m in existing.values())
+    kind_counts = collections.Counter(m.top_kind for m in existing.values() if m.top_kind)
     cls_counts = collections.Counter(c for m in existing.values() for c in m.sumo_classes)
+    mapped = sum(bool(m.sumo_classes) for m in existing.values())
     summary = {
         "total_predicates": total,
-        "mapped_predicates": len(existing),
+        "completed_predicates": len(existing),
+        "mapped_predicates": mapped,
+        "unmapped_predicates": len(existing) - mapped,
+        # Native links can survive a model abstention.
+        "model_abstentions": sum(not m.paths for m in existing.values()),
         "errors": state["errors"],
         "budget_hit": state["budget_hit"],
         "total_cost_usd": round(state["spend"], 6),

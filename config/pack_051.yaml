@@ -1,0 +1,19 @@
+# Offline inputs for the 0.5.1 correction. The baseline is the merged #86 pack.
+base_manifest_sha256: 83b66e74f47078f520b93482b704b7628f0723ed609d73502cda736d35a09ba4
+source_detail: curated_pack_051
+curations:
+  - predicate_id: lc:appendectomy.01
+    add_sumo_classes: [Surgery]
+    rationale: The PropBank gloss specifies surgical removal of the appendix. Retain the general Jev link separately.
+
+# FrameNet hierarchy_edges.jsonl maps these participants to Recipient/Donor
+# in Receiving and Giving. Only supplement the existing Theme binding.
+role_additions:
+  - predicate_id: lc:borrow.01
+    frame: Borrowing
+    roles: {Borrower: borrower, Lender: loaner}
+    rationale: The loaner supplies the item. Collateral has no supported target on the Receiving edge.
+  - predicate_id: lc:lend.01
+    frame: Lending
+    roles: {Borrower: lent_to, Lender: lender}
+    rationale: The borrower receives the item. The PropBank lender supplies it.

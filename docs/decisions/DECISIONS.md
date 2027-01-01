@@ -9,6 +9,13 @@ Single living decisions register for `linguistic-core`. Full numbered Architectu
 
 ## Accepted Decisions
 
+### 2027-01-01 — Preserve mapping alternatives and freeze vocabulary snapshots
+
+- Source: user-directed semantic audit follow-up. See [rebuild procedure](../PACK_SCHEMA_V2.md) and [regression controls](../../evaluation/semantic_preservation/README.md).
+- Keep the merged #86 pack as the input to a separate 0.5.1 correction. Preserve the original labels and replay native FrameNet decisions. Serialize SUMO direction. Protect previous versions with independent release digests.
+- Use full role targets and retain each distinct route to an ancestor. Restrict strict projection to complete, unambiguous, verified inheritance paths. Approximate matches remain useful for retrieval.
+- Superseding the December 30 mapping interpretation, `[` expresses a complement and `@` denotes instance membership. Keep negative evidence out of the positive index. Allow abstention on unsupported model routes.
+
 ### 2027-01-01 — Fix SUMO tree-routing forced-descent bug (`STAY_AT_PARENT`) and rebuild clean `0.5.0` SUMO index
 
 - Status: accepted

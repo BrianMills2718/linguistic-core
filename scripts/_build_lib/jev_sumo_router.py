@@ -7,10 +7,8 @@ runtime code, while all `0.5.0` build scripts remain reproducible and importable
 
 from __future__ import annotations
 
-import collections
 import json
 import os
-import sqlite3
 import time
 import urllib.error
 import urllib.request
@@ -22,6 +20,8 @@ from pydantic import BaseModel, ConfigDict
 
 from linguistic_core.v2_query import PredicateRecordV2
 
+from .sumo_hierarchy import SumoMergeHierarchy
+
 OPENROUTER_DECISIONS_URL = "https://openrouter.ai/api/v1/decisions"
 DEFAULT_JEV_MODEL = "~typesafe/jev-latest"
 
@@ -31,9 +31,8 @@ _TOP_KIND_CRITERIA: dict[str, str] = {
     "Attribute": "A static quality, property, quantity, or adjectival description of an entity.",
 }
 
-# SUMO Merge.kif nodes with 0 subclasses and purely structural meaning
-_SKIP_EMPTY_PROCESS_BRANCHES = frozenset({"SingleAgentProcess"})
 STAY_AT_PARENT_OPTION = "__STAY__"
+ABSTAIN_OPTION = "__ABSTAIN__"
 
 
 class _Strict(BaseModel):
@@ -52,7 +51,7 @@ class JevChoiceResultV1(_Strict):
 class PredicateSumoMappingV1(_Strict):
     propbank_id: str
     predicate_id: str
-    top_kind: Literal["Process", "Attribute"] = "Process"
+    top_kind: Literal["Process", "Attribute"] | None = "Process"
     sumo_classes: tuple[str, ...]
     paths: tuple[str, ...] = ()
     native_sumo_classes: tuple[str, ...] = ()
@@ -224,93 +223,15 @@ class OpenRouterJevClient:
         return res.model_copy(update={"cost_usd": total_cost, "latency_s": latency_s})
 
 
-class SumoMergeHierarchy:
-    """Read-only view of unmodified SUMO `Merge.kif` class hierarchy from `sumo_plus.db` or JSON."""
-
-    def __init__(
-        self,
-        *,
-        children: dict[str, tuple[str, ...]],
-        parents: dict[str, tuple[str, ...]],
-        descriptions: dict[str, str],
-    ) -> None:
-        self.children = children
-        self.parents = parents
-        self.descriptions = descriptions
-        self.process_nodes: frozenset[str] = self._collect_descendants("Process")
-        self.attribute_nodes: frozenset[str] = self._collect_descendants("Attribute")
-
-    @classmethod
-    def load(cls, sumo_path: Path) -> "SumoMergeHierarchy":
-        if sumo_path.suffix.lower() == ".json":
-            data = json.loads(sumo_path.read_text(encoding="utf-8"))
-            return cls(
-                children={str(k): tuple(str(x) for x in v) for k, v in (data.get("children") or {}).items()},
-                parents={str(k): tuple(str(x) for x in v) for k, v in (data.get("parents") or {}).items()},
-                descriptions={str(k): str(v) for k, v in (data.get("descriptions") or {}).items()},
-            )
-        conn = sqlite3.connect(sumo_path)
-        try:
-            cur = conn.cursor()
-            ch_map: dict[str, set[str]] = collections.defaultdict(set)
-            pa_map: dict[str, set[str]] = collections.defaultdict(set)
-            for child, parent in cur.execute(
-                "SELECT child, parent FROM type_hierarchy WHERE source='sumo:Merge.kif'"
-            ).fetchall():
-                ch_map[str(parent)].add(str(child))
-                pa_map[str(child)].add(str(parent))
-            descs: dict[str, str] = {}
-            for tid, desc in cur.execute("SELECT id, description FROM types").fetchall():
-                cleaned = " ".join(str(desc or "").replace("&%", "").split())
-                descs[str(tid)] = cleaned[:220]
-        finally:
-            conn.close()
-        return cls(
-            children={k: tuple(sorted(v)) for k, v in ch_map.items()},
-            parents={k: tuple(sorted(v)) for k, v in pa_map.items()},
-            descriptions=descs,
-        )
-
-    def _collect_descendants(self, root: str) -> frozenset[str]:
-        visited: set[str] = {root}
-        q: collections.deque[str] = collections.deque([root])
-        while q:
-            u = q.popleft()
-            for v in self.children.get(u, ()):
-                if v not in visited:
-                    visited.add(v)
-                    q.append(v)
-        return frozenset(visited)
-
-    def descendants(self, node: str) -> frozenset[str]:
-        return self._collect_descendants(node)
-
-    def ancestors(self, node: str) -> frozenset[str]:
-        visited: set[str] = {node}
-        q: collections.deque[str] = collections.deque([node])
-        while q:
-            u = q.popleft()
-            for p in self.parents.get(u, ()):
-                if p not in visited:
-                    visited.add(p)
-                    q.append(p)
-        return frozenset(visited)
-
-    def child_options(self, node: str) -> tuple[str, ...]:
-        return tuple(c for c in self.children.get(node, ()) if c not in _SKIP_EMPTY_PROCESS_BRANCHES)
-
-    def describe(self, node: str) -> str:
-        return self.descriptions.get(node) or node
-
-
 def _build_node_prompt(
     node: str, opts: tuple[str, ...], hierarchy: SumoMergeHierarchy, allow_stay: bool
 ) -> tuple[str, dict[str, str]]:
     criteria = {o: hierarchy.describe(o) for o in opts}
     if not allow_stay:
+        criteria[ABSTAIN_OPTION] = "No listed subclass is adequately supported by this sense."
         return (
             f"Which SUMO Merge.kif subclass of {node} best categorizes this PropBank predicate? "
-            "Consider business, organizational, legal, and everyday meanings."
+            f"Choose {ABSTAIN_OPTION} if no listed subclass fits."
         ), criteria
     criteria[STAY_AT_PARENT_OPTION] = (
         f"Stay at general {node} ({hierarchy.describe(node)}): this predicate belongs broadly to {node} "
@@ -327,24 +248,25 @@ def _build_node_prompt(
 def _select_branch_children(
     res: JevChoiceResultV1,
     *,
+    child_options: tuple[str, ...],
     allow_stay: bool,
     beam_width: int,
     min_branch_prob: float,
     relative_threshold: float,
 ) -> tuple[float | None, list[tuple[str, float]]]:
-    """Return `(stay_prob, [])` to stop at parent, or `(None, chosen_children)` to descend."""
-    ranked = sorted(res.probabilities.items(), key=lambda kv: -kv[1])
-    if not ranked:
-        return 0.0, []
-    if allow_stay:
-        stay_p = res.probabilities.get(STAY_AT_PARENT_OPTION, 0.0)
-        child_ranked = [(k, p) for k, p in ranked if k != STAY_AT_PARENT_OPTION]
-        if res.choice == STAY_AT_PARENT_OPTION or not child_ranked or stay_p >= child_ranked[0][1]:
-            return stay_p, []
-        min_p = max(min_branch_prob, child_ranked[0][1] * relative_threshold, stay_p)
-        return None, [(k, p) for k, p in child_ranked[:beam_width] if p >= min_p] or [child_ranked[0]]
+    """Return a stop score or supported children. Empty children can mean insufficient evidence."""
+    stop = STAY_AT_PARENT_OPTION if allow_stay else ABSTAIN_OPTION
+    stop_p = res.probabilities.get(stop, 0.0)
+    ranked = sorted(
+        ((k, p) for k, p in res.probabilities.items() if k in child_options and 0 < p <= 1),
+        key=lambda pair: (-pair[1], pair[0]),
+    )
+    if res.choice == stop or (ranked and stop_p >= ranked[0][1]):
+        return stop_p, []
+    if not ranked or res.choice not in child_options:
+        return None, []
     min_p = max(min_branch_prob, ranked[0][1] * relative_threshold)
-    return None, [(k, p) for k, p in ranked[:beam_width] if p >= min_p] or [ranked[0]]
+    return None, [(k, p) for k, p in ranked[:beam_width] if p >= min_p and p > stop_p]
 
 
 def _expand_sumo_frontier(
@@ -370,7 +292,8 @@ def _expand_sumo_frontier(
         node, score, path, opts = item
         allow_stay = node != root_node
         instructions, criteria = _build_node_prompt(node, opts, hierarchy, allow_stay)
-        return (node, score, path, allow_stay), client.choose(state=state, instructions=instructions, criteria=criteria)
+        result = client.choose(state=state, instructions=instructions, criteria=criteria)
+        return (node, score, path, opts, allow_stay), result
 
     if len(expandable) == 1:
         step_results = [_step(expandable[0])]
@@ -380,15 +303,18 @@ def _expand_sumo_frontier(
 
     next_frontier: list[tuple[str, float, tuple[str, ...]]] = []
     step_cost = 0.0
-    for (node, score, path, allow_stay), res in step_results:
+    for (node, score, path, opts, allow_stay), res in step_results:
         step_cost += res.cost_usd
         stay_p, chosen = _select_branch_children(
-            res, allow_stay=allow_stay, beam_width=beam_width,
+            res, child_options=opts, allow_stay=allow_stay, beam_width=beam_width,
             min_branch_prob=min_branch_prob, relative_threshold=relative_threshold,
         )
-        if stay_p is not None:
-            label = f"STAY({stay_p:.2f})" if allow_stay else None
-            leaves.append((node, round(score * max(stay_p, 0.5), 4), (*path, label) if label else path))
+        if not chosen:
+            # A non-root node already passed the previous branch threshold.
+            # A root is only a search hint and never a fallback classification.
+            if allow_stay:
+                label = f"STAY({stay_p:.2f})" if stay_p is not None else "NO_SUPPORTED_CHILD"
+                leaves.append((node, score, (*path, label)))
             continue
         for child, p in chosen:
             next_frontier.append((child, round(score * p, 4), (*path, f"{child}({p:.2f})")))
@@ -428,11 +354,11 @@ def map_predicate_to_sumo(
     max_depth: int = 4,
     max_classes: int = 3,
 ) -> PredicateSumoMappingV1:
-    """Classify one PropBank roleset into 1-3 multi-label SUMO Merge.kif classes via Jev."""
+    """Classify a roleset, allowing no model paths while retaining independent native evidence."""
 
     native_merge = tuple(sorted({
         l.target_id for l in pred.sumo_links()
-        if l.provenance == "linguist_native"
+        if l.provenance == "linguist_native" and l.relation in {"exactMatch", "narrowerThan", "instanceOf"}
         and (l.target_id in hierarchy.process_nodes or l.target_id in hierarchy.attribute_nodes)
     }))
     state = (
@@ -451,15 +377,32 @@ def map_predicate_to_sumo(
             state=state,
             instructions=(
                 "Is this non-verbal PropBank roleset an event/action (Process, e.g., 'lawsuit', 'acquisition', 'murder') "
-                "or a static quality/property/state (Attribute, e.g., 'red', 'able', 'consisting of a quantity of 1500')?"
+                "or a static quality/property/state (Attribute, e.g., 'red', 'able', 'consisting of a quantity of 1500')? "
+                f"Choose {ABSTAIN_OPTION} if neither applies."
             ),
-            criteria={"Process": _TOP_KIND_CRITERIA["Process"], "Attribute": _TOP_KIND_CRITERIA["Attribute"]},
+            criteria={
+                "Process": _TOP_KIND_CRITERIA["Process"],
+                "Attribute": _TOP_KIND_CRITERIA["Attribute"],
+                ABSTAIN_OPTION: "Neither category is supported by the given sense.",
+            },
         )
         total_cost += kind_res.cost_usd
-        top_kind = "Attribute" if kind_res.choice == "Attribute" else "Process"
+        _, kinds = _select_branch_children(
+            kind_res, child_options=("Process", "Attribute"), allow_stay=False, beam_width=1,
+            min_branch_prob=min_branch_prob, relative_threshold=relative_threshold,
+        )
+        if not kinds:
+            return PredicateSumoMappingV1(
+                propbank_id=pred.propbank_id,
+                predicate_id=pred.predicate_id,
+                top_kind=None,
+                sumo_classes=tuple(n for n in native_merge if n not in ("Process", "Attribute")),
+                native_sumo_classes=native_merge,
+                cost_usd=round(total_cost, 6),
+            )
+        top_kind = "Attribute" if kinds[0][0] == "Attribute" else "Process"
 
     allowed_set = hierarchy.attribute_nodes if top_kind == "Attribute" else hierarchy.process_nodes
-    fallback_node = "InternalAttribute" if top_kind == "Attribute" else "IntentionalProcess"
     frontier: list[tuple[str, float, tuple[str, ...]]] = [(top_kind, 1.0, (top_kind,))]
     leaves: list[tuple[str, float, tuple[str, ...]]] = []
 
@@ -488,7 +431,7 @@ def map_predicate_to_sumo(
         propbank_id=pred.propbank_id,
         predicate_id=pred.predicate_id,
         top_kind=top_kind,
-        sumo_classes=tuple(ordered_classes) or (fallback_node,),
+        sumo_classes=tuple(ordered_classes),
         paths=tuple(ordered_paths),
         native_sumo_classes=native_merge,
         cost_usd=round(total_cost, 6),

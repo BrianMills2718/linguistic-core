@@ -11,7 +11,9 @@ from pathlib import Path
 
 _REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(_REPO_ROOT / "src"))
+sys.path.insert(0, str(_REPO_ROOT / "scripts"))
 
+from _build_lib import require_staging_directory
 from linguistic_core.glazing_compiler_v1 import (
     compile_full_pack,
     export_v2_pack,
@@ -48,6 +50,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--max-workers", type=int, default=16)
     parser.add_argument("--max-total-cost", type=float, default=4.5)
     args = parser.parse_args(argv)
+    if args.export_pack_dir is not None:
+        require_staging_directory(args.export_pack_dir)
 
     approved_sumo_terms = load_approved_sumo_terms(
         _REPO_ROOT / "data" / "sumo_plus.db",

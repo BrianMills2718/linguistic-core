@@ -4,8 +4,8 @@
   "questions": [
     {
       "id": "Q1",
-      "short": "Remaining 4,119 unlinked FrameNet predicates and 92 missing role maps in 0.5.0",
-      "question": "Should a future pack release expand verified FrameNet coverage beyond 5,316/9,435 predicates and fill the remaining 92 missing role maps, or wait for concrete consumer recall gaps?",
+      "short": "Review 158 exact FrameNet links with unmapped roles and 4,129 unlinked predicates in 0.5.1",
+      "question": "Which of the 158 incomplete exact links have a defensible counterpart for each missing role, and which omissions should remain explicit?",
       "owner": "brian",
       "status": "open",
       "sources": [
@@ -15,7 +15,7 @@
     {
       "id": "Q2",
       "short": "Additional ADR-0040-approved SUMO state relations beyond Merge.kif",
-      "question": "Do downstream consumers need persistent state relations extracted from additional ADR-0040-approved SUMO modules beyond the 138 relations currently in 0.5.0?",
+      "question": "Do downstream consumers need persistent state relations extracted from additional ADR-0040-approved SUMO modules beyond the 138 relations currently in 0.5.1?",
       "owner": "brian",
       "status": "open",
       "sources": [

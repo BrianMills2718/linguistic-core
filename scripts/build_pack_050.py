@@ -17,6 +17,7 @@ _REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(_REPO_ROOT / "src"))
 sys.path.insert(0, str(_REPO_ROOT / "scripts"))
 
+from _build_lib import require_staging_directory
 from _build_lib.jev_sumo_router import PredicateSumoMappingV1
 from linguistic_core.glazing_compiler_v1 import ExternalLinkV2, load_approved_sumo_terms
 from linguistic_core.state_relations_v1 import CANONICAL_STATE_RELATIONS, StateRelationV1
@@ -74,6 +75,32 @@ def _camel_to_label(name: str) -> str:
     return _camel_to_snake(name).replace("_", " ")
 
 
+def _load_sumo_maps(path: Path, base: LinguisticCoreV2) -> dict[str, PredicateSumoMappingV1]:
+    """A model abstention has an explicit checkpoint. A missing row is a build failure."""
+    mappings = {}
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if not line.strip():
+            continue
+        record = PredicateSumoMappingV1.model_validate_json(line)
+        if record.predicate_id in mappings:
+            raise ValueError(f"Duplicate SUMO checkpoint {record.predicate_id}")
+        mappings[record.predicate_id] = record
+    if set(mappings) != {p.predicate_id for p in base.predicates}:
+        raise ValueError("SUMO checkpoint must include each predicate, including abstentions")
+    return mappings
+
+
+def _state_links(path: Path) -> dict[str, tuple[str, ...]]:
+    links = {}
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if line.strip():
+            item = json.loads(line)
+            pids = tuple(sorted(item.get("related_predicate_ids") or ()))
+            if pids:
+                links[item["relation_id"]] = pids
+    return links
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -84,7 +111,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--out-pack-dir",
         type=Path,
-        default=_REPO_ROOT / "ontology_packs" / "linguistic_core" / "0.5.0",
+        default=_REPO_ROOT / "out" / "0.5.0",
     )
     parser.add_argument(
         "--sumo-map-path",
@@ -112,19 +139,18 @@ def main(argv: list[str] | None = None) -> int:
         type=Path,
         default=_REPO_ROOT / "docs" / "runs" / "artifacts" / "plan0147_sumo_module_publication_v2.json",
     )
+    parser.add_argument("--bootstrap", action="store_true", help="Stage the pack before generating state links")
     args = parser.parse_args(argv)
+    require_staging_directory(args.out_pack_dir)
+    if not args.bootstrap and not args.state_pred_links_path.is_file():
+        parser.error("Missing state link checkpoint. Use --bootstrap only for the provisional pass.")
 
     # Verify base pack and ADR-0040 approved SUMO terms
-    LinguisticCoreV2.load(args.base_pack_dir, verify_hashes=True)
+    base_pack = LinguisticCoreV2.load(args.base_pack_dir, verify_hashes=True)
     approved_sumo = load_approved_sumo_terms(args.sumo_db, args.sumo_pub)
     type_parents = _load_type_parents(args.sumo_db)
 
-    # 1. Load Jev SUMO Merge.kif multi-label mappings (9,435 predicates)
-    sumo_maps: dict[str, PredicateSumoMappingV1] = {}
-    for line in args.sumo_map_path.read_text(encoding="utf-8").splitlines():
-        if line.strip():
-            m = PredicateSumoMappingV1.model_validate_json(line)
-            sumo_maps[m.predicate_id] = m
+    sumo_maps = _load_sumo_maps(args.sumo_map_path, base_pack)
 
     # 2. Load Jev gap-fill FrameNet role maps
     gap_role_maps: dict[tuple[str, str], dict[str, str]] = {}
@@ -148,7 +174,7 @@ def main(argv: list[str] | None = None) -> int:
 
     # 4. Build enriched external_links.jsonl:
     #    - Fill role_map on all verified FrameNet links missing one (keeping provenance/relation untouched)
-    #    - Add Jev SUMO Merge.kif links (provenance='jev_sumo_classified') for all 9,435 predicates
+    #    - Add supported Jev labels only. Native evidence stays with its original source.
     base_links = [
         json.loads(l)
         for l in (args.base_pack_dir / "external_links.jsonl").read_text("utf-8").splitlines()
@@ -174,8 +200,10 @@ def main(argv: list[str] | None = None) -> int:
     jev_sumo_added = 0
     for pid in sorted(sumo_maps):
         m = sumo_maps[pid]
+        if m.top_kind is None or not m.paths:
+            continue
         for cls_name in m.sumo_classes:
-            if cls_name not in approved_sumo:
+            if cls_name in m.native_sumo_classes or cls_name not in approved_sumo:
                 continue
             if (pid, cls_name) in existing_sumo_pairs:
                 continue
@@ -200,14 +228,7 @@ def main(argv: list[str] | None = None) -> int:
 
     # 5. Build expanded state_relations.jsonl (35 CC0 Wikidata + factual Merge.kif SUMO relations)
     #    with Jev-verified related_predicate_ids cross-linking verb/adj states <-> lc.state:*
-    state_pred_links: dict[str, tuple[str, ...]] = {}
-    if args.state_pred_links_path.is_file():
-        for line in args.state_pred_links_path.read_text(encoding="utf-8").splitlines():
-            if line.strip():
-                item = json.loads(line)
-                pids = tuple(sorted(str(x) for x in (item.get("related_predicate_ids") or ())))
-                if pids:
-                    state_pred_links[str(item["relation_id"])] = pids
+    state_pred_links = {} if args.bootstrap else _state_links(args.state_pred_links_path)
 
     all_states: list[StateRelationV1] = [
         sr.model_copy(update={"related_predicate_ids": state_pred_links.get(sr.relation_id, ())})
@@ -271,7 +292,7 @@ def main(argv: list[str] | None = None) -> int:
             "description": (
                 "v2 predicate/role/hierarchy/state pack compiled from PropBank 3.4, FrameNet 1.7, "
                 "VerbNet 3.4, WordNet 3.1, CC0 Wikidata, and ADR-0040-approved SUMO Merge.kif, "
-                "with 100% Jev multi-label SUMO routing coverage, Jev FrameNet gap role maps, "
+                "with optional Jev SUMO labels, Jev FrameNet gap role maps, "
                 f"and {len(all_states)} persistent state relations."
             ),
         },

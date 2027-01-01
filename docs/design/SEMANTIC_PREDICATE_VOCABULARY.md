@@ -2,7 +2,7 @@
 schema_version: "1.1"
 artifact_type: initiative_roadmap
 id: linguistic-core-semantic-vocabulary
-revision: linguistic-core-roadmap@18
+revision: linguistic-core-roadmap@19
 status: active
 owner: Brian Mills
 dependencies: []
@@ -11,9 +11,11 @@ planning_path: durable_solo
 
 # The Semantic Predicate Vocabulary — design
 
-> **Current Boundary Notice (`ADR-0049`, `v0.6.0`):** `linguistic-core` is strictly a pure offline vocabulary pack and compiler/verification repository (`pydantic` + `PyYAML` only). Live LLM/Jev extraction, graph comparison, entity resolution, and temporal parsing discussed in historical `v0.5.1` exploration sections (`ADR-0041`–`0048`) were retired from `main` to git commit `43e4e32`. See [`docs/INDEX.md`](../INDEX.md), [`docs/ARCHITECTURE_V2.md`](../ARCHITECTURE_V2.md), and [`docs/decisions/DECISIONS.md`](../decisions/DECISIONS.md) for current `v0.6.0` truth.
+> [ADR-0049](../adr/0049-pure-vocabulary-pack-boundary.md) limits this repository to the offline vocabulary, compiler and verification tools. Consumers own extraction, entity resolution, comparison and temporal interpretation.
 
-**Status: formal semantic contract and construction lineage.** For the concise plain-English guide to the shipped `v0.6.0` package and `0.5.0` pack, see [ARCHITECTURE_V2.md](../ARCHITECTURE_V2.md).
+The [Python package](../../pyproject.toml) candidate `0.6.1`
+loads [pack `0.5.1`](../../ontology_packs/linguistic_core/0.5.1/manifest.yaml)
+by default. See the [architecture guide](../ARCHITECTURE_V2.md) for the pack layout.
 [DESIGN_LOG.md](DESIGN_LOG.md) records decisions and the recoverable earlier
 design. Raw runs and historical plans remain evidence, not competing roadmaps.
 
@@ -23,31 +25,22 @@ here.
 
 **Actor:** Brian and future authorized coding agents continuing the build.
 **Continuity consumer:** a fresh session resuming without this conversation.
-**Maturity boundary:** `linguistic-core` `v0.6.0` package (bundling `linguistic_core@0.5.0` pack, [ARCHITECTURE_V2.md](../ARCHITECTURE_V2.md)) is published as a pure offline vocabulary pack (`ADR-0049`; earlier `v0.5.1` runtime exploration ADRs `0041`–`0048` were superseded and preserved at git `43e4e32`); pinned v1 packs (`0.1.0`–`0.3.3`) remain bundled unchanged for backward compatibility.
+
+Existing version pins remain available. The proposed v2
+correction leaves the v1 acquisition probes and their `0.3.3` input untouched.
+Publication requires a separate decision.
+
 **Selected controls:** durable continuity, one writer, reversible repository
 changes, no consequential external action, and explicit human gates for spend
 or publication.
 **Artifact consumer / decision value:** the next authorized implementation
 session uses this document to select the dependency-ready construction slice
 without reopening the product thesis or inventing later-stage detail.
-**Last outcome-bearing update:** `linguistic-core-roadmap@6`, 2026-09-09;
-M3 accepted after the last selected field, PropBank examples, was retained and
-reconciled against all 7,566 exact pinned source files. No published pack or
-consumer changed.
-**Last design review:** `linguistic-core-roadmap@18`, 2026-12-23; builds on
-shipped `linguistic_core@0.5.0` (`9,435/9,435` Jev multi-label SUMO `Merge.kif`
-predicates, `5,932/6,024` = `98.5%` verified FrameNet role maps, `138`
-persistent state relations, `MultiEventExtractor`, `compare_graphs()`) with
-[ADR-0044](../adr/0044-local-reference-grounding-and-quantified-comparison.md)–[ADR-0048](../adr/0048-logical-eligibility-explicit-abstention-and-event-identity.md):
-document-local reference grounding, reversible SQLite `EntityResolver` with
-`datasketch` syndication dedup and anti-bridge clustering, Graphiti-style
-4-timestamp bi-temporal bounds + `dateparser`, graded contradictions
-(`polarity_contradiction` vs. `overlap_tension` vs. `temporal_change`),
-optional `sqlite-vec`/`fastembed` + `entities_fts` hybrid candidate generation
-(verified on a 20-doc 4-topic Wikipedia benchmark), and the three-stage
-pipeline boundary + standards alignment (`FactBank`, Generalized Quantifiers,
-`ISO-TimeML`, `W3C ORG`), strict logical eligibility / `undecidable` abstention /
-`propose_event_pairs()` separation, and the 4-step implementation sequence for remaining open failure modes.
+
+The 2027-01-01 design review (`linguistic-core-roadmap@19`) uses
+[offline checks](../../evaluation/semantic_preservation/README.md) to measure
+argument direction, role preservation and the effect of input ordering.
+Human review of the selected examples remains open.
 
 ## Contents
 
@@ -152,21 +145,17 @@ internal-only source.
   by `onto-canon6` (5,995 predicates / 908 roles plus explicit predicate
   relations, role correspondences, and symmetric role pairs) and tested by the
   M1/M3/M4 construction probes.
-- `linguistic_core@0.5.0` (`linguistic-core-v2` schema, read via
-  `LinguisticCoreV2` and `JevSumoRouter.from_pack()`) is now the current v2
-  pack alongside `0.3.3` and `0.4.0`, with 9,435 PropBank 3.4 rolesets
-  (`7,682` with verb aliases, `1,753` non-verbal), 24,353 predicate-local role
-  definitions, 6,024 multi-model-verified FrameNet links across 5,316 unique
-  predicates (`3,768` native + `2,256` gap-fill; `1,349` noisy native links
-  rejected; `28` `three_model_disagreed`; `5,932 / 6,024` (`98.5%`) carry `role_map`
-  entries including `+4,270` Jev role alignments), 6,613 VerbNet 3.4 links
-  (`4,809` predicates), 100% SUMO `Merge.kif` coverage (`3,087`
-  `linguist_native` + `17,967` `jev_sumo_classified` links, 100% ADR-0040
-  verified), 1,595 FrameNet hierarchy edges, and 138 persistent state relations
-  (`35` CC0 Wikidata + `103` Jev-filtered factual `Merge.kif` relations; `21`
-  cross-linked to `28` equivalent PropBank predicates). Known `0.5.0` gaps remain
-  explicit: 4,119 predicates (`3,091` verbs + `1,028` non-verbal) have no
-  verified FrameNet link, and 92 verified links still lack a `role_map`.
+- The `linguistic-core-v2` candidate contains 9,435 PropBank senses, 24,353 local
+  roles, 1,595 FrameNet hierarchy edges, 30,513 external links and 138 state
+  relations. [The builder](../../scripts/build_pack_051.py) uses a pinned
+  [`0.5.0` snapshot](../../ontology_packs/linguistic_core/0.5.0/manifest.yaml),
+  [recorded corrections](../../config/pack_051.yaml), saved model votes and
+  [curated state definitions](../../src/linguistic_core/state_relations_v1.py).
+  [Rebuild tests](../../tests/packs/test_pack_051.py) compare a digest of every
+  file name and its contents with a value pinned outside the pack.
+- [The reader](../../src/linguistic_core/v2_query.py) separates retrieval from
+  strict role projection. [Current evidence](#current-evidence) distinguishes
+  the presence of a mapping from the number of participants it preserves.
 - Plan 0147 governance/inventory scaffolding (`config/first_release_inventory_v1.yaml`
   and `evaluation/first_release_inventory/`) was removed in commit `7ce4312`;
   M1 (`evaluation/semantic_construction/`), M3 (`evaluation/propbank_examples/`),
@@ -316,10 +305,10 @@ profiles remain conditional.
 The v1 construction slices (`M1` semantic-construction contract in
 `evaluation/semantic_construction/`, `M2` finite release denominator, and `M3`
 exact PropBank example retention across `7,566` files in
-`evaluation/propbank_examples/`) are complete against pinned `0.3.3`. Active v2
-work (`linguistic_core@0.5.0`, Jev SUMO `Merge.kif` routing, `MultiEventExtractor`,
-and `compare_graphs()`) is tracked in [ARCHITECTURE_V2.md](../ARCHITECTURE_V2.md)
-and [EVALUATION_SUMMARY.md](../EVALUATION_SUMMARY.md).
+`evaluation/propbank_examples/`) are complete against pinned `0.3.3`.
+The active v2 work tests the [offline query interface](../USAGE_AND_API.md)
+against versioned pack data. The [evaluation summary](../EVALUATION_SUMMARY.md)
+records historical runtime experiments separately.
 
 ### A finite first-release boundary
 
@@ -497,9 +486,9 @@ Substrate's commit authority into Linguistic Core.
 
 ### The mapping relation vocabulary
 
-The existing nine names are retained, but their names are not executable
-semantics by themselves. The contract must specify source/target kinds,
-direction, conditions, role transformations, and permitted composition.
+Each mapping must specify its source and target kinds, direction, conditions,
+role transformations and permitted composition. The compiler also records `instanceOf` for WordNet
+senses that denote members of SUMO classes.
 
 | Relation | Permitted interpretation | Must not imply |
 |---|---|---|
@@ -507,6 +496,7 @@ direction, conditions, role transformations, and permitted composition.
 | `closeMatch` | Approximate correspondence for retrieval/review | Equality, bidirectional entailment, or transitive collapse |
 | `narrowerThan` | A specialization; narrower-to-broader inference only when declared conditions and role mapping justify it | The reverse inference or deletion of the narrower assertion |
 | `broaderThan` | The converse direction of the specialization relation | Broader-to-narrower inference |
+| `instanceOf` | The source sense denotes an individual member of the target class | Subclass inclusion or equivalence to the class |
 | `lexicalizes` | A lexical form/sense expresses a concept | Identity of the lexical entry and concept |
 | `evokes` | A lexical unit evokes a frame | Equivalence of the frame and every evoking predicate |
 | `roleEquivalentInContext` | Roles align under a specified predicate/context mapping | Global interchangeability of similarly named or numbered slots |
@@ -518,8 +508,30 @@ transformations. “Buy”/“sell” requires aligning buyer and seller under t
 same transaction conditions, not blindly reversing all arguments. Symmetry
 applies to declared roles of a predicate, not all its fillers.
 
-The operational contract remains to be encoded and enforced. Existing
-published rows are not retroactively certified by this specification.
+The [WordNet compiler](../../src/linguistic_core/glazing_compiler_v1.py) reads
+[SUMO's mapping operators](https://github.com/ontologyportal/sumo/blob/d7d8734f1288a1225f54f676a1501391f5b55f88/WordNetMappings/WordNetMappings30-verb.txt#L5-L13).
+It maps `=`, `+` and `@` to `exactMatch`, `narrowerThan` and `instanceOf`,
+respectively. The source reader preserves the complementary operators
+`:`, `[` and `]` for inspection and excludes them from positive lookups.
+The candidate reuses the pinned native SUMO links. The corrected translation
+applies when compiling from WordNet.
+
+The [build-time classifier](../../scripts/_build_lib/jev_sumo_router.py) can
+abstain when no branch fits, or stop at a supported parent when no child
+fits. The candidate retains the model assignments from the pinned input.
+The additional `appendectomy.01 → Surgery` link is marked `curated_override`.
+
+The [FrameNet roll-up](../../src/linguistic_core/v2_query.py) reports each
+inheritance path separately. `role_targets` stores every surviving alternative.
+For `ascend.01`, the `Self_motion` frame permits both `Goal` and `Source` for
+`location`. The reader marks that role ambiguous and omits it from the
+single-valued `mapped_roles` field.
+
+`strict_projection=True` requires a verified `exactMatch` or `narrowerThan`
+link, at least one local role, and inheritance that preserves distinct,
+unambiguous bindings throughout the path. Other results are marked
+`retrieval_only`. Even a strict match leaves scope and contextual conditions
+for the consumer to verify.
 
 ## Proposed architecture
 
@@ -707,10 +719,12 @@ earlier discussion.
 
 ## Wikidata belongs in the design, scoped to states
 
-Wikidata is a candidate for relation/state coverage and lexical alignment,
-not an instruction to import its entire property universe. Select scoped
-properties and qualifiers through the same coverage and provenance contract.
-The existing relation vocabulary is not empty; this would extend it.
+The candidate includes 35 Wikidata properties and 103 SUMO state relations.
+Seven Wikidata mappings reverse argument order when projected to SUMO. For
+“Alice works for Acme”, `P108` takes Alice first, while `employs` takes Acme
+first. The [state definitions](../../src/linguistic_core/state_relations_v1.py)
+record this distinction in `sumo_relation_inverse`. Additional properties
+and qualifiers require the same source and coverage checks.
 
 ## What the symbolic side can and cannot check
 
@@ -749,26 +763,33 @@ foundation. Comparative application tests are not the construction gate.
 
 ## Current Evidence
 
-Two pack schemas currently coexist in `ontology_packs/linguistic_core/`:
+The [semantic preservation benchmark](../../evaluation/semantic_preservation/README.md)
+compares the pinned input and candidate with the same reader. A full mapping binds every
+declared local role. A partial mapping binds at least one and leaves others
+unmapped. An empty mapping has roles available but binds none.
 
-- [`linguistic_core@0.3.3`](../../ontology_packs/linguistic_core/0.3.3/manifest.yaml)
-  is the pinned v1 relation-layer closure consumed by `onto-canon6` and tested
-  by the M1/M3/M4 construction probes.
-- [`linguistic_core@0.5.0`](../../ontology_packs/linguistic_core/0.5.0/manifest.yaml)
-  is the current `linguistic-core-v2` pack (loaded via `LinguisticCoreV2` and
-  `JevSumoRouter.from_pack()`), carrying 9,435 PropBank 3.4 rolesets, 24,353
-  predicate-local roles, 6,024 multi-model-verified FrameNet links (`5,932` with
-  role maps, including `+4,270` Jev role alignments), 6,613 VerbNet 3.4
-  links, 100% SUMO `Merge.kif` reachability (`3,087` `linguist_native` + `17,967`
-  `jev_sumo_classified` links, 100% ADR-0040 verified), 1,595 FrameNet hierarchy
-  edges, and 138 persistent state relations (`35` CC0 Wikidata + `103` factual
-  `Merge.kif` SUMO relations; `21` cross-linked to `28` PropBank predicates). `0.4.0` remains retained alongside `0.5.0`.
+| FrameNet measure | `0.5.0` at `37e78af` | `0.5.1` candidate |
+|---|---:|---:|
+| Predicates with a verified link | 5,316 | 5,306 |
+| Verified links | 6,024 | 5,998 |
+| Full role maps | 3,683 | 3,677 |
+| Partial role maps | 2,249 | 2,231 |
+| Empty role maps | 90 | 88 |
+| No local roles to map | 2 | 2 |
+| Exact links missing at least one role | 159 of 564 | 158 of 564 |
 
-Shipping `0.5.0` closes the 79% SUMO routing gap, raises verified FrameNet
-role-map coverage from `27.6%` to `98.5%`, and expands persistent state
-relations from `35` to `138`; it does **not** close full FrameNet coverage
-(`4,119/9,435` predicates still have no verified FrameNet link) or v1 consumer
-migration.
+The candidate retains the evidence for 26 disputed links but excludes them
+from verified results. The set of links in the coverage calculation therefore
+changes. An omitted role can be justified. For example, when Alice borrows a
+book from Bob, `Borrowing → Receiving` preserves Alice, Bob and the book.
+The hierarchy supplies no target for collateral, so the reader reports the
+omission and excludes that path from strict projection.
+
+Across all 9,435 candidate predicates the benchmark returned 11,807 paths,
+including 936 strict paths. Reversing link order, role keys and hierarchy rows
+together left both result sets unchanged. All 19 selected regression controls
+passed on the candidate. The controls include development examples and await
+human adjudication. They cannot estimate accuracy on unseen cases.
 
 ### Known gaps in the current integration
 
@@ -914,10 +935,10 @@ encountered if a later milestone proposes selecting restricted NomBank
 components, publishing an integrated release, or materially changing a consumer
 contract.
 
-**Exact next action:** keep `0.3.3` pinned and unchanged for existing v1
-consumers and M1/M3/M4 probes, while maintaining `linguistic_core@0.5.0`
-(Milestones A–D complete; `v0.5.0` wheel published) and exploring optional
-consumer-layer extensions such as cross-document entity coreference.
+Keep `0.3.3` pinned for existing consumers and construction
+probes. Review the candidate’s [regression controls](../../evaluation/semantic_preservation/benchmark.py)
+and the exact links flagged by `--details`. For each omission, distinguish a
+missing counterpart from an alignment that can be supported by source evidence.
 
 ## The sibling project, and why it is not a competitor
 
