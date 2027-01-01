@@ -29,7 +29,7 @@ collapsed source ontology — while retaining different responsibilities.
 
 - **[`docs/INDEX.md`](docs/INDEX.md)** — auto-generated plain-English routing front door (goal, architecture & visual module diagram, decisions, open questions, Projection Flow Map, and link to [`docs/generated/files.md`](docs/generated/files.md)).
 - **`docs/ARCHITECTURE_V2.md`** — concise plain-English guide to the current
-  `linguistic_core@0.5.1` pack layout, `LinguisticCoreV2.roll_up()` rules,
+  `linguistic_core@0.5.2` pack layout, `LinguisticCoreV2.roll_up()` rules,
   clean IEEE `sumo_merge_kif.json`, and the `v0.6.0` pure vocabulary pack boundary (`ADR-0049`).
 - **`docs/design/SEMANTIC_PREDICATE_VOCABULARY.md`** — the living design and
   formal semantic contract: what this vocabulary is, what is settled, what is
@@ -40,11 +40,11 @@ The [construction roadmap](docs/design/SEMANTIC_PREDICATE_VOCABULARY.md#critical
 builds the semantic contract, preserves donor meaning, integrates explicit
 mappings, and compiles versioned releases. Earlier v1 packs (`0.1.0`–`0.3.3`)
 remain pinned for existing consumers (`onto-canon6`) and M1/M3/M4 construction
-probes. Package `0.6.1` defaults to pack `0.5.1`. It corrects seven state
-directions, replays recorded FrameNet votes and retains alternative role
-mappings. The [offline benchmark](evaluation/semantic_preservation/README.md)
-checks meaning preservation and reports missing roles. Earlier packs remain
-available by explicit version.
+probes. Package `0.6.2` defaults to pack `0.5.2`. The reader preserves all
+targets when a FrameNet role has multiple parents. The [review ledger](config/pack_052.json)
+records the evidence for each corrected or deliberately unfilled mapping.
+Use the [offline checks](evaluation/semantic_preservation/README.md) to compare
+paths and reproduce the counts. Earlier packs remain selectable by version.
 
 ## What's here
 
@@ -52,14 +52,14 @@ available by explicit version.
   - [`docs/architecture/arc42.md`](docs/architecture/arc42.md) & [`docs/architecture/model.c4`](docs/architecture/model.c4) — arc42 architecture overview and enforceable module boundary diagram.
   - [`docs/decisions/DECISIONS.md`](docs/decisions/DECISIONS.md) — single living register of active decisions and ruled-out options.
   - [`docs/REVIEW_BRIEF.md`](docs/REVIEW_BRIEF.md) — current-state review briefing and verified test evidence.
-  - [`docs/ARCHITECTURE_V2.md`](docs/ARCHITECTURE_V2.md) — plain-English architecture & design guide (`0.5.1`).
+  - [`docs/ARCHITECTURE_V2.md`](docs/ARCHITECTURE_V2.md) — plain-English architecture & design guide (`0.5.2`).
   - [`docs/USAGE_AND_API.md`](docs/USAGE_AND_API.md) — wheel installation and offline Python API reference.
   - [`docs/PACK_SCHEMA_V2.md`](docs/PACK_SCHEMA_V2.md) — exact JSONL pack schemas, provenance tags, and pack build pipeline.
   - [`docs/adr/0049-pure-vocabulary-pack-boundary.md`](docs/adr/0049-pure-vocabulary-pack-boundary.md) — `v0.6.0` pure vocabulary pack boundary (retiring in-repo LLM extraction, graph comparison, and entity resolution machinery).
   - [`docs/EVALUATION_SUMMARY.md`](docs/EVALUATION_SUMMARY.md) — consolidated historical evaluation scoreboard.
   - `docs/adr/` — accepted decisions (`ADR-0040` licensing, `ADR-0049` pure vocabulary pack boundary; historical runtime exploration ADRs `0041`–`0048` superseded per `ADR-0049`).
   - `docs/design/` — the living design (`SEMANTIC_PREDICATE_VOCABULARY.md`) and chronological decision log (`DESIGN_LOG.md`).
-- `ontology_packs/linguistic_core/` — versioned, SHA-256-verified compiled vocabulary packs (`0.1.0`–`0.5.1`).
+- `ontology_packs/linguistic_core/` — versioned, SHA-256-verified compiled vocabulary packs (`0.1.0`–`0.5.2`).
 - `src/linguistic_core/` — pure offline `LinguisticCoreV2` query/roll-up API (`v2_query.py`), clean IEEE SUMO `Merge.kif` asset loader (`packaged_assets.py`), pack compiler, bundle/provenance inspectors, and donor projection contracts (core dependencies: `pydantic` and `PyYAML` only).
 - `evaluation/` — retained v1 construction and v2 evaluation evidence (`jev_sumo_full_v1/`, `pack_050_verification/`, `milestone_b_multi_event/`, `milestone_c_poc/`, `milestone_d_wild_text/`, `real_wikipedia_eval/`, `uap_framing_study/`, `uap_resolver_prototype/`, `multitopic_20doc/`).
 - `experimental_grounding/` — separate, deferred grounded-word-meaning overview and probes (zero imports from `src/linguistic_core/`).
@@ -94,11 +94,11 @@ This work derives from and is grateful to:
 
 ## Status
 
-`linguistic_core@0.5.1` is the default v2 pack (`linguistic-core-v2` schema),
+`linguistic_core@0.5.2` is the default v2 pack (`linguistic-core-v2` schema),
 compiled from **PropBank 3.4**, **FrameNet 1.7**, **VerbNet 3.4**, **WordNet 3.1**
 (via `glazing`), **CC0 Wikidata**, and **ADR-0040-approved SUMO** (`Merge.kif` + `WordNetMappings`):
 - **9,435 PropBank rolesets** (`7,682` with verb aliases, `1,753` non-verbal) and **24,353 predicate-local role definitions**
-- **5,998 verified FrameNet links** across 5,306 predicates. Of these links, 3,677 map every local role, 2,231 map some, 88 map none despite having roles, and 2 have no local roles. Another 1,349 links were rejected and 54 remain unresolved.
+- **6,004 verified FrameNet links** across 5,311 predicates. Of these links, 3,777 map every local role, 2,139 map some, 86 map none despite having roles, and 2 have no local roles. Another 1,349 links were rejected and 52 remain unresolved.
 - **6,613 VerbNet 3.4 links** (`4,809` unique predicates)
 - **All 9,435 predicates have at least one SUMO link.** The 16,499 links comprise 3,087 WordNet links, 13,384 model classifications and 28 curated links. Coverage measures the presence of a link. Accuracy requires separate evaluation.
 - **1,595 FrameNet specificity-hierarchy edges** (`781` `Inherits from`, `556` `Uses`, `131` `Subframe of`, `127` `Perspective on`) with role-to-role transforms
@@ -109,7 +109,7 @@ compiled from **PropBank 3.4**, **FrameNet 1.7**, **VerbNet 3.4**, **WordNet 3.1
 ```python
 from linguistic_core import LinguisticCoreV2, installed_sumo_hierarchy_path
 
-lc = LinguisticCoreV2.load_default()                 # loads bundled 0.5.1 pack offline (wheel or checkout)
+lc = LinguisticCoreV2.load_default()                 # loads bundled 0.5.2 pack offline (wheel or checkout)
 lc.find_by_frame("Getting", include_subframes=True)   # 68 predicates (acquire.01, buy.01, ...)
 lc.find_by_alias("acquisition", pos="n")              # [acquire.01]
 lc.roll_up("lc:buy.01", max_depth=2)                  # Commerce_buy -> Getting -> Event + role maps
@@ -119,8 +119,8 @@ lc.roll_up("lend.01", strict_projection=True)          # require a complete, una
 merge_kif_json = installed_sumo_hierarchy_path()      # clean IEEE SUMO Merge.kif hierarchy JSON
 ```
 
-> **Note (`ADR-0049`):** `linguistic-core` (`v0.6.1`) is strictly a pure offline vocabulary pack and compiler/verification repository. Live extraction, entity resolution, and pairwise claim comparison live in consuming applications (such as `onto-canon6`); the earlier v2 runtime exploration snapshot remains preserved in git history at commit `43e4e32`.
+> **Note (`ADR-0049`):** `linguistic-core` (`v0.6.2`) is strictly a pure offline vocabulary pack and compiler/verification repository. Live extraction, entity resolution, and pairwise claim comparison live in consuming applications (such as `onto-canon6`); the earlier v2 runtime exploration snapshot remains preserved in git history at commit `43e4e32`.
 
-Earlier packs (`0.1.0`–`0.5.0`) remain under `ontology_packs/linguistic_core/`
+Earlier packs (`0.1.0`–`0.5.1`) remain under `ontology_packs/linguistic_core/`
 for backward compatibility with pinned consumers. See each pack's `manifest.yaml`
 for exact provenance and SHA-256 hashes.

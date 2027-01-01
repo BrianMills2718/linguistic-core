@@ -9,7 +9,6 @@ Checkpointed to JSONL so runs resume cleanly with zero wasted spend.
 from __future__ import annotations
 
 import argparse
-import collections
 import json
 import sqlite3
 import sys
@@ -26,47 +25,10 @@ from _build_lib.jev_sumo_router import OpenRouterJevClient
 from linguistic_core.v2_query import LinguisticCoreV2, PredicateRecordV2
 
 
-def _collect_frame_elements(pack_dir: Path, sumo_db: Path) -> tuple[dict[str, tuple[str, ...]], dict[str, str]]:
-    edges = [
-        json.loads(l)
-        for l in (pack_dir / "hierarchy_edges.jsonl").read_text("utf-8").splitlines()
-        if l.strip()
-    ]
-    links = [
-        json.loads(l)
-        for l in (pack_dir / "external_links.jsonl").read_text("utf-8").splitlines()
-        if l.strip()
-    ]
-    roles = [
-        json.loads(l)
-        for l in (pack_dir / "roles.jsonl").read_text("utf-8").splitlines()
-        if l.strip()
-    ]
-    fes: dict[str, set[str]] = collections.defaultdict(set)
-    for e in edges:
-        for sub_fe, sup_fe in (e.get("role_transforms") or {}).items():
-            fes[e["sub_frame"]].add(sub_fe)
-            fes[e["super_frame"]].add(sup_fe)
-    for l in links:
-        if l["resource"] == "framenet":
-            for fe in (l.get("role_map") or {}).keys():
-                fes[l["target_id"]].add(fe)
-    for r in roles:
-        for fr in r.get("framenet_roles") or ():
-            if ":" in fr:
-                fn, fe = fr.split(":", 1)
-                fes[fn].add(fe)
-
-    # Normalize case duplicates per frame (prefer Title_case if present)
-    norm_fes: dict[str, tuple[str, ...]] = {}
-    for fn, raw_set in fes.items():
-        by_lower: dict[str, str] = {}
-        for fe in sorted(raw_set):
-            key = fe.lower()
-            if key not in by_lower or (fe[0].isupper() and not by_lower[key][0].isupper()):
-                by_lower[key] = fe
-        norm_fes[fn] = tuple(sorted(by_lower.values()))
-
+def _collect_frame_elements(sumo_db: Path) -> tuple[dict[str, tuple[str, ...]], dict[str, str]]:
+    """Use the pinned inventory. Inherited pairs omit roles and PropBank hints can be obsolete."""
+    inventory = json.loads((_REPO_ROOT / "config/framenet_17_elements.json").read_bytes())
+    norm_fes = {name: tuple(elements) for name, elements in inventory["elements"].items()}
     con = sqlite3.connect(sumo_db)
     cur = con.cursor()
     frame_defs = {
@@ -103,7 +65,7 @@ def main(argv: list[str] | None = None) -> int:
 
     args.checkpoint_path.parent.mkdir(parents=True, exist_ok=True)
     lc = LinguisticCoreV2.load(args.pack_dir, verify_hashes=True)
-    frame_fes, frame_defs = _collect_frame_elements(args.pack_dir, args.sumo_db)
+    frame_fes, frame_defs = _collect_frame_elements(args.sumo_db)
     client = OpenRouterJevClient()
 
     existing: dict[tuple[str, str], dict[str, object]] = {}

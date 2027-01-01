@@ -4,8 +4,8 @@
   "questions": [
     {
       "id": "Q1",
-      "short": "Review 158 exact FrameNet links with unmapped roles and 4,129 unlinked predicates in 0.5.1",
-      "question": "Which of the 158 incomplete exact links have a defensible counterpart for each missing role, and which omissions should remain explicit?",
+      "short": "Validate the 70 partial exact links and prioritize 4,124 unlinked predicates in 0.5.2",
+      "question": "Which of the 70 reviewed omissions have evidence for a distinct participant in real examples, and which unlinked predicates matter most to consumers?",
       "owner": "brian",
       "status": "open",
       "sources": [

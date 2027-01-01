@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "linguistic-core"
-version = "0.6.1"
+version = "0.6.2"
 description = "Pure offline SUMO/PropBank/FrameNet/VerbNet/WordNet/Wikidata predicate vocabulary pack, compiler, and verification tooling"
 readme = "README.md"
 license = "GPL-3.0-only"

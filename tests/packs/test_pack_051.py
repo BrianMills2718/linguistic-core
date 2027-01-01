@@ -27,6 +27,7 @@ _RELEASES = {
     "0.4.0": "94dd78301dd1174d3652b2409d367d5607e63facbb34977e582afc0c46245a41",
     "0.5.0": "456c8f248ffbbf277aafcecc47abd261a0a548945200925f766b27ae2fe07e4d",
     "0.5.1": "c2bb298659354487ece064d070ce4d15c5e9f7b03fc7a3a57d0e7202b8d6f512",
+    "0.5.2": "b0d5c6daf783276f3d8e1f0afcdd5f6d8722c8944fd3cae57ef298c1797c11c8",
 }
 
 
@@ -54,7 +55,7 @@ def test_offline_build_reproduces_every_byte(tmp_path: Path) -> None:
 
 @pytest.fixture(scope="module")
 def candidate() -> LinguisticCoreV2:
-    pack = LinguisticCoreV2.load_default()
+    pack = LinguisticCoreV2.load_default("0.5.1")
     assert pack.version == "0.5.1"
     return pack
 

@@ -105,7 +105,7 @@ class RollUpStepV2(_Strict):
 def _compose_role_targets(current: _RoleTargets, edge: HierarchyEdgeV2) -> tuple[_RoleTargets, bool]:
     """Keep all surviving frame elements, even when spellings differ only by case."""
     transforms: dict[str, set[str]] = {}
-    for source, target in edge.role_transforms.items():
+    for source, target in edge.role_pairs():
         transforms.setdefault(source.casefold(), set()).add(target)
 
     result: _RoleTargets = {}
@@ -428,7 +428,7 @@ class LinguisticCoreV2:
                     continue
                 edges = self._super_edges.get(frames[-1], ())
                 for edge in sorted(
-                    edges, key=lambda e: (e.super_frame, e.relation_type, sorted(e.role_transforms.items()))
+                    edges, key=lambda e: (e.super_frame, e.relation_type, sorted(e.role_pairs()))
                 ):
                     if edge.relation_type not in allowed_edges or edge.super_frame in frames:
                         continue
