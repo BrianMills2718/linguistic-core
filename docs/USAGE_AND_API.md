@@ -1,8 +1,8 @@
-# Usage & Python API Reference (`linguistic-core` `v0.6.1`)
+# Usage & Python API Reference (`linguistic-core` `v0.6.2`)
 
 Practical guide to installing `linguistic-core` and calling the pure offline vocabulary pack API (`LinguisticCoreV2`, `StateRelationV1`, and `packaged_assets`).
 
-> **Scope (`ADR-0049`):** `linguistic-core` (`v0.6.1`) is strictly a pure offline vocabulary pack and compiler/verification repository. It makes zero network calls, requires zero API keys, and has only `pydantic` and `PyYAML` as runtime dependencies. Earlier in-repo runtime experiments (`JevSumoRouter`, `MultiEventExtractor`, `compare_graphs`, `EntityResolver`, `temporal`) were retired in `v0.6.0` and remain preserved in git history at commit `43e4e32`.
+> **Scope (`ADR-0049`):** `linguistic-core` (`v0.6.2`) is strictly a pure offline vocabulary pack and compiler/verification repository. It makes zero network calls, requires zero API keys, and has only `pydantic` and `PyYAML` as runtime dependencies. Earlier in-repo runtime experiments (`JevSumoRouter`, `MultiEventExtractor`, `compare_graphs`, `EntityResolver`, `temporal`) were retired in `v0.6.0` and remain preserved in git history at commit `43e4e32`.
 
 ---
 
@@ -22,7 +22,7 @@ uv build --wheel
 ```
 
 The wheel (Python `>=3.11`) bundles:
-- `ontology_packs/linguistic_core/` (`0.5.1` plus `0.1.0`–`0.5.0`)
+- `ontology_packs/linguistic_core/` (`0.5.2` plus `0.1.0`–`0.5.1`)
 - `linguistic_trace_adjuncts/linguistic_core/`
 - `data/sumo_merge_kif.json` (clean IEEE-licensed SUMO `Merge.kif` hierarchy; `data/sumo_plus.db` is excluded)
 
@@ -37,9 +37,9 @@ Module: `src/linguistic_core/v2_query.py`
 ```python
 from linguistic_core import LinguisticCoreV2, installed_sumo_hierarchy_path
 
-lc = LinguisticCoreV2.load_default()           # loads bundled 0.5.1 pack + verifies SHA-256 hashes
+lc = LinguisticCoreV2.load_default()           # loads bundled 0.5.2 pack + verifies SHA-256 hashes
 # Or explicit path:
-# lc = LinguisticCoreV2.load(Path("ontology_packs/linguistic_core/0.5.1"), verify_hashes=True)
+# lc = LinguisticCoreV2.load(Path("ontology_packs/linguistic_core/0.5.2"), verify_hashes=True)
 
 lc.get_predicate("lc:acquire.01")              # PredicateRecordV2 (roles, aliases, links)
 lc.find_by_frame("Getting", include_subframes=True)
@@ -93,7 +93,26 @@ retrieval, even if all its participants survive.
 For legacy data use `LinguisticCoreV2.load_default("0.5.0")`. Pinning an older
 pack preserves its stored rows. The current reader still uses the new traversal
 rules. The older state data omits argument direction and defaults to false.
-Use pack 0.5.1 for directional SUMO projections.
+Packs 0.5.1 and 0.5.2 store SUMO argument direction explicitly.
+
+### Reading hierarchy edges
+
+Pack 0.5.2 needs reader 0.6.2 or later. Use `edge.role_pairs()` to enumerate
+all pairs, including the alternatives omitted from the single-target
+`role_transforms` dictionary. Earlier packs keep their original rows. For example,
+the source lists two targets for one role on the path from Inspecting to Scrutiny.
+
+```python
+step = next(s for s in lc.roll_up("inspect.01")
+            if s.frame_path == ("Inspecting", "Scrutinizing_for", "Scrutiny"))
+assert step.role_targets["examiner"] == ("Cognizer", "Medium")
+assert "examiner" not in step.mapped_roles and step.retrieval_only
+```
+
+`pred.roles[*].framenet_roles` records the original donor hints. For reviewed
+bindings use each link's `role_map` from `pred.verified_framenet_links()`.
+One role can have multiple readings. A gunshot, for instance, can occur
+without a fatality. `shoot.02` retains Killing only as a close match.
 
 ## 3. Packaged Asset & Provenance Helpers
 

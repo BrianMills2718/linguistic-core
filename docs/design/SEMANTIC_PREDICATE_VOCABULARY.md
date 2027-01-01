@@ -2,7 +2,7 @@
 schema_version: "1.1"
 artifact_type: initiative_roadmap
 id: linguistic-core-semantic-vocabulary
-revision: linguistic-core-roadmap@19
+revision: linguistic-core-roadmap@20
 status: active
 owner: Brian Mills
 dependencies: []
@@ -13,8 +13,8 @@ planning_path: durable_solo
 
 > [ADR-0049](../adr/0049-pure-vocabulary-pack-boundary.md) limits this repository to the offline vocabulary, compiler and verification tools. Consumers own extraction, entity resolution, comparison and temporal interpretation.
 
-The [Python package](../../pyproject.toml) candidate `0.6.1`
-loads [pack `0.5.1`](../../ontology_packs/linguistic_core/0.5.1/manifest.yaml)
+The [Python package](../../pyproject.toml) candidate `0.6.2`
+loads [pack `0.5.2`](../../ontology_packs/linguistic_core/0.5.2/manifest.yaml)
 by default. See the [architecture guide](../ARCHITECTURE_V2.md) for the pack layout.
 [DESIGN_LOG.md](DESIGN_LOG.md) records decisions and the recoverable earlier
 design. Raw runs and historical plans remain evidence, not competing roadmaps.
@@ -37,10 +37,10 @@ or publication.
 session uses this document to select the dependency-ready construction slice
 without reopening the product thesis or inventing later-stage detail.
 
-The 2027-01-01 design review (`linguistic-core-roadmap@19`) uses
+The 2027-01-01 design review (`linguistic-core-roadmap@20`) uses
 [offline checks](../../evaluation/semantic_preservation/README.md) to measure
-argument direction, role preservation and the effect of input ordering.
-Human review of the selected examples remains open.
+argument direction, role preservation, agreement across paths and the effect
+of input ordering. Human review of the selected examples remains open.
 
 ## Contents
 
@@ -146,13 +146,18 @@ internal-only source.
   relations, role correspondences, and symmetric role pairs) and tested by the
   M1/M3/M4 construction probes.
 - The `linguistic-core-v2` candidate contains 9,435 PropBank senses, 24,353 local
-  roles, 1,595 FrameNet hierarchy edges, 30,513 external links and 138 state
-  relations. [The builder](../../scripts/build_pack_051.py) uses a pinned
-  [`0.5.0` snapshot](../../ontology_packs/linguistic_core/0.5.0/manifest.yaml),
-  [recorded corrections](../../config/pack_051.yaml), saved model votes and
-  [curated state definitions](../../src/linguistic_core/state_relations_v1.py).
-  [Rebuild tests](../../tests/packs/test_pack_051.py) compare a digest of every
-  file name and its contents with a value pinned outside the pack.
+  roles, 1,595 FrameNet hierarchy edges, 30,517 external links and 138 state
+  relations. [The builder](../../scripts/build_pack_052.py) applies
+  [recorded decisions](../../config/pack_052.json) and the
+  [FrameNet inventory](../../config/framenet_17_elements.json) to the pinned
+  [`0.5.1` snapshot](../../ontology_packs/linguistic_core/0.5.1/manifest.yaml).
+  The [release checks](../../tests/packs/test_pack_051.py) compare each
+  version's file names and contents with a digest stored outside the pack.
+- [FrameNet validation](../../scripts/snapshot_framenet_17.py) derives the
+  inventory from the pinned 1.7 archive. Its 1,221 frames define 11,428
+  frame elements (participant and circumstance roles). The builder checks
+  the effective maps in `external_links.jsonl` against that inventory and
+  retains the original annotations in `roles.jsonl`.
 - [The reader](../../src/linguistic_core/v2_query.py) separates retrieval from
   strict role projection. [Current evidence](#current-evidence) distinguishes
   the presence of a mapping from the number of participants it preserves.
@@ -521,11 +526,20 @@ abstain when no branch fits, or stop at a supported parent when no child
 fits. The candidate retains the model assignments from the pinned input.
 The additional `appendectomy.01 → Surgery` link is marked `curated_override`.
 
-The [FrameNet roll-up](../../src/linguistic_core/v2_query.py) reports each
-inheritance path separately. `role_targets` stores every surviving alternative.
-For `ascend.01`, the `Self_motion` frame permits both `Goal` and `Source` for
-`location`. The reader marks that role ambiguous and omits it from the
-single-valued `mapped_roles` field.
+The [FrameNet roll-up](../../src/linguistic_core/v2_query.py) follows each
+inheritance path separately. More than one role can arise in two ways.
+
+- A predicate can leave the interpretation open. For `ascend.01`, the local
+  `location` can identify a `Goal` or a `Source` in `Self_motion`.
+- FrameNet itself can supply several targets for a single role. For example,
+  `Cure.Treatment` maps to both `Cause` and `Means` in `Transitive_action`.
+  Hierarchy edges store single targets in `role_transforms` and multiple
+  targets in `role_alternatives`. The reader enumerates both through
+  `role_pairs()`.
+
+The reader keeps all surviving options in `role_targets` and returns only
+single targets in `mapped_roles`. Once a path has lost a binding or introduced
+ambiguity, convergence at a later step cannot restore strict eligibility.
 
 `strict_projection=True` requires a verified `exactMatch` or `narrowerThan`
 link, at least one local role, and inheritance that preserves distinct,
@@ -764,32 +778,60 @@ foundation. Comparative application tests are not the construction gate.
 ## Current Evidence
 
 The [semantic preservation benchmark](../../evaluation/semantic_preservation/README.md)
-compares the pinned input and candidate with the same reader. A full mapping binds every
-declared local role. A partial mapping binds at least one and leaves others
-unmapped. An empty mapping has roles available but binds none.
+compares both packs with the same reader. A full map binds every declared
+local role, possibly with alternatives. A partial map omits some local roles.
+An empty map binds none despite having roles available.
 
-| FrameNet measure | `0.5.0` at `37e78af` | `0.5.1` candidate |
+| FrameNet measure | `0.5.1` at `ce044d1` | `0.5.2` candidate |
 |---|---:|---:|
-| Predicates with a verified link | 5,316 | 5,306 |
-| Verified links | 6,024 | 5,998 |
-| Full role maps | 3,683 | 3,677 |
-| Partial role maps | 2,249 | 2,231 |
-| Empty role maps | 90 | 88 |
+| Predicates with a verified link | 5,306 | 5,311 |
+| Verified links | 5,998 | 6,004 |
+| Full role maps | 3,677 | 3,777 |
+| Partial role maps | 2,231 | 2,139 |
+| Empty role maps | 88 | 86 |
 | No local roles to map | 2 | 2 |
-| Exact links missing at least one role | 159 of 564 | 158 of 564 |
+| Exact links missing at least one role | 158 of 564 | 70 of 560 |
+| Default paths through at most three edges | 11,807 | 11,821 |
+| Strict paths through at most three edges | 936 | 899 |
 
-The candidate retains the evidence for 26 disputed links but excludes them
-from verified results. The set of links in the coverage calculation therefore
-changes. An omitted role can be justified. For example, when Alice borrows a
-book from Bob, `Borrowing → Receiving` preserves Alice, Bob and the book.
-The hierarchy supplies no target for collateral, so the reader reports the
-omission and excludes that path from strict projection.
+Of the 158 incomplete exact links in the input, 84 now cover all local
+roles and retain the exact classification. Four became approximate matches.
+The remaining 70 still omit roles. For example, when Alice borrows a book
+from Bob, `Borrowing → Receiving` preserves Alice, Bob and the book.
+The hierarchy supplies no target for collateral. The reader reports this
+omission and excludes the path from strict projection.
 
-Across all 9,435 candidate predicates the benchmark returned 11,807 paths,
-including 936 strict paths. Reversing link order, role keys and hierarchy rows
-together left both result sets unchanged. All 19 selected regression controls
-passed on the candidate. The controls include development examples and await
-human adjudication. They cannot estimate accuracy on unseen cases.
+The [consistency check](../../evaluation/semantic_preservation/consistency.py)
+compares the same local role at the same destination across paths that use
+verified `exactMatch` or `narrowerThan` links and inheritance. It follows all
+routes without repeated frames. Two complete routes conflict when their
+target sets have no role in common. The check counts partially preserved
+alternatives separately and cannot compare a role that disappears entirely.
+
+The input had 10 conflicts across six predicates in 181 fully comparable
+pairs, plus eight partial comparisons. The candidate had no conflicts in
+169 fully comparable pairs, plus ten partial comparisons. Eligibility
+depends on the mapping type. For example, `stop.01` can mean stopping
+work or halting motion. Both routes remain available as `closeMatch` for
+retrieval and fall outside this check. Including approximate links yields
+five conflicting comparisons that need contextual interpretation.
+
+In “Alice escaped from prison”, the direct `Departing` link
+identifies Alice as the moving entity. The path through `Escaping` must also
+map Alice to `Theme` and the prison to `Source`. Assigning Alice to `Vehicle`
+would preserve a binding while changing her role to the means of transport.
+
+Reversing link order, role keys and hierarchy rows together left both default
+and strict results unchanged for all 9,435 predicates. The candidate passed
+all 19 development controls. These examples await independent human
+review and cannot estimate accuracy on unseen predicates.
+
+The [source check](../../evaluation/semantic_preservation/SOURCE_CHECK.md)
+compares frame names and role inventories with manually annotated FrameNet
+examples for verbs with unique names in both inventories, excluding reviewed
+predicates and development controls. This measures overlap with a donor
+source. It cannot establish that each local argument fills the correct role
+in a sentence.
 
 ### Known gaps in the current integration
 
@@ -935,10 +977,11 @@ encountered if a later milestone proposes selecting restricted NomBank
 components, publishing an integrated release, or materially changing a consumer
 contract.
 
-Keep `0.3.3` pinned for existing consumers and construction
-probes. Review the candidate’s [regression controls](../../evaluation/semantic_preservation/benchmark.py)
-and the exact links flagged by `--details`. For each omission, distinguish a
-missing counterpart from an alignment that can be supported by source evidence.
+Keep `0.3.3` pinned for existing consumers and construction probes. Use the
+[review decisions](../../config/pack_052.json) to distinguish an unsupported
+role from an omitted alignment. Prioritize independent review of corrected
+links, ambiguous targets and remaining gaps. Keep incomplete paths visible
+to retrieval and exclude them from strict projection.
 
 ## The sibling project, and why it is not a competitor
 

@@ -1,6 +1,6 @@
 # `linguistic-core` Documentation Guide
 
-Entry point for all technical guides, architecture decisions, evaluation history, and design records in `linguistic-core` (`v0.6.1` pure vocabulary pack / `linguistic_core@0.5.1` pack, ADRs `0040`–`0049`). For the auto-generated front door and Projection Flow Map, see [docs/INDEX.md](INDEX.md).
+Entry point for all technical guides, architecture decisions, evaluation history, and design records in `linguistic-core` (`v0.6.2` pure vocabulary pack / `linguistic_core@0.5.2` pack, ADRs `0040`–`0049`). For the auto-generated front door and Projection Flow Map, see [docs/INDEX.md](INDEX.md).
 
 ---
 
@@ -8,9 +8,9 @@ Entry point for all technical guides, architecture decisions, evaluation history
 
 | Document | What it covers |
 | --- | --- |
-| [ARCHITECTURE_V2.md](ARCHITECTURE_V2.md) | Plain-English overview of `linguistic_core@0.5.1`, `LinguisticCoreV2.roll_up()`, clean IEEE `sumo_merge_kif.json`, and the `v0.6.0` pure vocabulary pack boundary (`ADR-0049`). |
+| [ARCHITECTURE_V2.md](ARCHITECTURE_V2.md) | Plain-English overview of `linguistic_core@0.5.2`, `LinguisticCoreV2.roll_up()`, clean IEEE `sumo_merge_kif.json`, and the `v0.6.0` pure vocabulary pack boundary (`ADR-0049`). |
 | [USAGE_AND_API.md](USAGE_AND_API.md) | Installation (wheel & checkout) and offline Python API reference for `LinguisticCoreV2`, `StateRelationV1`, and `packaged_assets`. |
-| [PACK_SCHEMA_V2.md](PACK_SCHEMA_V2.md) | Exact file schemas for `manifest.yaml` and the 5 JSONL files in `0.5.1`, provenance tags, state direction and the offline rebuild. |
+| [PACK_SCHEMA_V2.md](PACK_SCHEMA_V2.md) | Exact file schemas for `manifest.yaml` and the 5 JSONL files in `0.5.2`, provenance tags, state direction and the offline rebuild. |
 | [Semantic preservation](../evaluation/semantic_preservation/README.md) | Regression controls, input order checks and exact links with missing roles. |
 | [EVALUATION_SUMMARY.md](EVALUATION_SUMMARY.md) | Consolidated historical scoreboard across the v2 runtime exploration evaluations. |
 | [diagrams/architecture_v2_explorer.html](diagrams/architecture_v2_explorer.html) | Historical interactive explorer for `linguistic_core@0.5.0` and the retired v2 runtime exploration. |

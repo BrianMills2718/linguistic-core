@@ -9,6 +9,12 @@ Single living decisions register for `linguistic-core`. Full numbered Architectu
 
 ## Accepted Decisions
 
+### 2027-01-01 — Preserve all FrameNet role targets and qualify contextual matches
+
+- Keep the source roles and 0.5.1 snapshot intact. Use the [review ledger](../../config/pack_052.json) for effective link changes. Each review records an agent decision, and the original votes remain available.
+- A source element can have multiple targets on one edge. Keep those alternatives together and exclude ambiguous paths from strict projection.
+- Compare complete paths separately from partial evidence. Use close matches for readings that require context, including stopping motion versus ceasing an activity. The [checks](../../evaluation/semantic_preservation/README.md) cover both populations.
+
 ### 2027-01-01 — Preserve mapping alternatives and freeze vocabulary snapshots
 
 - Source: user-directed semantic audit follow-up. See [rebuild procedure](../PACK_SCHEMA_V2.md) and [regression controls](../../evaluation/semantic_preservation/README.md).

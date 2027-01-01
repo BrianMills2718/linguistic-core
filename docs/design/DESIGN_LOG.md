@@ -1,5 +1,32 @@
 # Design log
 
+## 2027-01-01 — FrameNet role consistency for pack `0.5.2` (candidate)
+
+Package candidate `0.6.2` defaults to `0.5.2`. The [offline builder](../../scripts/build_pack_052.py)
+starts from `0.5.1` at [PR #87](https://github.com/BrianMills2718/linguistic-core/pull/87).
+Earlier snapshots remain pinned.
+
+- The [agent review](../../config/pack_052.json) recorded 285 decisions,
+  including all 158 incomplete exact links. In 25 `Attaching` maps the
+  object attached was assigned to `Connector`. It now fills `Item`,
+  leaving `Connector` for what holds it in place.
+- Four new links and two previously unresolved links gained curated
+  `narrowerThan` mappings. This added five predicates with verified links.
+- The compiler preserves 70 one-to-many role correspondences from
+  FrameNet 1.7 across 63 hierarchy edges. A single stored target could
+  previously hide the ambiguity.
+- The [path audit](../../evaluation/semantic_preservation/consistency.py) found
+  ten conflicting role comparisons across six predicates in `0.5.1`. Three
+  involved direct and single-step paths. For `escape.01`, the inherited route
+  treated the escapee as a vehicle. The correction assigns the participant
+  to `Escapee` and the place left behind to `Undesirable_location`.
+- The review classified 17 links as `closeMatch`. The motion and activity
+  senses of `stop.01` remain available as approximate retrieval matches.
+  Their different readings no longer license a strict projection.
+- The [source comparison](../../evaluation/semantic_preservation/source_check.py)
+  uses the pinned FrameNet archive and excludes the review set. Its counts
+  describe frame and role overlap. Independent semantic evaluation remains open.
+
 ## 2027-01-01 — Offline semantic corrections for pack `0.5.1` (candidate)
 
 Package candidate `0.6.1` defaults to pack `0.5.1`. The [builder](../../scripts/build_pack_051.py)

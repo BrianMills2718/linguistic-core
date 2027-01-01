@@ -11,9 +11,9 @@ Deliver a broad, offline predicate and persistent-state vocabulary pack compiled
 
 Source: Brian, 2026-12-23 ([ADR-0049](adr/0049-pure-vocabulary-pack-boundary.md)) and [ADR-0040](adr/0040-sumo-module-licensing-publish-under-open-terms.md).
 
-## Scope (`v0.6.1` / Pack `0.5.1`)
+## Scope (`v0.6.2` / Pack `0.5.2`)
 
-- **Compiled versioned vocabulary packs (`ontology_packs/linguistic_core/`):** SHA-256-verified JSONL packs (`0.5.1` current; `0.1.0`–`0.5.0` preserved for pinned consumers) plus bundled clean IEEE SUMO `data/sumo_merge_kif.json`.
+- **Compiled versioned vocabulary packs (`ontology_packs/linguistic_core/`):** SHA-256-verified JSONL packs (`0.5.2` current; `0.1.0`–`0.5.1` preserved for pinned consumers) plus bundled clean IEEE SUMO `data/sumo_merge_kif.json`.
 - **Pure offline query & roll-up API (`src/linguistic_core/v2_query.py`, `packaged_assets.py`):** Zero-network, zero-API-key lookup and FrameNet roll-up with explicit role loss and SUMO lookup (`pydantic` and `PyYAML` dependencies only).
 - **Compiler, provenance, and license verification (`glazing_compiler_v1.py`, `linguistic_bundle_v1.py`, `semantic_provenance.py`, `scripts/`):** Deterministic pack compilation, donor provenance preservation, and blocking `ADR-0040` SUMO allowlist enforcement.
 - **Formal semantic contract:** Maintained in [docs/design/SEMANTIC_PREDICATE_VOCABULARY.md](design/SEMANTIC_PREDICATE_VOCABULARY.md) and [docs/ARCHITECTURE_V2.md](ARCHITECTURE_V2.md).

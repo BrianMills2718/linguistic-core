@@ -1,0 +1,2569 @@
+{
+  "base_manifest_sha256": "0c753d833837412b281b595cd37e5adbe170d37e5c9e69e8dfee302e154dceac",
+  "inventory_sha256": "3f7727b43b281b393eb7fe9c85d4c3622c4afb025fff419104cd3ff4460690bf",
+  "reviews": [
+    {
+      "predicate": "lc:abandon.01",
+      "frame": "Abandonment",
+      "why": "The attribute describes the abandoned Theme. Abandonment.Depictive describes the Agent instead."
+    },
+    {
+      "predicate": "lc:accord.03",
+      "frame": "Be_in_agreement_on_action",
+      "bindings": {
+        "Parties": "first_party_in_agreement_both_parties_wh",
+        "Party_2": "second_party_in_agreement",
+        "Party_1": "first_party_in_agreement_both_parties_wh",
+        "Topic": "subject_of_promise_subject_topic_pact_in"
+      },
+      "why": "The first party may denote one signatory or the collective Parties. The pact's subject supplies the Topic."
+    },
+    {
+      "predicate": "lc:achieve.01",
+      "frame": "Accomplishment",
+      "bindings": {
+        "Agent": "achiever",
+        "Goal": "thing_achieved_gotten_accomplished"
+      },
+      "why": "The object achieved is the intended Goal. Outcome describes success or failure."
+    },
+    {
+      "predicate": "lc:adjoin.01",
+      "frame": "Adjacency",
+      "bindings": {
+        "Ground": "second_thing_if_separate",
+        "Figure": "first_thing_s",
+        "Figures": "first_thing_s"
+      },
+      "why": "The first argument denotes a single Figure against a Ground or the jointly positioned Figures. Both readings are possible."
+    },
+    {
+      "predicate": "lc:alcoholize.01",
+      "frame": "Cause_to_be_wet",
+      "bindings": {
+        "Agent": "agent_of_saturation_conversion",
+        "Patient": "entity_saturated_converted"
+      },
+      "why": "The affected entity is Patient in Cause_to_be_wet in FrameNet 1.7. Undergoer is absent."
+    },
+    {
+      "predicate": "lc:alter.01",
+      "frame": "Cause_change",
+      "bindings": {
+        "Entity": "thing_changing",
+        "Final_value": "end_state",
+        "Initial_value": "start_state",
+        "Agent": "causer_of_transformation",
+        "Cause": "causer_of_transformation"
+      },
+      "why": "The transformer can be a sentient Agent or an event Cause. The local role does not distinguish them."
+    },
+    {
+      "predicate": "lc:anchor.01",
+      "frame": "Attaching",
+      "bindings": {
+        "Agent": "causer_of_anchorment_agent",
+        "Item": "thing_anchored"
+      },
+      "why": "The thing fastened is Item. Connector denotes the bond or fastener, never the thing being restrained."
+    },
+    {
+      "predicate": "lc:annihilate.01",
+      "frame": "Destroying",
+      "bindings": {
+        "Cause": "destroyer",
+        "Destroyer": "destroyer",
+        "Patient": "thing_destroyed"
+      },
+      "why": "The affected entity is Patient in Destroying in FrameNet 1.7. Undergoer is absent."
+    },
+    {
+      "predicate": "lc:arrive.01",
+      "frame": "Arriving",
+      "bindings": {
+        "Goal": "end_point_destination",
+        "Theme": "entity_in_motion_comer",
+        "Source": "start_point_also_rare"
+      },
+      "why": "The start point is the Source. The destination is already Goal and gives no intermediate Path. Extent is unspecified."
+    },
+    {
+      "predicate": "lc:ask.01",
+      "frame": "Questioning",
+      "why": "Questioning supplies no counterpart for the attributive phrase."
+    },
+    {
+      "predicate": "lc:asphyxiate.01",
+      "frame": "Death",
+      "bindings": {
+        "Explanation": "cause_of_not_breathing",
+        "Manner": "instrument_if_cause_also_present_as_arg0",
+        "Protagonist": "entity_not_breathing"
+      },
+      "why": "FrameNet 1.7 uses Explanation for the motivating grounds or the cause of this event."
+    },
+    {
+      "predicate": "lc:assemble.01",
+      "frame": "Building",
+      "bindings": {
+        "Agent": "builder",
+        "Components": "material_start_state",
+        "Created_entity": "construction",
+        "Result": "end_state"
+      },
+      "why": "The construction is what the builder creates. The resulting state is separately encoded as Result."
+    },
+    {
+      "predicate": "lc:astonish.01",
+      "frame": "Experiencer_obj",
+      "bindings": {
+        "Experiencer": "experiencer_of_astonishment",
+        "Stimulus": "causer_of_astonishment",
+        "Means": "instrument_if_arg0_also_present"
+      },
+      "why": "The separate instrument is the Means by which the stimulus induces astonishment."
+    },
+    {
+      "predicate": "lc:augur.01",
+      "frame": "Omen",
+      "why": "The hearer need not be an interested party in the predicted event."
+    },
+    {
+      "predicate": "lc:award.01",
+      "frame": "Rewards_and_punishments",
+      "bindings": {
+        "Agent": "giver",
+        "Evaluee": "beneficiary",
+        "Response_action": "award",
+        "Reason": "reason"
+      },
+      "why": "The recipient is evaluated and receives the award. FrameNet calls the reward Response_action. Reason is what prompted it."
+    },
+    {
+      "predicate": "lc:bake.01",
+      "frame": "Cooking_creation",
+      "bindings": {
+        "Cook": "baker",
+        "Ingredients": "ingredients",
+        "Produced_food": "creation",
+        "Recipient": "benefactive"
+      },
+      "why": "The baker uses ingredients to create food for the beneficiary. The finished food cannot stand for the ingredients."
+    },
+    {
+      "predicate": "lc:believe.01",
+      "frame": "Awareness",
+      "bindings": {
+        "Cognizer": "believer",
+        "Content": "believed",
+        "Role": "attribute_arg1_is_believed_to_be_what"
+      },
+      "why": "The attribute gives the category in which the believed entity is considered."
+    },
+    {
+      "predicate": "lc:bet.01",
+      "frame": "Wagering",
+      "bindings": {
+        "Asset": "amount_of_bet",
+        "Gambler": "better",
+        "Outcome": "basis_proposition_bet_on",
+        "Uncertain_situation": "basis_proposition_bet_on"
+      },
+      "why": "The wager's basis can denote the prediction or the uncertain event. The frame has no second gambler role."
+    },
+    {
+      "predicate": "lc:blink.01",
+      "frame": "Body_movement",
+      "bindings": {
+        "Agent": "blinker",
+        "Body_part": "eyes_usually_unstated"
+      },
+      "why": "The eyes are the body part moved during a blink."
+    },
+    {
+      "predicate": "lc:bloat.01",
+      "frame": "Cause_expansion",
+      "why": "Inflating material is not a measure of size and need not be a separate instrument."
+    },
+    {
+      "predicate": "lc:blow.08",
+      "frame": "Explosion",
+      "why": "The combined damage or victim role cannot safely identify only a victim. Explosion has no external causer role."
+    },
+    {
+      "predicate": "lc:borrow.01",
+      "frame": "Borrowing",
+      "why": "Borrowing has no collateral role. A pledge cannot be assumed to be the borrowed Theme."
+    },
+    {
+      "predicate": "lc:boss.01",
+      "frame": "Leadership",
+      "bindings": {
+        "Governed": "plebe_person_bossed",
+        "Leader": "boss"
+      },
+      "why": "The boss exercises authority over the governed person."
+    },
+    {
+      "predicate": "lc:buffer.01",
+      "frame": "Protecting",
+      "bindings": {
+        "Asset": "protected",
+        "Danger": "danger",
+        "Protection": "protector"
+      },
+      "why": "Protection names the person, entity or action shielding the asset."
+    },
+    {
+      "predicate": "lc:buy.01",
+      "frame": "Commerce_buy",
+      "bindings": {
+        "Buyer": "buyer",
+        "Goods": "thing_bought",
+        "Recipient": "benefactive",
+        "Seller": "seller",
+        "Money": "price_paid"
+      },
+      "why": "The price paid is the consideration exchanged for the goods."
+    },
+    {
+      "predicate": "lc:cabbage.01",
+      "frame": "Theft",
+      "bindings": {
+        "Goods": "thing_stolen",
+        "Perpetrator": "thief_agent",
+        "Purpose": "sloten_for",
+        "Source": "stolen_from",
+        "Victim": "stolen_from"
+      },
+      "why": "The purpose of taking the item already binds Purpose. FrameNet 1.7 has no separate Reason role."
+    },
+    {
+      "predicate": "lc:can.02",
+      "frame": "Firing",
+      "bindings": {
+        "Employer": "employer",
+        "Employee": "ex_employee_thing_thrown_away",
+        "Position": "job"
+      },
+      "why": "The person dismissed is the Employee and the job lost is the employment Position."
+    },
+    {
+      "predicate": "lc:carjack.01",
+      "frame": "Piracy",
+      "bindings": {
+        "Perpetrator": "carjacker_agent",
+        "Vehicle": "car_entity_hijacked",
+        "Victim": "people_carjacked_from"
+      },
+      "why": "The people whose vehicle is hijacked are the victims of the piracy."
+    },
+    {
+      "predicate": "lc:cement.01",
+      "frame": "Attaching",
+      "bindings": {
+        "Agent": "causer_of_connection_agent",
+        "Item": "entity_cemented"
+      },
+      "why": "The thing fastened is Item. Connector denotes the bond or fastener, never the thing being restrained."
+    },
+    {
+      "predicate": "lc:chain.01",
+      "frame": "Attaching",
+      "bindings": {
+        "Agent": "causer_of_connection_agent",
+        "Goal": "subsequent_things_if_separate",
+        "Item": "first_thing_being_chained"
+      },
+      "why": "The thing fastened is Item. Connector denotes the bond or fastener, never the thing being restrained."
+    },
+    {
+      "predicate": "lc:churn.01",
+      "frame": "Cause_fluidic_motion",
+      "bindings": {
+        "Agent": "causer_of_violent_motion_agent",
+        "Fluid": "liquid_thing_in_motion",
+        "Result": "end_product"
+      },
+      "why": "The end product denotes the resulting state of the moving fluid."
+    },
+    {
+      "predicate": "lc:cinch.02",
+      "frame": "Attaching",
+      "bindings": {
+        "Agent": "attacher",
+        "Item": "thing_s_attached",
+        "Items": "thing_s_attached"
+      },
+      "why": "The thing fastened is Item. Connector denotes the bond or fastener, never the thing being restrained. The collective reading can also denote Items."
+    },
+    {
+      "predicate": "lc:coagulate.01",
+      "frame": "Cause_change_of_consistency",
+      "bindings": {
+        "Agent": "cause_of_coagulation",
+        "Cause": "cause_of_coagulation",
+        "Change_agent": "instrument_or_manner_if_separate_from_ar",
+        "Instrument": "instrument_or_manner_if_separate_from_ar",
+        "Means": "instrument_or_manner_if_separate_from_ar",
+        "Patient": "entity_coagulated"
+      },
+      "why": "The affected entity is Patient in Cause_change_of_consistency in FrameNet 1.7. Undergoer is absent."
+    },
+    {
+      "predicate": "lc:coagulate.01",
+      "frame": "Change_of_consistency",
+      "bindings": {
+        "Patient": "entity_coagulated"
+      },
+      "why": "The affected entity is Patient in Change_of_consistency in FrameNet 1.7. Undergoer is absent."
+    },
+    {
+      "predicate": "lc:coincide.01",
+      "frame": "Simultaneity",
+      "bindings": {
+        "Profiled_event": "first_thing_happening",
+        "Landmark_event": "second_thing_at_the_same_time_as_what"
+      },
+      "why": "The first event is timed relative to the second. A collective Events binding would obscure this contrast."
+    },
+    {
+      "predicate": "lc:congeal.01",
+      "frame": "Change_of_consistency",
+      "bindings": {
+        "Explanation": "cause_of_solidification",
+        "Patient": "entity_congealed"
+      },
+      "why": "The affected entity is Patient in Change_of_consistency in FrameNet 1.7. Undergoer is absent."
+    },
+    {
+      "predicate": "lc:congregate.01",
+      "frame": "Come_together",
+      "why": "Come_together describes the participants who gather. It provides no independent instigator role."
+    },
+    {
+      "predicate": "lc:connect.01",
+      "frame": "Attaching",
+      "bindings": {
+        "Agent": "agent_entity_doing_the_tying",
+        "Goal": "second_thing_tied_to_what",
+        "Item": "first_thing_being_tied",
+        "Connector": "instrument_string"
+      },
+      "why": "The thing fastened is Item. Connector denotes the bond or fastener, never the thing being restrained."
+    },
+    {
+      "predicate": "lc:consecrate.03",
+      "frame": "Rite",
+      "bindings": {
+        "Leader": "entity_dedicating_the_object",
+        "Object": "object_dedicated_made_holy"
+      },
+      "why": "PropBank consecrate.03 explicitly links to Rite and gives church and churchyard dedications. FrameNet 301 includes consecrate.v (LU 5494). Its Leader conducts the rite and its Object receives it. This sense concerns objects rather than a Member receiving an office.",
+      "relation": "narrowerThan"
+    },
+    {
+      "predicate": "lc:contemplate.01",
+      "frame": "Cogitation",
+      "why": "An attribute of the thought cannot be presumed to describe the thinker, medium or outcome."
+    },
+    {
+      "predicate": "lc:contract.04",
+      "frame": "Come_down_with",
+      "bindings": {
+        "Protagonist": "sick_person_patient",
+        "Disease": "disease",
+        "Source": "source_of_disease"
+      },
+      "why": "The acquired illness is distinct from the person or reservoir that transmitted it."
+    },
+    {
+      "predicate": "lc:copy.01",
+      "frame": "Duplication",
+      "bindings": {
+        "Creator": "copyist_agent",
+        "Original": "original",
+        "Copy": "the_copy_itself_artifact",
+        "Goal": "destination_of_artifact_copied_into"
+      },
+      "why": "Duplication distinguishes the original item, its reproduced artifact and the location receiving the copy."
+    },
+    {
+      "predicate": "lc:corrode.01",
+      "frame": "Corroding",
+      "bindings": {
+        "Patient": "thing_fading"
+      },
+      "why": "The affected entity is Patient in Corroding in FrameNet 1.7. Undergoer is absent."
+    },
+    {
+      "predicate": "lc:corrode.01",
+      "frame": "Corroding_caused",
+      "bindings": {
+        "Cause": "agent_causing_fading",
+        "Patient": "thing_fading"
+      },
+      "why": "The affected entity is Patient in Corroding_caused in FrameNet 1.7. Undergoer is absent."
+    },
+    {
+      "predicate": "lc:counterfeit.01",
+      "frame": "Forging",
+      "bindings": {
+        "Agent": "copyist_agent",
+        "Standard": "original_entity_counterfeited"
+      },
+      "why": "The original supplies the Standard that the copyist seeks to imitate."
+    },
+    {
+      "predicate": "lc:create.01",
+      "frame": "Creating",
+      "bindings": {
+        "Components": "materials_used",
+        "Created_entity": "thing_created",
+        "Creator": "creator",
+        "Depictive": "attribute_of_arg1",
+        "Beneficiary": "benefactive"
+      },
+      "why": "The creation benefits this participant. Receipt of the object is not entailed."
+    },
+    {
+      "predicate": "lc:create.01",
+      "frame": "Intentionally_create",
+      "bindings": {
+        "Created_entity": "thing_created",
+        "Creator": "creator",
+        "Components": "materials_used",
+        "Depictive": "attribute_of_arg1"
+      },
+      "why": "The materials are components and an accompanying description of the created entity is depictive. This frame has no beneficiary."
+    },
+    {
+      "predicate": "lc:crossexamine.01",
+      "frame": "Court_examination",
+      "why": "The witness's legal capacity cannot be identified with the subject of questioning."
+    },
+    {
+      "predicate": "lc:crumple.01",
+      "frame": "Reshaping",
+      "bindings": {
+        "Cause": "causer_of_damage",
+        "Deformer": "causer_of_damage",
+        "Patient": "thing_crumpled"
+      },
+      "why": "The affected entity is Patient in Reshaping in FrameNet 1.7. Undergoer is absent."
+    },
+    {
+      "predicate": "lc:cure.01",
+      "frame": "Cure",
+      "bindings": {
+        "Affliction": "illness_or_injury",
+        "Healer": "doctor_etc",
+        "Patient": "patient",
+        "Treatment": "instrument_treatment"
+      },
+      "why": "The treatment is the therapeutic means. The affliction alone does not identify a body part."
+    },
+    {
+      "predicate": "lc:damage.01",
+      "frame": "Damaging",
+      "bindings": {
+        "Agent": "agent_causer",
+        "Cause": "agent_causer",
+        "Patient": "entity_damaged",
+        "Instrument": "instrument"
+      },
+      "why": "The separately identified instrument is what causes damage under an agent's control."
+    },
+    {
+      "predicate": "lc:dampen.01",
+      "frame": "Cause_to_be_wet",
+      "bindings": {
+        "Agent": "causer_of_wetness_agent",
+        "Cause": "causer_of_wetness_agent",
+        "Liquid": "liquid",
+        "Patient": "thing_becoming_damp"
+      },
+      "why": "The affected entity is Patient in Cause_to_be_wet in FrameNet 1.7. Undergoer is absent."
+    },
+    {
+      "predicate": "lc:debug.01",
+      "frame": "Emptying",
+      "bindings": {
+        "Agent": "debugger",
+        "Source": "software_machine"
+      },
+      "why": "PropBank debug.01 removes faults from software or a machine. FrameNet debug.v (LU 2593) in frame 58 attests Agent and Source, also assigned by VerbNet debone-10.8. The machine is the Source from which faults are removed.",
+      "relation": "narrowerThan"
+    },
+    {
+      "predicate": "lc:decay.01",
+      "frame": "Rotting",
+      "bindings": {
+        "Patient": "thing_decaying"
+      },
+      "why": "The affected entity is Patient in Rotting in FrameNet 1.7. Undergoer is absent."
+    },
+    {
+      "predicate": "lc:decide.01",
+      "frame": "Deciding",
+      "bindings": {
+        "Cognizer": "decider",
+        "Decision": "the_decision_itself"
+      },
+      "why": "The chosen course is the Decision. The beneficiary and subject matter are distinct from the options considered."
+    },
+    {
+      "predicate": "lc:decompose.01",
+      "frame": "Rotting",
+      "bindings": {
+        "Patient": "thing_undergoing_decomposition"
+      },
+      "why": "The affected entity is Patient in Rotting in FrameNet 1.7. Undergoer is absent."
+    },
+    {
+      "predicate": "lc:decontaminate.01",
+      "frame": "Emptying",
+      "bindings": {
+        "Agent": "cleaner",
+        "Source": "dirty_thing_now_clean"
+      },
+      "why": "PropBank decontaminate.01 illustrates cleaning contaminated sites. FrameNet decontaminate.v (LU 13213) in frame 58 describes removal of contaminants. VerbNet debone-10.8 assigns the cleaner to Agent and the site to Source.",
+      "relation": "narrowerThan"
+    },
+    {
+      "predicate": "lc:defeat.01",
+      "frame": "Beat_opponent",
+      "bindings": {
+        "Loser": "entity_defeated",
+        "Winner": "entity_victorious",
+        "Competition": "domain_of_competition"
+      },
+      "why": "The domain of the contest specifies the competition in which the winner prevailed."
+    },
+    {
+      "predicate": "lc:defrost.01",
+      "frame": "Cause_change_of_phase",
+      "bindings": {
+        "Agent": "agent",
+        "Cause": "agent",
+        "Patient": "patient_item_being_defrosted"
+      },
+      "why": "The affected entity is Patient in Cause_change_of_phase in FrameNet 1.7. Undergoer is absent."
+    },
+    {
+      "predicate": "lc:defrost.01",
+      "frame": "Change_of_phase",
+      "bindings": {
+        "Patient": "patient_item_being_defrosted"
+      },
+      "why": "The affected entity is Patient in Change_of_phase in FrameNet 1.7. Undergoer is absent."
+    },
+    {
+      "predicate": "lc:demolish.01",
+      "frame": "Destroying",
+      "bindings": {
+        "Cause": "destroyer",
+        "Destroyer": "destroyer",
+        "Patient": "thing_destroyed"
+      },
+      "why": "The affected entity is Patient in Destroying in FrameNet 1.7. Undergoer is absent."
+    },
+    {
+      "predicate": "lc:desist.01",
+      "frame": "Activity_stop",
+      "bindings": {
+        "Agent": "stopper"
+      },
+      "why": "PropBank describes an actor ceasing an activity. FrameNet Activity_stop.Agent is the participant who stops. The activity is implicit.",
+      "relation": "narrowerThan"
+    },
+    {
+      "predicate": "lc:desist.01",
+      "frame": "Process_stop",
+      "bindings": {},
+      "why": "The person desisting is the actor. Process_stop has no actor role. Retain the link for retrieval only.",
+      "relation": "closeMatch"
+    },
+    {
+      "predicate": "lc:destroy.01",
+      "frame": "Destroying",
+      "bindings": {
+        "Cause": "destroyer",
+        "Destroyer": "destroyer",
+        "Patient": "thing_destroyed",
+        "Instrument": "instrument_of_destruction"
+      },
+      "why": "The thing destroyed is the Patient in FrameNet 1.7. The tool of destruction is its Instrument."
+    },
+    {
+      "predicate": "lc:dethrone.01",
+      "frame": "Change_of_leadership",
+      "bindings": {
+        "Role": "kingdom_role",
+        "Selector": "usurper_revolutionary_force_agent",
+        "Old_leader": "king"
+      },
+      "why": "The person removed is the Old_leader. The successor is unspecified. FrameNet 1.7 annotates this removal verb with Old_leader."
+    },
+    {
+      "predicate": "lc:devastate.01",
+      "frame": "Destroying",
+      "bindings": {
+        "Cause": "destroyer",
+        "Destroyer": "destroyer",
+        "Patient": "thing_destroyed"
+      },
+      "why": "The affected entity is Patient in Destroying in FrameNet 1.7. Undergoer is absent."
+    },
+    {
+      "predicate": "lc:devise.01",
+      "frame": "Coming_up_with",
+      "why": "A secondary predicate of the idea is not necessarily a description of the inventor or an outcome."
+    },
+    {
+      "predicate": "lc:differentiate.101",
+      "frame": "Differentiation",
+      "bindings": {
+        "Cognizer": "agent_discerning_a_difference",
+        "Quality": "characteristics_that_differentiate",
+        "Phenomenon_1": "first_thing_differentiated",
+        "Phenomena": "first_thing_differentiated",
+        "Phenomenon_2": "second_thing_differentiated_if_a_separat"
+      },
+      "why": "The first role can denote either contrasted entity one or the joint pair. The second role is the separately expressed contrast."
+    },
+    {
+      "predicate": "lc:dismantle.01",
+      "frame": "Destroying",
+      "bindings": {
+        "Destroyer": "taker_apart_agent",
+        "Patient": "entity_dismantled"
+      },
+      "why": "The affected entity is Patient in Destroying in FrameNet 1.7. Undergoer is absent."
+    },
+    {
+      "predicate": "lc:doll.01",
+      "frame": "Dressing",
+      "bindings": {
+        "Clothing": "clothing_itself_or_attribute_dressed_up_",
+        "Wearer": "entity_dressed_up_decorated_wearing_clot"
+      },
+      "why": "The dressed person wears the clothes. An external dresser is not independently represented in Dressing."
+    },
+    {
+      "predicate": "lc:douse.01",
+      "frame": "Cause_to_be_wet",
+      "bindings": {
+        "Agent": "douser",
+        "Liquid": "liquid_doused_with_what",
+        "Patient": "thing_doused"
+      },
+      "why": "The affected entity is Patient in Cause_to_be_wet in FrameNet 1.7. Undergoer is absent."
+    },
+    {
+      "predicate": "lc:drench.01",
+      "frame": "Cause_to_be_wet",
+      "bindings": {
+        "Agent": "agent_causer_of_drenching",
+        "Liquid": "liquid_drenched_with_what",
+        "Patient": "entity_drenched"
+      },
+      "why": "The affected entity is Patient in Cause_to_be_wet in FrameNet 1.7. Undergoer is absent."
+    },
+    {
+      "predicate": "lc:drown.02",
+      "frame": "Death",
+      "bindings": {
+        "Explanation": "killer",
+        "Protagonist": "person_drowned"
+      },
+      "why": "FrameNet 1.7 uses Explanation for the motivating grounds or the cause of this event."
+    },
+    {
+      "predicate": "lc:earn.01",
+      "frame": "Earnings_and_losses",
+      "why": "The beneficiary need not be the earner or the party paying the wages."
+    },
+    {
+      "predicate": "lc:edge.03",
+      "frame": "Part_edge",
+      "why": "Part_edge describes a boundary relation. It provides no decorator role for the action of edging. Edging something is an action. The boundary frame only identifies a related state.",
+      "relation": "closeMatch"
+    },
+    {
+      "predicate": "lc:elect.02",
+      "frame": "Choosing",
+      "bindings": {
+        "Chosen": "thing_chosen",
+        "Cognizer": "chooser",
+        "Possibilities": "group_or_source_chosen_from"
+      },
+      "why": "The group chosen from supplies the alternatives. The beneficiary and characterization of the choice lack counterparts."
+    },
+    {
+      "predicate": "lc:emergency.01",
+      "frame": "Emergency",
+      "bindings": {
+        "Entity": "entity_affected",
+        "Undesirable_event": "dire_situation"
+      },
+      "why": "The threatened entity and the dire event have separate roles. Emergency does not encode the required response as a participant."
+    },
+    {
+      "predicate": "lc:enable.01",
+      "frame": "Preventing_or_letting",
+      "why": "The person permitted to act is distinct from the permitting Agent and from the Event."
+    },
+    {
+      "predicate": "lc:enlarge.01",
+      "frame": "Cause_expansion",
+      "bindings": {
+        "Agent": "causer_of_biggenment",
+        "Cause": "causer_of_biggenment",
+        "Item": "thing_getting_bigger",
+        "Initial_size": "start_point",
+        "Result_size": "end_point",
+        "Size_change": "ext"
+      },
+      "why": "The endpoints and extent of enlargement give the initial size, resulting size and difference."
+    },
+    {
+      "predicate": "lc:entertain.01",
+      "frame": "Experiencer_obj",
+      "bindings": {
+        "Experiencer": "entertained",
+        "Stimulus": "entertainer",
+        "Means": "instrument"
+      },
+      "why": "The separate instrument is how the stimulus entertains the experiencer."
+    },
+    {
+      "predicate": "lc:escape.01",
+      "frame": "Escaping",
+      "bindings": {
+        "Escapee": "entity_escaping",
+        "Undesirable_location": "place_or_thing_escaped"
+      },
+      "why": "The escaping entity leaves the unwanted source location. Vehicle would turn the escapee into a means of transportation."
+    },
+    {
+      "predicate": "lc:evaporate.01",
+      "frame": "Change_of_phase",
+      "bindings": {
+        "Patient": "liquid_now_vapor"
+      },
+      "why": "The affected entity is Patient in Change_of_phase in FrameNet 1.7. Undergoer is absent."
+    },
+    {
+      "predicate": "lc:exercise.02",
+      "frame": "Exercising",
+      "bindings": {
+        "Agent": "athlete",
+        "Body_part": "thing_being_exercised_muscle"
+      },
+      "why": "The muscle targeted by the exercise is the body part trained."
+    },
+    {
+      "predicate": "lc:extinction.01",
+      "frame": "Death",
+      "bindings": {
+        "Protagonist": "thing_dying_off",
+        "Explanation": "cause_of_extinction"
+      },
+      "why": "FrameNet 1.7 uses Explanation for the motivating grounds or the cause of this event."
+    },
+    {
+      "predicate": "lc:extinguish.01",
+      "frame": "Putting_out_fire",
+      "bindings": {
+        "Agent": "extinguisher_agent",
+        "Fire": "fire",
+        "Place": "location_of_the_former_flame",
+        "Means": "instrument_if_separate_from_arg0"
+      },
+      "why": "The separate implement specifies how the extinguisher puts out the fire."
+    },
+    {
+      "predicate": "lc:fall.07",
+      "frame": "Transition_to_state",
+      "why": "The local end state fails to distinguish a quality, category or situation."
+    },
+    {
+      "predicate": "lc:far.01",
+      "frame": "Gradable_proximity",
+      "why": "The scale is not the measured distance or degree. This frame has no separate scale role."
+    },
+    {
+      "predicate": "lc:fascinate.01",
+      "frame": "Experiencer_obj",
+      "bindings": {
+        "Experiencer": "fascinated_entity",
+        "Stimulus": "stimulus_of_fascination",
+        "Means": "instrument_if_separate_from_arg0"
+      },
+      "why": "The instrument is the means by which the stimulus fascinates the experiencer."
+    },
+    {
+      "predicate": "lc:fast.02",
+      "frame": "Speed_description",
+      "bindings": {
+        "Entity": "fast_entity_action_may_require_concatena",
+        "Attribute": "speed"
+      },
+      "why": "ARG2 denotes the speed attribute in the PropBank example. It is distinct from an amount of speed or a modifier of degree."
+    },
+    {
+      "predicate": "lc:fast.02",
+      "frame": "Taking_time",
+      "bindings": {
+        "Activity": "fast_entity_action_may_require_concatena"
+      },
+      "why": "Rapid completion is one reading of fast. Speed is neither the duration nor a modifier of degree. FrameNet has no matching speed role.",
+      "relation": "closeMatch"
+    },
+    {
+      "predicate": "lc:fester.01",
+      "frame": "Rotting",
+      "bindings": {
+        "Patient": "entity_festering"
+      },
+      "why": "The affected entity is Patient in Rotting in FrameNet 1.7. Undergoer is absent."
+    },
+    {
+      "predicate": "lc:fetter.01",
+      "frame": "Attaching",
+      "bindings": {
+        "Agent": "causer_of_restraint",
+        "Goal": "restrained_to",
+        "Item": "entity_restrained",
+        "Connector": "explicit_mention_of_fetters"
+      },
+      "why": "The thing fastened is Item. Connector denotes the bond or fastener, never the thing being restrained."
+    },
+    {
+      "predicate": "lc:fine.01",
+      "frame": "Fining",
+      "bindings": {
+        "Payer": "fined_giver_of_money",
+        "Speaker": "finer_receiver_of_money",
+        "Fine": "fine_money",
+        "Reason": "cause_misdeed"
+      },
+      "why": "In Fining the Speaker imposes the fine. The misdeed is the Reason and the money is the Fine."
+    },
+    {
+      "predicate": "lc:fire.02",
+      "frame": "Firing",
+      "bindings": {
+        "Employer": "employer",
+        "Employee": "ex_employee",
+        "Position": "job"
+      },
+      "why": "The dismissed person is the Employee and the lost job is the employment Position."
+    },
+    {
+      "predicate": "lc:flag.01",
+      "frame": "Change_position_on_a_scale",
+      "why": "The scale change frame describes the item changing. It has no independent external agent or medium."
+    },
+    {
+      "predicate": "lc:flatten.01",
+      "frame": "Reshaping",
+      "bindings": {
+        "Cause": "causer_of_flatness_agent",
+        "Deformer": "causer_of_flatness_agent",
+        "Patient": "flat_thing"
+      },
+      "why": "The affected entity is Patient in Reshaping in FrameNet 1.7. Undergoer is absent."
+    },
+    {
+      "predicate": "lc:flow.01",
+      "frame": "Fluidic_motion",
+      "why": "Direction alone does not distinguish an origin, trajectory or destination."
+    },
+    {
+      "predicate": "lc:fold.03",
+      "frame": "Reshaping",
+      "bindings": {
+        "Deformer": "builder",
+        "Result": "end_state",
+        "Patient": "material_start_state"
+      },
+      "why": "The affected entity is Patient in Reshaping in FrameNet 1.7. Undergoer is absent."
+    },
+    {
+      "predicate": "lc:follow.01",
+      "frame": "Relative_time",
+      "why": "Relative_time orders occasions. The cause of their ordering is not a profiled participant."
+    },
+    {
+      "predicate": "lc:force.03",
+      "frame": "Placing",
+      "bindings": {
+        "Goal": "where_put",
+        "Theme": "thing_put",
+        "Agent": "put_er_not_putter"
+      },
+      "why": "The person placing the Theme at the Goal is the placing Agent."
+    },
+    {
+      "predicate": "lc:forecast.01",
+      "frame": "Predicting",
+      "why": "A secondary predication of the forecast is not necessarily evidence, topic or accuracy."
+    },
+    {
+      "predicate": "lc:form.01",
+      "frame": "Creating",
+      "bindings": {
+        "Created_entity": "thing_created",
+        "Creator": "creator",
+        "Depictive": "attribute_of_arg1",
+        "Components": "source",
+        "Beneficiary": "benefactive"
+      },
+      "why": "The material source provides components and the benefactive identifies who benefits from creation."
+    },
+    {
+      "predicate": "lc:fowl.01",
+      "frame": "Hunting",
+      "why": "The gathering destination and its beneficiary are distinct from the hunting ground."
+    },
+    {
+      "predicate": "lc:freeze.01",
+      "frame": "Cause_change_of_phase",
+      "bindings": {
+        "Agent": "causer_of_freezing",
+        "Cause": "causer_of_freezing",
+        "Patient": "thing_freezing"
+      },
+      "why": "The affected entity is Patient in Cause_change_of_phase in FrameNet 1.7. Undergoer is absent."
+    },
+    {
+      "predicate": "lc:freeze.01",
+      "frame": "Change_of_phase",
+      "bindings": {
+        "Patient": "thing_freezing"
+      },
+      "why": "The affected entity is Patient in Change_of_phase in FrameNet 1.7. Undergoer is absent."
+    },
+    {
+      "predicate": "lc:friction.01",
+      "frame": "Friction",
+      "bindings": {
+        "Degree": "measurement",
+        "Static_object": "second_surface",
+        "Theme": "first_surface"
+      },
+      "why": "Given a separate static second surface, the first surface supplies the moving Theme."
+    },
+    {
+      "predicate": "lc:function.01",
+      "frame": "Function",
+      "bindings": {
+        "Entity": "worker",
+        "Activity": "job_project",
+        "Role": "job_project"
+      },
+      "why": "The worker is the functioning Entity. A job or project can denote work performed or a duty fulfilled. Actual work need not be the intended function.",
+      "relation": "closeMatch"
+    },
+    {
+      "predicate": "lc:furnish.01",
+      "frame": "Supply",
+      "bindings": {
+        "Supplier": "supplier_agent",
+        "Theme": "entity_furnished",
+        "Recipient": "recipient"
+      },
+      "why": "Supply distinguishes the supplier, the furnished item and its recipient. They cannot all denote the supplier."
+    },
+    {
+      "predicate": "lc:generate.01",
+      "frame": "Creating",
+      "bindings": {
+        "Created_entity": "thing_created",
+        "Creator": "creator",
+        "Depictive": "attribute_secondary_predication",
+        "Components": "source",
+        "Beneficiary": "benefactive"
+      },
+      "why": "The source contributes components as in the parallel Intentionally_create map. The benefactive receives the benefit."
+    },
+    {
+      "predicate": "lc:generate.01",
+      "frame": "Intentionally_create",
+      "why": "Intentionally_create lacks a beneficiary. A person who benefits need not co-create."
+    },
+    {
+      "predicate": "lc:get.30",
+      "frame": "Grasp",
+      "why": "The source of an understood concept need not be evidence, a cognitive faculty or a point of reference."
+    },
+    {
+      "predicate": "lc:gird.02",
+      "frame": "Activity_prepare",
+      "why": "Activity_prepare has an Agent and Activity but no separate entity made ready."
+    },
+    {
+      "predicate": "lc:glue.01",
+      "frame": "Attaching",
+      "bindings": {
+        "Agent": "causer_of_attachment_agent",
+        "Goal": "entity_glued_to",
+        "Item": "entity_glued"
+      },
+      "why": "The thing fastened is Item. Connector denotes the bond or fastener, never the thing being restrained."
+    },
+    {
+      "predicate": "lc:group.01",
+      "frame": "Cause_to_be_included",
+      "bindings": {
+        "Agent": "agent_entity_causing_some_grouping",
+        "New_member": "theme_thing_being_included_in_some_group",
+        "Group": "group"
+      },
+      "why": "The destination collection is the Group that the new member joins."
+    },
+    {
+      "predicate": "lc:grow.03",
+      "frame": "Growing_food",
+      "bindings": {
+        "Food": "crop",
+        "Grower": "grower",
+        "Source": "source"
+      },
+      "why": "The starting material of the crop is the food's Source."
+    },
+    {
+      "predicate": "lc:halt.01",
+      "frame": "Process_stop",
+      "bindings": {
+        "Process": "theme_action_or_object_being_stopped"
+      },
+      "why": "The causer is not the process that ends. Process_stop has no dedicated causal agent."
+    },
+    {
+      "predicate": "lc:handcuff.01",
+      "frame": "Attaching",
+      "bindings": {
+        "Agent": "cop",
+        "Goal": "second_thing_handcuffed_to_what",
+        "Item": "criminal_first_thing_being_hancuffed",
+        "Connector": "handcuffs"
+      },
+      "why": "The thing fastened is Item. Connector denotes the bond or fastener, never the thing being restrained."
+    },
+    {
+      "predicate": "lc:harden.01",
+      "frame": "Cause_change_of_consistency",
+      "bindings": {
+        "Agent": "causer_of_hardness_agent",
+        "Cause": "causer_of_hardness_agent",
+        "Patient": "thing_becoming_hard",
+        "Result": "hardened_to_what_conditions_that_arg1_is"
+      },
+      "why": "The changing entity is the Patient in FrameNet 1.7. Its final consistency is the Result."
+    },
+    {
+      "predicate": "lc:harden.01",
+      "frame": "Change_of_consistency",
+      "bindings": {
+        "Patient": "thing_becoming_hard"
+      },
+      "why": "The affected entity is Patient in Change_of_consistency in FrameNet 1.7. Undergoer is absent."
+    },
+    {
+      "predicate": "lc:hitch.01",
+      "frame": "Attaching",
+      "bindings": {
+        "Agent": "causer_of_attachment",
+        "Goal": "entity_hitched_to",
+        "Item": "thing_hitched"
+      },
+      "why": "The thing fastened is Item. Connector denotes the bond or fastener, never the thing being restrained."
+    },
+    {
+      "predicate": "lc:honest.01",
+      "frame": "Candidness",
+      "bindings": {
+        "Addressee": "listener",
+        "Topic": "about_what_subject_matter_the_truth",
+        "Speaker": "honest_abe"
+      },
+      "why": "The candid person is the Speaker whose truthfulness is in question."
+    },
+    {
+      "predicate": "lc:hook.01",
+      "frame": "Attaching",
+      "bindings": {
+        "Agent": "causer_of_attachment",
+        "Goal": "hook_thing_arg1_is_attached_to",
+        "Item": "thing_now_attached_first_or_all_things_h",
+        "Items": "thing_now_attached_first_or_all_things_h"
+      },
+      "why": "The thing fastened is Item. Connector denotes the bond or fastener, never the thing being restrained. The collective reading can also denote Items."
+    },
+    {
+      "predicate": "lc:horizontal.01",
+      "frame": "Alignment_image_schema",
+      "why": "The alignment frame has no independent anchor or axis role beyond its existing Ground."
+    },
+    {
+      "predicate": "lc:humidify.01",
+      "frame": "Cause_to_be_wet",
+      "bindings": {
+        "Agent": "causer_of_humidity",
+        "Cause": "causer_of_humidity",
+        "Liquid": "instrument_or_method",
+        "Patient": "humid_entity"
+      },
+      "why": "The affected entity is Patient in Cause_to_be_wet in FrameNet 1.7. Undergoer is absent."
+    },
+    {
+      "predicate": "lc:hydrate.01",
+      "frame": "Cause_to_be_wet",
+      "bindings": {
+        "Agent": "agent_entity_adding_the_moisture",
+        "Cause": "agent_entity_adding_the_moisture",
+        "Liquid": "liquid",
+        "Patient": "patient_thing_becoming_moist"
+      },
+      "why": "The affected entity is Patient in Cause_to_be_wet in FrameNet 1.7. Undergoer is absent."
+    },
+    {
+      "predicate": "lc:hypercontrol.01",
+      "frame": "Control",
+      "why": "An instrument of control does not necessarily constitute a controlling situation or variable."
+    },
+    {
+      "predicate": "lc:illustrate.02",
+      "frame": "Create_physical_artwork",
+      "why": "The art frame has no beneficiary. A client need not be the represented subject."
+    },
+    {
+      "predicate": "lc:imperative.01",
+      "frame": "Being_necessary",
+      "bindings": {
+        "Requirement": "absolutely_necessary_thing",
+        "Required_entity": "absolutely_necessary_thing"
+      },
+      "why": "The required thing may denote an entity or a necessary state of affairs. Neither the issuer nor an obligated agent is necessarily the party in need."
+    },
+    {
+      "predicate": "lc:imperil.01",
+      "frame": "Endangering",
+      "bindings": {
+        "Valued_entity": "entity_in_danger",
+        "Agent": "causer_of_danger_agent_or_instrument",
+        "Cause": "causer_of_danger_agent_or_instrument"
+      },
+      "why": "The source of danger can be a sentient Agent or a non-sentient Cause. The local role covers both."
+    },
+    {
+      "predicate": "lc:indurate.01",
+      "frame": "Cause_change_of_consistency",
+      "bindings": {
+        "Agent": "cause_of_hardening",
+        "Cause": "cause_of_hardening",
+        "Change_agent": "instrument",
+        "Instrument": "instrument",
+        "Means": "instrument",
+        "Patient": "entity_hardened"
+      },
+      "why": "The affected entity is Patient in Cause_change_of_consistency in FrameNet 1.7. Undergoer is absent."
+    },
+    {
+      "predicate": "lc:indurate.01",
+      "frame": "Change_of_consistency",
+      "bindings": {
+        "Patient": "entity_hardened"
+      },
+      "why": "The affected entity is Patient in Change_of_consistency in FrameNet 1.7. Undergoer is absent."
+    },
+    {
+      "predicate": "lc:infect.01",
+      "frame": "Infecting",
+      "why": "The separate non-germ causer is distinct from the pathogen. The frame lacks a separate affected body part."
+    },
+    {
+      "predicate": "lc:inspissate.01",
+      "frame": "Cause_change_of_consistency",
+      "bindings": {
+        "Agent": "person_making_something_thicker",
+        "Cause": "person_making_something_thicker",
+        "Change_agent": "thickening_ingredient_or_process_used_to",
+        "Instrument": "thickening_ingredient_or_process_used_to",
+        "Means": "thickening_ingredient_or_process_used_to",
+        "Patient": "thing_made_thicker"
+      },
+      "why": "The affected entity is Patient in Cause_change_of_consistency in FrameNet 1.7. Undergoer is absent."
+    },
+    {
+      "predicate": "lc:insurrection.01",
+      "frame": "Change_of_leadership",
+      "why": "An uprising can fail. A change of leadership is a possible outcome only.",
+      "relation": "closeMatch"
+    },
+    {
+      "predicate": "lc:interdict.01",
+      "frame": "Prohibiting_or_licensing",
+      "why": "A prohibiting authority and the forbidden state of affairs do not identify the person subject to the ban."
+    },
+    {
+      "predicate": "lc:investigate.01",
+      "frame": "Research",
+      "bindings": {
+        "Researcher": "examiner",
+        "Topic": "examined",
+        "Question": "examined"
+      },
+      "why": "Research applies to inquiry into a topic or question. A person examined for misconduct need not be a research topic. What the examiner seeks is not an intended follow-up action.",
+      "relation": "closeMatch"
+    },
+    {
+      "predicate": "lc:iron_out.01",
+      "frame": "Resolve_problem",
+      "bindings": {
+        "Agent": "entities_working_something_out",
+        "Problem": "thing_ironed_out"
+      },
+      "why": "The difficulty ironed out is the Problem solved by the Agent."
+    },
+    {
+      "predicate": "lc:irrelevant.01",
+      "frame": "Being_relevant",
+      "why": "The target of irrelevance is not necessarily a cognitive endeavor. The relation also depends on polarity. Keep for retrieval only. The unsigned link cannot convey negative polarity.",
+      "relation": "closeMatch"
+    },
+    {
+      "predicate": "lc:irrigate.01",
+      "frame": "Cause_to_be_wet",
+      "bindings": {
+        "Agent": "provider_of_water",
+        "Patient": "recipient_of_water"
+      },
+      "why": "The affected entity is Patient in Cause_to_be_wet in FrameNet 1.7. Undergoer is absent."
+    },
+    {
+      "predicate": "lc:jell.01",
+      "frame": "Change_of_consistency",
+      "bindings": {
+        "Patient": "thing_becoming_jelly_like"
+      },
+      "why": "The affected entity is Patient in Change_of_consistency in FrameNet 1.7. Undergoer is absent."
+    },
+    {
+      "predicate": "lc:kill.03",
+      "frame": "Accomplishment",
+      "bindings": {
+        "Agent": "entity_succeeding",
+        "Goal": "task"
+      },
+      "why": "The successful task is the Goal. The fixed idiomatic object denotes no additional participant."
+    },
+    {
+      "predicate": "lc:link.01",
+      "frame": "Attaching",
+      "bindings": {
+        "Agent": "agent_entity_doing_the_tying",
+        "Goal": "second_thing_linked_to_what",
+        "Item": "first_or_all_things_being_tied",
+        "Items": "first_or_all_things_being_tied",
+        "Connector": "instrument_string"
+      },
+      "why": "The thing fastened is Item. Connector denotes the bond or fastener, never the thing being restrained. The collective reading can also denote Items."
+    },
+    {
+      "predicate": "lc:liquefy.01",
+      "frame": "Cause_change_of_phase",
+      "bindings": {
+        "Agent": "liquefier",
+        "Cause": "liquefier",
+        "Patient": "thing_being_transformed"
+      },
+      "why": "The affected entity is Patient in Cause_change_of_phase in FrameNet 1.7. Undergoer is absent."
+    },
+    {
+      "predicate": "lc:liquefy.01",
+      "frame": "Change_of_phase",
+      "bindings": {
+        "Patient": "thing_being_transformed"
+      },
+      "why": "The affected entity is Patient in Change_of_phase in FrameNet 1.7. Undergoer is absent."
+    },
+    {
+      "predicate": "lc:lope.01",
+      "frame": "Self_motion",
+      "bindings": {
+        "Path": "path",
+        "Self_mover": "entity_loping",
+        "Source": "start_point",
+        "Goal": "end_point"
+      },
+      "why": "The endpoint is the Goal and the intermediate trajectory is the Path."
+    },
+    {
+      "predicate": "lc:make.05",
+      "frame": "Earnings_and_losses",
+      "why": "The job generating wages need not be goods exchanged or an employing buyer."
+    },
+    {
+      "predicate": "lc:manacle.01",
+      "frame": "Attaching",
+      "bindings": {
+        "Agent": "causer_of_restraint",
+        "Goal": "restrained_to",
+        "Item": "entity_restrained",
+        "Connector": "restrained_with_what"
+      },
+      "why": "The thing fastened is Item. Connector denotes the bond or fastener, never the thing being restrained."
+    },
+    {
+      "predicate": "lc:manufacture.01",
+      "frame": "Manufacturing",
+      "bindings": {
+        "Product": "creation",
+        "Resource": "created_from_thing_changed",
+        "Producer": "creator"
+      },
+      "why": "Manufacturing names the creator of the product Producer."
+    },
+    {
+      "predicate": "lc:melt.01",
+      "frame": "Cause_change_of_phase",
+      "bindings": {
+        "Agent": "agent",
+        "Cause": "agent",
+        "Patient": "thing_melted"
+      },
+      "why": "The affected entity is Patient in Cause_change_of_phase in FrameNet 1.7. Undergoer is absent."
+    },
+    {
+      "predicate": "lc:melt.01",
+      "frame": "Change_of_phase",
+      "bindings": {
+        "Patient": "thing_melted"
+      },
+      "why": "The object changing phase is the Patient in FrameNet 1.7. The change frame omits a separate melting agent."
+    },
+    {
+      "predicate": "lc:misspell.01",
+      "frame": "Spelling_and_pronouncing",
+      "bindings": {
+        "Speaker": "misspeller",
+        "Sign": "misspelled_thing",
+        "Textual_location": "destination"
+      },
+      "why": "The poster illustrates Textual_location. The name being misspelled is the Sign, not its erroneous string."
+    },
+    {
+      "predicate": "lc:moisten.01",
+      "frame": "Cause_to_be_wet",
+      "bindings": {
+        "Agent": "causer_of_moistening_agent",
+        "Cause": "causer_of_moistening_agent",
+        "Liquid": "mention_of_liquid_that_moistens",
+        "Patient": "thing_becoming_moist"
+      },
+      "why": "The affected entity is Patient in Cause_to_be_wet in FrameNet 1.7. Undergoer is absent."
+    },
+    {
+      "predicate": "lc:moisturize.01",
+      "frame": "Cause_to_be_wet",
+      "bindings": {
+        "Agent": "agent_of_moisturizing_entity_putting_lot",
+        "Liquid": "instrument_lotion_or_other_liquid_put_on",
+        "Patient": "thing_moisturized_skin"
+      },
+      "why": "The affected entity is Patient in Cause_to_be_wet in FrameNet 1.7. Undergoer is absent."
+    },
+    {
+      "predicate": "lc:mold.01",
+      "frame": "Manipulate_into_shape",
+      "bindings": {
+        "Agent": "shaper",
+        "Theme": "thing_worked_on",
+        "Resultant_configuration": "end_state_if_different_from_arg1"
+      },
+      "why": "The final shape of the molded item is its resultant configuration."
+    },
+    {
+      "predicate": "lc:mold.01",
+      "frame": "Reshaping",
+      "bindings": {
+        "Deformer": "shaper",
+        "Result": "end_state_if_different_from_arg1",
+        "Patient": "thing_worked_on"
+      },
+      "why": "The affected entity is Patient in Reshaping in FrameNet 1.7. Undergoer is absent."
+    },
+    {
+      "predicate": "lc:mulct.01",
+      "frame": "Fining",
+      "bindings": {
+        "Fine": "money_amount",
+        "Reason": "reason_cause",
+        "Speaker": "mulcter_receiver_of_money",
+        "Payer": "fined_victim_giver_of_money"
+      },
+      "why": "The Speaker imposes the fine, the Payer pays it and the existing Reason records the misdeed."
+    },
+    {
+      "predicate": "lc:mutiny.01",
+      "frame": "Change_of_leadership",
+      "why": "An uprising can fail. A change of leadership is a possible outcome only.",
+      "relation": "closeMatch"
+    },
+    {
+      "predicate": "lc:obliterate.01",
+      "frame": "Destroying",
+      "bindings": {
+        "Cause": "destroyer",
+        "Destroyer": "destroyer",
+        "Patient": "thing_destroyed"
+      },
+      "why": "The affected entity is Patient in Destroying in FrameNet 1.7. Undergoer is absent."
+    },
+    {
+      "predicate": "lc:observe.02",
+      "frame": "Statement",
+      "why": "The attribution cannot be derived from speaker, addressee, utterance or topic."
+    },
+    {
+      "predicate": "lc:obvious.01",
+      "frame": "Obviousness",
+      "bindings": {
+        "Phenomenon": "obvious_thing",
+        "Perceiver": "viewer_obvious_to_whom"
+      },
+      "why": "The viewer for whom the phenomenon is obvious is the Perceiver."
+    },
+    {
+      "predicate": "lc:opine.01",
+      "frame": "Opinion",
+      "why": "Opinion represents a cognizer and opinion without identifying a hearer."
+    },
+    {
+      "predicate": "lc:order.02",
+      "frame": "Request",
+      "bindings": {
+        "Speaker": "orderer",
+        "Addressee": "source",
+        "Message": "thing_ordered",
+        "Beneficiary": "benefactive_ordered_for"
+      },
+      "why": "What is ordered supplies the Message of the request. Request_entity.Entity also maps to Message."
+    },
+    {
+      "predicate": "lc:order.03",
+      "frame": "Arranging",
+      "bindings": {
+        "Agent": "agent_setter",
+        "Theme": "thing_s_ordered",
+        "Configuration": "the_order"
+      },
+      "why": "The specified ordering is the resulting arrangement of the items."
+    },
+    {
+      "predicate": "lc:oust.01",
+      "frame": "Change_of_leadership",
+      "bindings": {
+        "Old_leader": "ex_employee",
+        "Role": "job",
+        "Selector": "employer"
+      },
+      "why": "The person removed is the Old_leader. The successor is unspecified. FrameNet 1.7 annotates this removal verb with Old_leader."
+    },
+    {
+      "predicate": "lc:outspoken.01",
+      "frame": "Candidness",
+      "bindings": {
+        "Topic": "topic",
+        "Speaker": "speaker"
+      },
+      "why": "The outspoken person is the speaker who expresses a candid view."
+    },
+    {
+      "predicate": "lc:overstress.01",
+      "frame": "Emphasizing",
+      "why": "The emphasized item's attribute does not separately identify a competing consideration or undertaking."
+    },
+    {
+      "predicate": "lc:overthrow.01",
+      "frame": "Change_of_leadership",
+      "bindings": {
+        "Selector": "victor_agent",
+        "Old_leader": "entity_overthrown",
+        "Old_order": "entity_overthrown"
+      },
+      "why": "The person removed is the Old_leader. The successor is unspecified. FrameNet 1.7 annotates this removal verb with Old_leader. FrameNet overthrow.v also permits removal of an entire governing order."
+    },
+    {
+      "predicate": "lc:overtop.01",
+      "frame": "Surpassing",
+      "bindings": {
+        "Profiled_item": "surpasser",
+        "Standard_item": "surpassed"
+      },
+      "why": "The surpassed entity is the standard for comparison with the profiled surpasser."
+    },
+    {
+      "predicate": "lc:oxidize.01",
+      "frame": "Corroding",
+      "bindings": {
+        "Patient": "entity_element_oxidizing"
+      },
+      "why": "The affected entity is Patient in Corroding in FrameNet 1.7. Undergoer is absent."
+    },
+    {
+      "predicate": "lc:palaver.01",
+      "frame": "Discussion",
+      "bindings": {
+        "Interlocutor_2": "other_converser",
+        "Topic": "topic_of_conversation",
+        "Interlocutor_1": "first_or_all_converser",
+        "Interlocutors": "first_or_all_converser"
+      },
+      "why": "The first role can identify one conversational partner or all partners together. The separately mentioned partner is Interlocutor_2."
+    },
+    {
+      "predicate": "lc:perfuse.01",
+      "frame": "Cause_to_be_wet",
+      "bindings": {
+        "Agent": "causal_agent",
+        "Liquid": "fluid_substance_introduced",
+        "Patient": "entity_suffused_with_fluid_substance_pat"
+      },
+      "why": "The affected entity is Patient in Cause_to_be_wet in FrameNet 1.7. Undergoer is absent."
+    },
+    {
+      "predicate": "lc:peruse.01",
+      "frame": "Scrutiny",
+      "bindings": {
+        "Cognizer": "examiner_agent",
+        "Ground": "thing_perused"
+      },
+      "why": "The item examined is the Ground, not a property of it. Reading_perception.Text also maps to Scrutiny.Ground."
+    },
+    {
+      "predicate": "lc:pickpocket.01",
+      "frame": "Theft",
+      "bindings": {
+        "Goods": "thing_taken",
+        "Perpetrator": "pickpocket_thief",
+        "Purpose": "taken_for",
+        "Source": "person_pickpocketed",
+        "Victim": "person_pickpocketed"
+      },
+      "why": "The purpose of taking the item already binds Purpose. FrameNet 1.7 has no separate Reason role."
+    },
+    {
+      "predicate": "lc:pin.01",
+      "frame": "Attaching",
+      "bindings": {
+        "Agent": "agent_entity_causing_two_objects_to_be_a",
+        "Goal": "second_thing_pinned_to_what",
+        "Item": "first_thing_being_pinned",
+        "Connector": "instrument_pin"
+      },
+      "why": "The thing fastened is Item. Connector denotes the bond or fastener, never the thing being restrained."
+    },
+    {
+      "predicate": "lc:plaster.01",
+      "frame": "Attaching",
+      "bindings": {
+        "Agent": "agent",
+        "Goal": "thing_secured_to_plastered_on_to",
+        "Item": "thing_being_plastered",
+        "Instrument": "instrument"
+      },
+      "why": "The thing fastened is Item. Connector denotes the bond or fastener, never the thing being restrained."
+    },
+    {
+      "predicate": "lc:plink.01",
+      "frame": "Make_noise",
+      "why": "The sound-producing object need not be the agent causing it to emit sound."
+    },
+    {
+      "predicate": "lc:produce.01",
+      "frame": "Creating",
+      "bindings": {
+        "Components": "created_from_thing_changed",
+        "Created_entity": "creation",
+        "Creator": "creator",
+        "Beneficiary": "benefactive"
+      },
+      "why": "The benefactive is the party who benefits from the production."
+    },
+    {
+      "predicate": "lc:proscribe.01",
+      "frame": "Prohibiting_or_licensing",
+      "why": "The target subject to the prohibition need not be the authority or the proscribed action."
+    },
+    {
+      "predicate": "lc:punt.03",
+      "frame": "Wagering",
+      "bindings": {
+        "Asset": "monetary_or_other_bet",
+        "Gambler": "gambler",
+        "Outcome": "the_thing_being_bet_on",
+        "Uncertain_situation": "the_thing_being_bet_on"
+      },
+      "why": "The object of the wager can denote the uncertain situation or a predicted outcome. The local role leaves this open."
+    },
+    {
+      "predicate": "lc:purchase.01",
+      "frame": "Commerce_buy",
+      "bindings": {
+        "Buyer": "purchaser",
+        "Goods": "thing_purchased",
+        "Recipient": "benefactive",
+        "Seller": "seller",
+        "Money": "price_paid"
+      },
+      "why": "The purchase price is the money exchanged for the goods."
+    },
+    {
+      "predicate": "lc:purl.01",
+      "frame": "Fluidic_motion",
+      "bindings": {
+        "Fluid": "thing_purling"
+      },
+      "why": "PropBank purl.01 describes a circular current, with a brook in ARG1. FrameNet purl.v (LU 6153) in frame 345 assigns the flowing substance to Fluid.",
+      "relation": "narrowerThan"
+    },
+    {
+      "predicate": "lc:putrefy.01",
+      "frame": "Rotting",
+      "bindings": {
+        "Patient": "thing_rotting"
+      },
+      "why": "The affected entity is Patient in Rotting in FrameNet 1.7. Undergoer is absent."
+    },
+    {
+      "predicate": "lc:rabbit.01",
+      "frame": "Hunting",
+      "why": "Neither the collection destination nor the beneficiary identifies the hunting ground."
+    },
+    {
+      "predicate": "lc:raze.01",
+      "frame": "Destroying",
+      "bindings": {
+        "Cause": "destroyer",
+        "Destroyer": "destroyer",
+        "Patient": "thing_destroyed"
+      },
+      "why": "The affected entity is Patient in Destroying in FrameNet 1.7. Undergoer is absent."
+    },
+    {
+      "predicate": "lc:rebel.01",
+      "frame": "Change_of_leadership",
+      "bindings": {
+        "Old_leader": "against_whom_what",
+        "Old_order": "against_whom_what",
+        "Selector": "rebel_agent"
+      },
+      "why": "Opposition need not succeed or install a new leader. Its target can be an incumbent or a regime in the leadership reading.",
+      "relation": "closeMatch"
+    },
+    {
+      "predicate": "lc:reign.01",
+      "frame": "Leadership",
+      "bindings": {
+        "Governed": "empire",
+        "Leader": "entity_reigning"
+      },
+      "why": "The reigning entity holds power over the governed empire."
+    },
+    {
+      "predicate": "lc:reinvigorate.01",
+      "frame": "Rejuvenation",
+      "bindings": {
+        "Entity": "entity_reinvigorated",
+        "Agent": "causer",
+        "Cause": "causer"
+      },
+      "why": "A person or an event can restore vigor. The local causer covers both Agent and Cause."
+    },
+    {
+      "predicate": "lc:relate.02",
+      "frame": "Statement",
+      "why": "The attributive phrase cannot be assumed to identify a communicative participant."
+    },
+    {
+      "predicate": "lc:remember.01",
+      "frame": "Remembering_information",
+      "why": "The secondary attribute of a memory is not necessarily its accuracy, topic or context."
+    },
+    {
+      "predicate": "lc:reoffer.01",
+      "frame": "Offering",
+      "why": "Offering has no price role. The price of an item offered is distinct from the offered item."
+    },
+    {
+      "predicate": "lc:reproduce.01",
+      "frame": "Duplication",
+      "bindings": {
+        "Creator": "copier_agent",
+        "Original": "original",
+        "Copy": "copy"
+      },
+      "why": "The copy is the artifact produced. The copier is already separately represented as Creator."
+    },
+    {
+      "predicate": "lc:resolve.01",
+      "frame": "Resolve_problem",
+      "bindings": {
+        "Agent": "entity_making_resolution",
+        "Problem": "thing_being_resolved",
+        "Co-participant": "comitative_resolved_with"
+      },
+      "why": "The problem is what is resolved and the comitative participant helps resolve it. The remaining attribute does not identify a distinct outcome."
+    },
+    {
+      "predicate": "lc:revolt.01",
+      "frame": "Change_of_leadership",
+      "bindings": {
+        "Old_leader": "revolted_against",
+        "Old_order": "revolted_against",
+        "Selector": "revolting_entity"
+      },
+      "why": "Opposition need not succeed or install a new leader. Its target can be an incumbent or a regime in the leadership reading.",
+      "relation": "closeMatch"
+    },
+    {
+      "predicate": "lc:ring.02",
+      "frame": "Surrounding",
+      "why": "Surrounding locates a figure relative to a ground and does not assert an external instigator."
+    },
+    {
+      "predicate": "lc:roar.01",
+      "frame": "Make_noise",
+      "why": "A listener need not be the intended Addressee of a communicative signal."
+    },
+    {
+      "predicate": "lc:rot.01",
+      "frame": "Rotting",
+      "bindings": {
+        "Patient": "entity_decaying"
+      },
+      "why": "The affected entity is Patient in Rotting in FrameNet 1.7. Undergoer is absent."
+    },
+    {
+      "predicate": "lc:rule.03",
+      "frame": "Leadership",
+      "bindings": {
+        "Governed": "unwashed_masses_minions",
+        "Leader": "ruler_leader"
+      },
+      "why": "The ruler is the Leader who exercises control over the governed group."
+    },
+    {
+      "predicate": "lc:rust.01",
+      "frame": "Corroding",
+      "bindings": {
+        "Patient": "rusty_thing"
+      },
+      "why": "FrameNet 1.7 calls the rusting entity Patient. Corroding is a change frame without an external causer."
+    },
+    {
+      "predicate": "lc:sadden.01",
+      "frame": "Experiencer_obj",
+      "bindings": {
+        "Experiencer": "saddened_entity",
+        "Stimulus": "causer_of_sadness",
+        "Means": "instrument"
+      },
+      "why": "The instrument gives the means by which the stimulus induces sadness."
+    },
+    {
+      "predicate": "lc:salt.01",
+      "frame": "Preserving",
+      "bindings": {
+        "Agent": "applier",
+        "Medium": "explicit_mention_of_salt_itself",
+        "Patient": "thing_getting_saltier"
+      },
+      "why": "Salt is the preserving Medium. The item treated with salt is the Patient. Salting need not preserve food.",
+      "relation": "closeMatch"
+    },
+    {
+      "predicate": "lc:sashay.01",
+      "frame": "Self_motion",
+      "bindings": {
+        "Path": "path",
+        "Self_mover": "entity_sashaying",
+        "Source": "start_point",
+        "Goal": "end_point"
+      },
+      "why": "The endpoint is the Goal and the route is the Path. A trajectory alone does not establish an Area."
+    },
+    {
+      "predicate": "lc:say.01",
+      "frame": "Statement",
+      "why": "The attributive phrase cannot be assumed to identify a communicative participant."
+    },
+    {
+      "predicate": "lc:scare.01",
+      "frame": "Experiencer_obj",
+      "bindings": {
+        "Experiencer": "scared_entity",
+        "Stimulus": "scary_entity",
+        "Means": "instrument_if_separate_from_arg0",
+        "Degree": "intensifier_extent"
+      },
+      "why": "The means of inducing fear is distinct from the intensity of fear."
+    },
+    {
+      "predicate": "lc:scissor.01",
+      "frame": "Cutting",
+      "why": "The cutting frame lacks a source material role and a beneficiary."
+    },
+    {
+      "predicate": "lc:segment.01",
+      "frame": "Separating",
+      "bindings": {
+        "Agent": "agent_divider",
+        "Whole": "whole_object",
+        "Parts": "pieces"
+      },
+      "why": "The resulting pieces taken together are the Parts of the divided whole."
+    },
+    {
+      "predicate": "lc:segregate.01",
+      "frame": "Separating",
+      "bindings": {
+        "Agent": "agent_segregator",
+        "Whole": "first_or_all_entities_being_segregated",
+        "Part_2": "segregated_from_what_whom",
+        "Part_1": "first_or_all_entities_being_segregated",
+        "Criterion": "characteristic_of_arg1_being_segregated"
+      },
+      "why": "The first argument may denote the first contrasted part or the entire collection. The distinguishing characteristic supplies the separation criterion."
+    },
+    {
+      "predicate": "lc:select.01",
+      "frame": "Choosing",
+      "bindings": {
+        "Chosen": "entity_selected",
+        "Cognizer": "selector",
+        "Possibilities": "selected_from"
+      },
+      "why": "The choice set comprises the alternatives. The selected item's attribute is distinct from a description of the chooser."
+    },
+    {
+      "predicate": "lc:sell.01",
+      "frame": "Commerce_sell",
+      "why": "The beneficiary of the sale need not be its buyer, seller or another trader."
+    },
+    {
+      "predicate": "lc:separate.02",
+      "frame": "Separating",
+      "bindings": {
+        "Agent": "entity_causing_separation",
+        "Whole": "thing_being_divided",
+        "Part_1": "thing_being_divided",
+        "Part_2": "source_separated_from"
+      },
+      "why": "An object separated from another is the first of two parts. The other object is Part_2. The whole-object reading remains possible."
+    },
+    {
+      "predicate": "lc:shackle.01",
+      "frame": "Attaching",
+      "bindings": {
+        "Agent": "agent_entity_doing_the_shackling",
+        "Goal": "second_thing_shackled_to_what",
+        "Item": "first_thing_being_shackled",
+        "Connector": "instrument_shackles"
+      },
+      "why": "The thing fastened is Item. Connector denotes the bond or fastener, never the thing being restrained."
+    },
+    {
+      "predicate": "lc:shatter.01",
+      "frame": "Cause_to_fragment",
+      "bindings": {
+        "Agent": "breaker",
+        "Instrument": "instrument",
+        "Whole_patient": "thing_broken",
+        "Pieces": "pieces"
+      },
+      "why": "The fragments resulting from breakage are the Pieces."
+    },
+    {
+      "predicate": "lc:shoot.02",
+      "frame": "Hit_target",
+      "why": "A shot can miss. The firearm is an Instrument when impact is established. Keep target impact conditional.",
+      "relation": "closeMatch"
+    },
+    {
+      "predicate": "lc:shoot.02",
+      "frame": "Killing",
+      "bindings": {
+        "Killer": "shooter",
+        "Victim": "corpse",
+        "Instrument": "gun"
+      },
+      "why": "Firing a weapon does not by itself establish death. When the shot is fatal the shooter is the Killer and the gun the Instrument.",
+      "relation": "closeMatch"
+    },
+    {
+      "predicate": "lc:shop.01",
+      "frame": "Shopping",
+      "why": "The store or seller and beneficiary cannot be inferred from the shopping location or shopper."
+    },
+    {
+      "predicate": "lc:sign.02",
+      "frame": "Sign_agreement",
+      "bindings": {
+        "Signatory": "signer_agreer",
+        "Agreement": "agreement",
+        "Co-participant": "co_signer"
+      },
+      "why": "The signed document is the Agreement. A co-signer participates alongside the primary Signatory."
+    },
+    {
+      "predicate": "lc:sleep.01",
+      "frame": "Sleep",
+      "why": "The cognate object is not another sleeper. A terminus alone does not give a duration."
+    },
+    {
+      "predicate": "lc:smack.02",
+      "frame": "Impact",
+      "why": "The implement used to strike may be separate from the hitter. Impact supplies no dedicated instrument."
+    },
+    {
+      "predicate": "lc:snitch.02",
+      "frame": "Reporting",
+      "bindings": {
+        "Authorities": "authority_being_told",
+        "Behavior": "for_what_offense",
+        "Informer": "tattle_tale",
+        "Wrongdoer": "entity_being_ratted_out"
+      },
+      "why": "The person reported to authorities for the offense is the alleged Wrongdoer."
+    },
+    {
+      "predicate": "lc:snooze.01",
+      "frame": "Sleep",
+      "why": "Sleep has a Sleeper and no independent role for a redundant emphatic object."
+    },
+    {
+      "predicate": "lc:soak.01",
+      "frame": "Cause_to_be_wet",
+      "bindings": {
+        "Agent": "causer",
+        "Cause": "causer",
+        "Patient": "thing_getting_wet"
+      },
+      "why": "The affected entity is Patient in Cause_to_be_wet in FrameNet 1.7. Undergoer is absent."
+    },
+    {
+      "predicate": "lc:soften.01",
+      "frame": "Cause_change_of_consistency",
+      "bindings": {
+        "Agent": "cause_of_softening",
+        "Cause": "cause_of_softening",
+        "Patient": "soft_entity"
+      },
+      "why": "The affected entity is Patient in Cause_change_of_consistency in FrameNet 1.7. Undergoer is absent."
+    },
+    {
+      "predicate": "lc:soften.01",
+      "frame": "Change_of_consistency",
+      "bindings": {
+        "Patient": "soft_entity"
+      },
+      "why": "The affected entity is Patient in Change_of_consistency in FrameNet 1.7. Undergoer is absent."
+    },
+    {
+      "predicate": "lc:solder.01",
+      "frame": "Attaching",
+      "bindings": {
+        "Agent": "agent_solderer",
+        "Goal": "soldered_to_what",
+        "Item": "first_thing_soldered",
+        "Instrument": "instrument_soldered_with_what"
+      },
+      "why": "The thing fastened is Item. Connector denotes the bond or fastener, never the thing being restrained."
+    },
+    {
+      "predicate": "lc:solicit.01",
+      "frame": "Request",
+      "bindings": {
+        "Addressee": "solicited_from",
+        "Speaker": "solicitor",
+        "Message": "thing_solicited_us_bids"
+      },
+      "why": "The requested object supplies the content of the request, including nominal requests for bids."
+    },
+    {
+      "predicate": "lc:solidify.01",
+      "frame": "Cause_change_of_phase",
+      "bindings": {
+        "Agent": "cause_of_solidification",
+        "Cause": "cause_of_solidification",
+        "Patient": "entity_made_strong"
+      },
+      "why": "The affected entity is Patient in Cause_change_of_phase in FrameNet 1.7. Undergoer is absent."
+    },
+    {
+      "predicate": "lc:sop.02",
+      "frame": "Cause_to_be_wet",
+      "bindings": {
+        "Agent": "causal_agent",
+        "Liquid": "the_liquid",
+        "Patient": "thing_becoming_wet"
+      },
+      "why": "The affected entity is Patient in Cause_to_be_wet in FrameNet 1.7. Undergoer is absent."
+    },
+    {
+      "predicate": "lc:souse.01",
+      "frame": "Cause_to_be_wet",
+      "bindings": {
+        "Agent": "dunker",
+        "Cause": "dunker",
+        "Liquid": "liquid",
+        "Patient": "thing_dunked"
+      },
+      "why": "The affected entity is Patient in Cause_to_be_wet in FrameNet 1.7. Undergoer is absent."
+    },
+    {
+      "predicate": "lc:spoil.01",
+      "frame": "Rotting",
+      "bindings": {
+        "Patient": "entity_decaying"
+      },
+      "why": "The affected entity is Patient in Rotting in FrameNet 1.7. Undergoer is absent."
+    },
+    {
+      "predicate": "lc:spritz.01",
+      "frame": "Cause_to_be_wet",
+      "bindings": {
+        "Agent": "spritzer_agent",
+        "Liquid": "liquid_spritzed_water_theme",
+        "Patient": "thing_spritzed_destination"
+      },
+      "why": "The affected entity is Patient in Cause_to_be_wet in FrameNet 1.7. Undergoer is absent."
+    },
+    {
+      "predicate": "lc:squish.02",
+      "frame": "Reshaping",
+      "bindings": {
+        "Deformer": "squisher",
+        "Result": "squished_into_entity_created",
+        "Patient": "thing_squished"
+      },
+      "why": "The affected entity is Patient in Reshaping in FrameNet 1.7. Undergoer is absent."
+    },
+    {
+      "predicate": "lc:staple.01",
+      "frame": "Attaching",
+      "bindings": {
+        "Agent": "cause_of_attachment_agent",
+        "Goal": "entity_stapled_to",
+        "Item": "entity_stapled"
+      },
+      "why": "The thing fastened is Item. Connector denotes the bond or fastener, never the thing being restrained."
+    },
+    {
+      "predicate": "lc:stop.01",
+      "frame": "Activity_stop",
+      "why": "Stopping work fits this frame. A flight making a stop need not denote an actor giving up an activity. Keep both readings available for contextual retrieval.",
+      "relation": "closeMatch"
+    },
+    {
+      "predicate": "lc:stop.01",
+      "frame": "Halt",
+      "why": "PropBank covers stopping activity as well as motion. Halt.Theme denotes the mover and inherits Activity_stop.Agent only for the motion reading. Retain for contextual retrieval.",
+      "relation": "closeMatch"
+    },
+    {
+      "predicate": "lc:stop.03",
+      "frame": "Thwarting",
+      "bindings": {
+        "Action": "stopped_action",
+        "Preventing_cause": "preventer_stopper",
+        "Protagonist": "stopped_agent"
+      },
+      "why": "The stopped agent is the Protagonist whose intended Action is prevented. The action already has its own role."
+    },
+    {
+      "predicate": "lc:strap.01",
+      "frame": "Attaching",
+      "bindings": {
+        "Agent": "fastener_agent",
+        "Goal": "location",
+        "Item": "thing_strapped"
+      },
+      "why": "The thing fastened is Item. Connector denotes the bond or fastener, never the thing being restrained."
+    },
+    {
+      "predicate": "lc:subselect.01",
+      "frame": "Choosing",
+      "why": "The selected item's attribute is not the frame's Depictive, which describes the chooser."
+    },
+    {
+      "predicate": "lc:subtract.01",
+      "frame": "Non-commutative_process",
+      "bindings": {
+        "Term_1": "thing_being_subtracted_from",
+        "Term_2": "thing_being_subtracted",
+        "Calculator": "subtracter"
+      },
+      "why": "The subtracter performs the calculation on the ordered pair of terms."
+    },
+    {
+      "predicate": "lc:swamp.01",
+      "frame": "Cause_to_be_wet",
+      "bindings": {
+        "Agent": "cause_agent",
+        "Liquid": "instrument_swamped_with",
+        "Patient": "entity_swamped"
+      },
+      "why": "The affected entity is Patient in Cause_to_be_wet in FrameNet 1.7. Undergoer is absent."
+    },
+    {
+      "predicate": "lc:swash.01",
+      "frame": "Cause_to_be_wet",
+      "bindings": {
+        "Agent": "dasher",
+        "Liquid": "liquid",
+        "Patient": "recipient_wet_thing"
+      },
+      "why": "The affected entity is Patient in Cause_to_be_wet in FrameNet 1.7. Undergoer is absent."
+    },
+    {
+      "predicate": "lc:swell.01",
+      "frame": "Cause_expansion",
+      "bindings": {
+        "Item": "thing_swelling",
+        "Agent": "causal_agent",
+        "Cause": "causal_agent",
+        "Initial_size": "start_point",
+        "Result_size": "end_point",
+        "Size_change": "ext"
+      },
+      "why": "The causal role can be agentive or nonhuman. Initial size, resulting size and extent represent three different quantities."
+    },
+    {
+      "predicate": "lc:tack.01",
+      "frame": "Attaching",
+      "bindings": {
+        "Agent": "agent_entity_doing_the_tacking",
+        "Goal": "second_thing_tacked_to_what",
+        "Item": "first_thing_being_tacked",
+        "Connector": "instrument_string_tack"
+      },
+      "why": "The thing fastened is Item. Connector denotes the bond or fastener, never the thing being restrained."
+    },
+    {
+      "predicate": "lc:tape.01",
+      "frame": "Attaching",
+      "bindings": {
+        "Agent": "taper_agent",
+        "Goal": "entity_taped_to",
+        "Item": "entity_taped"
+      },
+      "why": "The thing fastened is Item. Connector denotes the bond or fastener, never the thing being restrained."
+    },
+    {
+      "predicate": "lc:tarnish.01",
+      "frame": "Corroding_caused",
+      "bindings": {
+        "Patient": "tarnished_entity"
+      },
+      "why": "The affected entity is Patient in Corroding_caused in FrameNet 1.7. Undergoer is absent."
+    },
+    {
+      "predicate": "lc:tether.01",
+      "frame": "Attaching",
+      "bindings": {
+        "Agent": "attacher_agent",
+        "Goal": "other_things",
+        "Item": "thing_s_being_tied_together",
+        "Items": "thing_s_being_tied_together"
+      },
+      "why": "The thing fastened is Item. Connector denotes the bond or fastener, never the thing being restrained. The collective reading can also denote Items."
+    },
+    {
+      "predicate": "lc:thaw.01",
+      "frame": "Cause_change_of_phase",
+      "bindings": {
+        "Agent": "causer_of_defrosting",
+        "Cause": "causer_of_defrosting",
+        "Patient": "item_losing_its_frost"
+      },
+      "why": "The affected entity is Patient in Cause_change_of_phase in FrameNet 1.7. Undergoer is absent."
+    },
+    {
+      "predicate": "lc:thaw.01",
+      "frame": "Change_of_phase",
+      "bindings": {
+        "Patient": "item_losing_its_frost"
+      },
+      "why": "The affected entity is Patient in Change_of_phase in FrameNet 1.7. Undergoer is absent."
+    },
+    {
+      "predicate": "lc:thicken.01",
+      "frame": "Cause_change_of_consistency",
+      "bindings": {
+        "Agent": "cause_agent",
+        "Cause": "cause_agent",
+        "Change_agent": "instrument",
+        "Instrument": "instrument",
+        "Means": "instrument",
+        "Patient": "thing_becoming_thick"
+      },
+      "why": "The affected entity is Patient in Cause_change_of_consistency in FrameNet 1.7. Undergoer is absent."
+    },
+    {
+      "predicate": "lc:thicken.01",
+      "frame": "Change_of_consistency",
+      "bindings": {
+        "Patient": "thing_becoming_thick"
+      },
+      "why": "The affected entity is Patient in Change_of_consistency in FrameNet 1.7. Undergoer is absent."
+    },
+    {
+      "predicate": "lc:tie.01",
+      "frame": "Attaching",
+      "bindings": {
+        "Agent": "agent_entity_doing_the_tying",
+        "Goal": "second_thing_tied_to_what",
+        "Item": "first_thing_being_tied",
+        "Connector": "instrument_string"
+      },
+      "why": "The thing fastened is Item. Connector denotes the bond or fastener, never the thing being restrained."
+    },
+    {
+      "predicate": "lc:tie.01",
+      "frame": "Knot_creation",
+      "bindings": {
+        "Agent": "agent_entity_doing_the_tying",
+        "Instrument": "instrument_string"
+      },
+      "why": "The bound object is not the resulting knot. A separately named tying implement can be an Instrument."
+    },
+    {
+      "predicate": "lc:tie.01",
+      "frame": "Rope_manipulation",
+      "bindings": {
+        "Agent": "agent_entity_doing_the_tying",
+        "Rope": "instrument_string"
+      },
+      "why": "The thing tied need not be a rope. The tying string can be the rope being manipulated. Use only in that context.",
+      "relation": "closeMatch"
+    },
+    {
+      "predicate": "lc:toddle.01",
+      "frame": "Self_motion",
+      "bindings": {
+        "Path": "path",
+        "Self_mover": "theme_intransitive_subject_transitive_ob",
+        "Source": "start_point",
+        "Goal": "end_point"
+      },
+      "why": "The endpoint is distinct from the path and no area follows from the route. An outside transitive agent is not necessarily a self-mover."
+    },
+    {
+      "predicate": "lc:transfer.01",
+      "frame": "Transfer",
+      "why": "The sender is already the Donor. A place of origin is not an additional transfer participant."
+    },
+    {
+      "predicate": "lc:transition.01",
+      "frame": "Undergo_change",
+      "bindings": {
+        "Cause": "causer_of_change",
+        "Entity": "thing_changing",
+        "Initial_situation": "start_state",
+        "Final_situation": "end_state",
+        "Initial_category": "start_state",
+        "Final_category": "end_state"
+      },
+      "why": "A transition between activities changes situations. A small company becoming a giant can also change categories. PropBank supplies both examples."
+    },
+    {
+      "predicate": "lc:trim.01",
+      "frame": "Cutting",
+      "why": "The item cut is distinct from its source material. Cutting lacks that separate role."
+    },
+    {
+      "predicate": "lc:triumph.01",
+      "frame": "Beat_opponent",
+      "bindings": {
+        "Loser": "loser",
+        "Winner": "winner",
+        "Competition": "competition"
+      },
+      "why": "The competition is the contest in which the winner defeats the loser."
+    },
+    {
+      "predicate": "lc:truss.01",
+      "frame": "Attaching",
+      "bindings": {
+        "Agent": "agent_binder",
+        "Goal": "second_optional_object_thing_trussed_to",
+        "Item": "patient_thing_trussed",
+        "Connector": "trussed_with_what_instrument"
+      },
+      "why": "The thing fastened is Item. Connector denotes the bond or fastener, never the thing being restrained."
+    },
+    {
+      "predicate": "lc:trust.02",
+      "frame": "Trust",
+      "bindings": {
+        "Cognizer": "truster",
+        "Information": "thing_trusted",
+        "Information_source": "thing_trusted"
+      },
+      "why": "The trusted object may be a statement or its source. Trust distinguishes those two interpretations. Trust in a person need not concern the information they supply.",
+      "relation": "closeMatch"
+    },
+    {
+      "predicate": "lc:turnabout.01",
+      "frame": "Change_direction",
+      "why": "The independently acting person causing a turn is not necessarily the moving Theme."
+    },
+    {
+      "predicate": "lc:typify.01",
+      "frame": "Typicality",
+      "bindings": {
+        "State_of_affairs": "example",
+        "Comparison_set": "class"
+      },
+      "why": "The class provides the set against which the example's typicality is judged."
+    },
+    {
+      "predicate": "lc:unchain.01",
+      "frame": "Detaching",
+      "bindings": {
+        "Agent": "unchainer_agent",
+        "Item": "thing_unchained_patient",
+        "Source": "unchained_from_source"
+      },
+      "why": "The source identifies what the chained item was attached to."
+    },
+    {
+      "predicate": "lc:undress.01",
+      "frame": "Undressing",
+      "bindings": {
+        "Clothing": "attribute_clothes_removed",
+        "Wearer": "person_soon_to_be_not_wearing_clothes"
+      },
+      "why": "The original wearer is the person losing the clothes. An external remover has no separate role."
+    },
+    {
+      "predicate": "lc:unfasten.01",
+      "frame": "Detaching",
+      "bindings": {
+        "Agent": "unfastener_agent",
+        "Item": "thing_unfastened_patient",
+        "Source": "unfastened_from_source"
+      },
+      "why": "The source identifies what the fastened item was attached to."
+    },
+    {
+      "predicate": "lc:unhinge.02",
+      "frame": "Detaching",
+      "bindings": {
+        "Agent": "agent_causer_of_disconnection",
+        "Item": "topic_focus",
+        "Source": "disconnected_from_if_separate_from_arg1"
+      },
+      "why": "The separately identified point of attachment is the Source of the disconnection."
+    },
+    {
+      "predicate": "lc:unhook.01",
+      "frame": "Detaching",
+      "bindings": {
+        "Agent": "entity_unhooking_agent",
+        "Item": "thing_unhooked_patient",
+        "Source": "unhooked_from_source"
+      },
+      "why": "The source identifies what the hooked object was attached to."
+    },
+    {
+      "predicate": "lc:unnerve.01",
+      "frame": "Experiencer_obj",
+      "bindings": {
+        "Experiencer": "patient_entity_become_nervous",
+        "Stimulus": "cause",
+        "Means": "instrument_or_manner",
+        "Manner": "instrument_or_manner"
+      },
+      "why": "The local role explicitly allows either the instrument used or the manner of unnerving."
+    },
+    {
+      "predicate": "lc:unseat.01",
+      "frame": "Change_of_leadership",
+      "bindings": {
+        "Selector": "entity_removing",
+        "Old_leader": "thing_being_removed",
+        "Role": "removed_from"
+      },
+      "why": "PropBank unseat.01 explicitly links to FrameNet 72 and restricts the sense to removal from office. The remover causes the change, the incumbent leaves, and the office is the Role. FrameNet depose.v (LU 5254) attests all three elements.",
+      "relation": "narrowerThan"
+    },
+    {
+      "predicate": "lc:vaporize.01",
+      "frame": "Change_of_phase",
+      "bindings": {
+        "Patient": "entity_turned_into_vapor"
+      },
+      "why": "The affected entity is Patient in Change_of_phase in FrameNet 1.7. Undergoer is absent."
+    },
+    {
+      "predicate": "lc:vaporize.01",
+      "frame": "Destroying",
+      "bindings": {
+        "Cause": "cause",
+        "Destroyer": "cause",
+        "Patient": "entity_turned_into_vapor"
+      },
+      "why": "The affected entity is Patient in Destroying in FrameNet 1.7. Undergoer is absent."
+    },
+    {
+      "predicate": "lc:vaticinate.01",
+      "frame": "Predicting",
+      "why": "The attributive phrase cannot be inferred to be the topic, channel or evidence for the prophecy."
+    },
+    {
+      "predicate": "lc:victimize.01",
+      "frame": "Attack",
+      "bindings": {
+        "Assailant": "victimizer",
+        "Victim": "victim",
+        "Explanation": "grounds"
+      },
+      "why": "FrameNet 1.7 uses Explanation for the motivating grounds or the cause of this event."
+    },
+    {
+      "predicate": "lc:vulnerable.01",
+      "frame": "Being_at_risk",
+      "why": "The vulnerability itself is separate from the exposed asset, threatening event and circumstances."
+    },
+    {
+      "predicate": "lc:walk.01",
+      "frame": "Self_motion",
+      "bindings": {
+        "Path": "path_underspecified_location_walked",
+        "Self_mover": "walker_thing_in_motion",
+        "Area": "path_underspecified_location_walked"
+      },
+      "why": "The walker moves under their own power. The location role may specify an area or path. A separately walked entity is not an area and requires a causative reading."
+    },
+    {
+      "predicate": "lc:warp.01",
+      "frame": "Reshaping",
+      "bindings": {
+        "Cause": "agent",
+        "Deformer": "agent",
+        "Patient": "object_being_bent"
+      },
+      "why": "The affected entity is Patient in Reshaping in FrameNet 1.7. Undergoer is absent."
+    },
+    {
+      "predicate": "lc:water.01",
+      "frame": "Cause_to_be_wet",
+      "bindings": {
+        "Agent": "provider_of_water_agent",
+        "Patient": "entity_watered"
+      },
+      "why": "The affected entity is Patient in Cause_to_be_wet in FrameNet 1.7. Undergoer is absent."
+    },
+    {
+      "predicate": "lc:way.02",
+      "frame": "Manner",
+      "bindings": {
+        "Comparison_event": "doing_what",
+        "Salient_entity": "entity_having_a_manner_of_doing",
+        "Comparison_activity": "doing_what"
+      },
+      "why": "The salient participant performs the activity whose manner is described. The same activity can be the comparison event."
+    },
+    {
+      "predicate": "lc:wealthy.01",
+      "frame": "Wealthiness",
+      "bindings": {
+        "Person": "entity_having_wealth",
+        "Type_of_possession": "wealth"
+      },
+      "why": "What the person is rich in specifies the kind of possessions held."
+    },
+    {
+      "predicate": "lc:weather.91",
+      "frame": "Weather",
+      "why": "The environmental condition itself need not be a further specification of a named weather event."
+    },
+    {
+      "predicate": "lc:wet.01",
+      "frame": "Cause_to_be_wet",
+      "bindings": {
+        "Agent": "cause",
+        "Cause": "cause",
+        "Liquid": "liquid",
+        "Patient": "now_wet_thing"
+      },
+      "why": "The affected entity is Patient in Cause_to_be_wet in FrameNet 1.7. Undergoer is absent."
+    },
+    {
+      "predicate": "lc:whoosh.01",
+      "frame": "Motion_noise",
+      "bindings": {
+        "Path": "path",
+        "Theme": "thing_actually_in_motion_noise_air_prope",
+        "Cause": "agent_cause_of_noise_making_motion"
+      },
+      "why": "The motion's instigator is encoded as Cause and remains distinct from the moving Theme."
+    },
+    {
+      "predicate": "lc:whup.01",
+      "frame": "Beat_opponent",
+      "bindings": {
+        "Loser": "victim_loser",
+        "Means": "instrument",
+        "Winner": "agent_entity_giving_a_beating_winner",
+        "Competition": "domain_in_which_the_beating_occurs_compe"
+      },
+      "why": "The competition domain identifies the event in which the opponent was beaten."
+    },
+    {
+      "predicate": "lc:wire.02",
+      "frame": "Attaching",
+      "bindings": {
+        "Agent": "cause_of_attachment",
+        "Goal": "other_entity_or_end_state",
+        "Item": "entity_wired"
+      },
+      "why": "The thing fastened is Item. Connector denotes the bond or fastener, never the thing being restrained."
+    },
+    {
+      "predicate": "lc:wish.01",
+      "frame": "Desiring",
+      "why": "The beneficiary need not be the focal participant whose involvement is desired."
+    },
+    {
+      "predicate": "lc:word.02",
+      "frame": "Statement",
+      "bindings": {
+        "Addressee": "hearer",
+        "Speaker": "talker",
+        "Topic": "subject"
+      },
+      "why": "The subject of the conversation is the Topic rather than the utterance itself."
+    },
+    {
+      "predicate": "lc:yoke.01",
+      "frame": "Attaching",
+      "bindings": {
+        "Agent": "yoker_joiner",
+        "Goal": "yoked_to_what",
+        "Item": "first_thing_s_yoked",
+        "Items": "first_thing_s_yoked",
+        "Connector": "yoked_with_what_instrument"
+      },
+      "why": "The thing fastened is Item. Connector denotes the bond or fastener, never the thing being restrained. The collective reading can also denote Items."
+    }
+  ]
+}

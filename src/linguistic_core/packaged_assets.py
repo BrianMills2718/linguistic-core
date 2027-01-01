@@ -16,7 +16,7 @@ from pathlib import Path
 import yaml
 
 
-DEFAULT_PACK_VERSION = "0.5.1"
+DEFAULT_PACK_VERSION = "0.5.2"
 
 
 def _repo_root_fallback() -> Path:

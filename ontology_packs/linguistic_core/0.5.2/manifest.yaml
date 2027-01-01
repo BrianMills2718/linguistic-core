@@ -1,0 +1,28 @@
+pack:
+  id: linguistic_core
+  version: 0.5.2
+  schema_version: linguistic-core-v2
+  description: Reviewed FrameNet role bindings and hierarchy alternatives
+counts:
+  predicates: 9435
+  roles: 24353
+  hierarchy_edges: 1595
+  external_links: 30517
+  state_relations: 138
+build:
+  compiler_version: build_pack_052
+  artifact_sha256:
+    predicates.jsonl: 2023de37a0e7bd390ceb8df34b6bc1ea0ef47f73ddaf3bafcb42b515f5d90e19
+    roles.jsonl: 1d893868c5f083d8b9f6b56da8a88bf351f08112ccb08691d3bddfdf0e190655
+    hierarchy_edges.jsonl: 4dd80ded1725a08522ae625c21c8b01334a2fd5225d9d608a5a9addeaa034ef4
+    external_links.jsonl: 181b6fb64122c877ec6a6ad0de0074b334dceb313aae21cf40ad5316fac62eca
+    state_relations.jsonl: 5a4abdf31bb862db43b0297908580e20d31f2cd7baa443ebc1123d536b726aaa
+  base_manifest_sha256: 0c753d833837412b281b595cd37e5adbe170d37e5c9e69e8dfee302e154dceac
+  corrections_sha256: 31dbf4eca32c5ab15a8366d9bb703e68099c446e6c45a9eda7803f28f3b922db
+  inventory_sha256: 3f7727b43b281b393eb7fe9c85d4c3622c4afb025fff419104cd3ff4460690bf
+content:
+  predicates: predicates.jsonl
+  roles: roles.jsonl
+  hierarchy_edges: hierarchy_edges.jsonl
+  external_links: external_links.jsonl
+  state_relations: state_relations.jsonl

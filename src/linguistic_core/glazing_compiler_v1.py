@@ -23,7 +23,7 @@ from pathlib import Path
 from typing import Literal
 
 import yaml
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 
 RelationKind = Literal[
@@ -98,7 +98,25 @@ class HierarchyEdgeV2(_Strict):
     super_frame: str
     relation_type: str
     role_transforms: dict[str, str] = Field(default_factory=dict)
+    role_alternatives: dict[str, tuple[str, ...]] = Field(default_factory=dict)
     provenance: Literal["framenet_native"] = "framenet_native"
+
+    @model_validator(mode="after")
+    def validate_targets(self) -> "HierarchyEdgeV2":
+        keys = [*self.role_transforms, *self.role_alternatives]
+        if len({key.casefold() for key in keys}) != len(keys):
+            raise ValueError("Conflicting role transform keys")
+        for names in self.role_alternatives.values():
+            if len(names) < 2 or not all(names) or len({name.casefold() for name in names}) != len(names):
+                raise ValueError("Expected distinct alternative targets")
+        return self
+
+    def role_pairs(self) -> Iterator[tuple[str, str]]:
+        """Enumerate every source/target pair, including one-to-many correspondences."""
+        yield from self.role_transforms.items()
+        for name, targets in self.role_alternatives.items():
+            for target in targets:
+                yield name, target
 
 
 class VerticalSlicePackV2(_Strict):
@@ -544,7 +562,7 @@ def _compile_roleset(
 
 
 def _extract_hierarchy_edges(frames: object) -> tuple[HierarchyEdgeV2, ...]:
-    hierarchy_edges_map: dict[tuple[str, str, str], HierarchyEdgeV2] = {}
+    grouped: dict[tuple[str, str, str], dict[str, set[str]]] = {}
     for frame in frames:  # type: ignore[attr-defined]
         if frame is None:
             continue
@@ -552,20 +570,18 @@ def _extract_hierarchy_edges(frames: object) -> tuple[HierarchyEdgeV2, ...]:
             if rel.type not in ("Inherits from", "Perspective on", "Subframe of", "Uses", "Causative of"):
                 continue
             key = (rel.sub_frame_name, rel.super_frame_name, rel.type)
-            if key in hierarchy_edges_map:
-                continue
-            transforms = {
-                fe_rel.sub_fe_name: fe_rel.super_fe_name
-                for fe_rel in (rel.fe_relations or ())
-                if fe_rel.sub_fe_name and fe_rel.super_fe_name
-            }
-            hierarchy_edges_map[key] = HierarchyEdgeV2(
-                sub_frame=rel.sub_frame_name,
-                super_frame=rel.super_frame_name,
-                relation_type=rel.type,
-                role_transforms=transforms,
-            )
-    return tuple(hierarchy_edges_map.values())
+            targets = grouped.setdefault(key, {})
+            for pair in rel.fe_relations or ():
+                if pair.sub_fe_name and pair.super_fe_name:
+                    targets.setdefault(pair.sub_fe_name, set()).add(pair.super_fe_name)
+    return tuple(
+        HierarchyEdgeV2(
+            sub_frame=sub, super_frame=parent, relation_type=relation,
+            role_transforms={k: next(iter(v)) for k, v in sorted(targets.items()) if len(v) == 1},
+            role_alternatives={k: tuple(sorted(v)) for k, v in sorted(targets.items()) if len(v) > 1},
+        )
+        for (sub, parent, relation), targets in sorted(grouped.items())
+    )
 
 
 def compile_vertical_slice(
@@ -725,20 +741,9 @@ def export_v2_pack(
     role_lines: list[str] = []
     link_lines: list[str] = []
 
+    identity = {"predicate_id", "propbank_id", "lemma", "name", "aliases", "wordnet_keys"}
     for pred in sorted(pack.predicates, key=lambda p: p.predicate_id):
-        pred_lines.append(
-            json.dumps(
-                {
-                    "predicate_id": pred.predicate_id,
-                    "propbank_id": pred.propbank_id,
-                    "lemma": pred.lemma,
-                    "name": pred.name,
-                    "aliases": list(pred.aliases),
-                    "wordnet_keys": list(pred.wordnet_keys),
-                },
-                sort_keys=True,
-            )
-        )
+        pred_lines.append(json.dumps(pred.model_dump(mode="json", include=identity), sort_keys=True))
         seen_role_def_ids: set[str] = set()
         seen_local_names: set[str] = set()
         for role in pred.roles:
@@ -752,47 +757,24 @@ def export_v2_pack(
                 )
             seen_role_def_ids.add(role.role_definition_id)
             seen_local_names.add(role.local_name)
-            role_lines.append(
-                json.dumps(
-                    {"predicate_id": pred.predicate_id, **role.model_dump(mode="json")},
-                    sort_keys=True,
-                )
-            )
+            role_lines.append(json.dumps({"predicate_id": pred.predicate_id, **role.model_dump(mode="json")}, sort_keys=True))
         for link in (*pred.framenet_links, *pred.verbnet_links, *pred.sumo_links):
-            link_lines.append(
-                json.dumps(
-                    {"predicate_id": pred.predicate_id, **link.model_dump(mode="json")},
-                    sort_keys=True,
-                )
-            )
+            link_lines.append(json.dumps({"predicate_id": pred.predicate_id, **link.model_dump(mode="json")}, sort_keys=True))
 
     edge_lines = [
-        json.dumps(edge.model_dump(mode="json"), sort_keys=True)
+        json.dumps(edge.model_dump(mode="json", exclude=None if edge.role_alternatives else {"role_alternatives"}), sort_keys=True)
         for edge in sorted(
             pack.hierarchy_edges,
             key=lambda e: (e.sub_frame, e.super_frame, e.relation_type),
         )
     ]
 
-    files: dict[str, str] = {
-        "predicates.jsonl": "\n".join(pred_lines) + ("\n" if pred_lines else ""),
-        "roles.jsonl": "\n".join(role_lines) + ("\n" if role_lines else ""),
-        "external_links.jsonl": "\n".join(link_lines) + ("\n" if link_lines else ""),
-        "hierarchy_edges.jsonl": "\n".join(edge_lines) + ("\n" if edge_lines else ""),
-    }
-    counts: dict[str, int] = {
-        "predicates": len(pred_lines),
-        "roles": len(role_lines),
-        "external_links": len(link_lines),
-        "hierarchy_edges": len(edge_lines),
-    }
+    tables = {"predicates": pred_lines, "roles": role_lines, "external_links": link_lines, "hierarchy_edges": edge_lines}
     if state_relations:
         ordered_states = sorted(state_relations, key=lambda r: getattr(r, "relation_id", ""))
-        state_lines = [
-            json.dumps(sr.model_dump(mode="json"), sort_keys=True) for sr in ordered_states
-        ]
-        files["state_relations.jsonl"] = "\n".join(state_lines) + "\n"
-        counts["state_relations"] = len(state_lines)
+        tables["state_relations"] = [json.dumps(sr.model_dump(mode="json"), sort_keys=True) for sr in ordered_states]
+    counts = {name: len(rows) for name, rows in tables.items()}
+    files = {f"{name}.jsonl": "".join(row + "\n" for row in rows) for name, rows in tables.items()}
 
     hashes: dict[str, str] = {}
     for fname, content in files.items():
