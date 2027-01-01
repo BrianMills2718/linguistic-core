@@ -27,7 +27,8 @@
       "short": "Re-classify vs. prune the 894 polluted Surgery (313) and GeologicalProcess (581) SUMO links in 0.5.0",
       "question": "Should we run a bounded offline LLM/WordNet re-classification pass (~$1-3) to rebuild clean SUMO links for pack 0.6.0, or prune obviously misrouted SUMO classes deterministically first and re-classify only on demand?",
       "owner": "brian",
-      "status": "open",
+      "status": "closed",
+      "resolution": "Resolved 2027-01-01: Added explicit __STAY__ (STAY_AT_PARENT) option at every non-root internal node in scripts/_build_lib/jev_sumo_router.py (plus fixed native_merge provenance filtering to linguist_native only) and rebuilt all 9,435 predicates in 0.5.0 for $0.9905 ($0.9931 incl. pilot). Polluted classes dropped 94.3% on jev_sumo_classified (GeologicalProcess 581->27, Melting 432->7, Coloring 322->64, Surgery 313->26, ColorAttribute 251->24, Freezing 233->6, ChemicalSynthesis 262->26, Grabbing 572->7) while preserving 9,435/9,435 (100%) ADR-0040-approved SUMO coverage.",
       "sources": [
         "docs/decisions/DECISIONS.md"
       ]

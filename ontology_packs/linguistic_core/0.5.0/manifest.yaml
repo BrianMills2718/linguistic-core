@@ -10,7 +10,7 @@ counts:
   predicates: 9435
   roles: 24353
   hierarchy_edges: 1595
-  external_links: 35095
+  external_links: 30512
   state_relations: 138
 build:
   compiler_version: glazing-compiler-v1+jev-0.5.0
@@ -18,7 +18,7 @@ build:
     predicates.jsonl: 2023de37a0e7bd390ceb8df34b6bc1ea0ef47f73ddaf3bafcb42b515f5d90e19
     roles.jsonl: 1d893868c5f083d8b9f6b56da8a88bf351f08112ccb08691d3bddfdf0e190655
     hierarchy_edges.jsonl: e812e973fac2889325294e9c8cf3b0164b4212917db2ed73b2f5f6e5b5e083d6
-    external_links.jsonl: 6280de2bb387b5d7fb80da59d27d9859950333551eb49e1cf6f1aa264110630e
+    external_links.jsonl: 6bd2632f61cf2470769faca0243e882b4d64a16b0a7559a19b31b2c4fbf47eb9
     state_relations.jsonl: 37e8234cbf18e57d535b1e7bc0cb78b0cfd4d4c192b0fb8a489b1110c12add13
 content:
   predicates: predicates.jsonl

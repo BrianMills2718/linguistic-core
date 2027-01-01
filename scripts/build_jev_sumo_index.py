@@ -24,6 +24,16 @@ from _build_lib.jev_sumo_router import (
 from linguistic_core.v2_query import LinguisticCoreV2, PredicateRecordV2
 
 
+def _record_error(state: dict[str, object], propbank_id: str, exc: Exception) -> None:
+    state["errors"] = int(state["errors"]) + 1
+    if "status=402" in str(exc):
+        if not state.get("credits_exhausted"):
+            print(f"STOPPING: OpenRouter credits exhausted (HTTP 402) on {propbank_id}: {exc}", flush=True)
+        state["credits_exhausted"] = True
+    elif int(state["errors"]) <= 10:
+        print(f"ERROR on {propbank_id}: {exc}", flush=True)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -75,13 +85,13 @@ def main(argv: list[str] | None = None) -> int:
             if state["spend"] >= args.max_total_cost:
                 state["budget_hit"] = True
                 return None
+            if state.get("credits_exhausted"):
+                return None
         try:
             res = map_predicate_to_sumo(pred, hier, client)
         except Exception as exc:
             with lock:
-                state["errors"] += 1
-                if state["errors"] <= 10:
-                    print(f"ERROR on {pred.propbank_id}: {exc}", flush=True)
+                _record_error(state, pred.propbank_id, exc)
             return None
         with lock:
             existing[res.propbank_id] = res

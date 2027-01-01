@@ -9,6 +9,16 @@ Single living decisions register for `linguistic-core`. Full numbered Architectu
 
 ## Accepted Decisions
 
+### 2027-01-01 — Fix SUMO tree-routing forced-descent bug (`STAY_AT_PARENT`) and rebuild clean `0.5.0` SUMO index
+
+- Status: accepted
+- Governs: scripts/_build_lib/jev_sumo_router.py, scripts/build_jev_sumo_index.py, ontology_packs/linguistic_core/0.5.0/external_links.jsonl, ontology_packs/linguistic_core/0.5.0/manifest.yaml
+- Source: Brian, 2027-01-01 (resolving open question `Q3` under a `$2.50` OpenRouter spend cap)
+
+1. **Root-cause `STAY_AT_PARENT` (`"__STAY__"`) routing:** In `scripts/_build_lib/jev_sumo_router.py`, offer an explicit `"__STAY__"` option at every non-root internal node of `SumoMergeHierarchy` (eliminating forced descent through single-child nodes such as `NaturalProcess -> GeologicalProcess`, `TherapeuticProcess -> Surgery`, `SurfaceChange -> Coloring`, `Combining -> ChemicalSynthesis`, `Attaching -> Grabbing`, and narrow phase-change hubs such as `StateChange -> Melting/Freezing`). When Jev selects `"__STAY__"` or `stay_p >= top_child_p`, descent stops and the general parent class is emitted directly.
+2. **Native provenance isolation & fail-fast credit guard:** Filter `native_merge` in `map_predicate_to_sumo` strictly to `l.provenance == "linguist_native"` so re-indexing an existing pack never re-injects stale `jev_sumo_classified` links; stop `build_jev_sumo_index.py` immediately on HTTP 402 credit exhaustion.
+3. **Full `0.5.0` SUMO rebuild:** Rebuilt all `9,435/9,435` predicates (`$0.9905` full rebuild; `$0.9931` including 10-predicate pilot + 5 positive controls), preserving all `3,087` `linguist_native`, `27` `curated_override`, and non-SUMO links and 100% ADR-0040 approved terms. Polluted classes dropped from `GeologicalProcess` `581 -> 27`, `Melting` `432 -> 7`, `Coloring` `322 -> 64`, `Surgery` `313 -> 26`, `ColorAttribute` `251 -> 24`, `Freezing` `233 -> 6`, `ChemicalSynthesis` `262 -> 26`, and `Grabbing` `572 -> 7` (`0` Jev).
+
 ### 2026-12-30 — Eliminate brittle build/compiler patches and restore reproducible `0.5.0` builds
 
 - Status: accepted
